@@ -19,5 +19,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Hiresia"
+rootProject.name = "Diapason"
 include(":app")

@@ -1,5 +1,3 @@
-import java.util.Properties
-
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.jetbrains.kotlin.android)
@@ -10,11 +8,11 @@ android {
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.hiresia.audioplayer"
+        applicationId = "app.diapason.musica"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1000
-        versionName = "1.0.0"
+        versionCode = 1
+        versionName = "0.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -25,24 +23,20 @@ android {
             }
         }
         ndk {
-            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+            abiFilters += listOf("arm64-v8a")
         }
     }
 
     signingConfigs {
-        val keystorePropsFile = rootProject.file("keystore.properties")
-        if (keystorePropsFile.exists()) {
-            val props = Properties().apply {
-                keystorePropsFile.inputStream().use { load(it) }
-            }
-            val storePath = props.getProperty("storeFile")
-            if (!storePath.isNullOrBlank()) {
-                create("release") {
-                    storeFile = rootProject.file(storePath)
-                    storePassword = props.getProperty("storePassword")
-                    keyAlias = props.getProperty("keyAlias")
-                    keyPassword = props.getProperty("keyPassword")
-                }
+        // Firma fija desde los Secrets de GitHub (KEYSTORE_BASE64 / KEYSTORE_PASSWORD, alias "colibri").
+        val ksFile = System.getenv("KEYSTORE_FILE")
+        val ksPass = System.getenv("KEYSTORE_PASSWORD")
+        if (!ksFile.isNullOrBlank() && !ksPass.isNullOrBlank()) {
+            create("release") {
+                storeFile = file(ksFile)
+                storePassword = ksPass
+                keyAlias = "colibri"
+                keyPassword = ksPass
             }
         }
     }
