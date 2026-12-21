@@ -169,6 +169,22 @@ object QueueManager {
         }
     }
 
+    /** Diapasón: inserta varias canciones justo después de la que suena, en orden. */
+    fun insertTracksNext(tracks: List<AudioTrack>) {
+        if (tracks.isEmpty()) return
+        if (_groups.value.isEmpty() || currentGroupIndex !in _groups.value.indices) {
+            addCustomTracks(tracks)
+            return
+        }
+        val currentList = _groups.value.toMutableList()
+        val targetGroup = currentList[currentGroupIndex]
+        val newTracks = ArrayList(targetGroup.tracks)
+        val insertIdx = (currentTrackIndexInGroup + 1).coerceIn(0, newTracks.size)
+        newTracks.addAll(insertIdx, tracks.map { it.copy(originGroupName = targetGroup.name) })
+        currentList[currentGroupIndex] = targetGroup.copy(tracks = newTracks)
+        _groups.value = currentList
+    }
+
     /**
      * Plays a specific track at [trackIndex] inside [groupId].
      */
@@ -505,6 +521,8 @@ object QueueManager {
      * Called when a track naturally reaches completion.
      */
     fun onTrackFinished() {
+        AudioPlayerController.pendingAutoTransition = "reiniciado" +
+            AudioDecoder.lastChainReason.let { if (it.isNotBlank()) " ($it)" else "" }
         if (SleepTimerManager.checkAndHandleTrackFinished()) {
             return
         }

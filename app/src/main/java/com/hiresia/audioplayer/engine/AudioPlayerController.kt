@@ -365,6 +365,8 @@ object AudioPlayerController {
     }
 
     private fun executePlayTrack(track: AudioTrack) {
+        lastTransition = pendingAutoTransition ?: "elegida a mano"
+        pendingAutoTransition = null
         track.lastTimePlayed = System.currentTimeMillis()
         scope.launch(Dispatchers.IO) {
             try {
@@ -457,7 +459,26 @@ object AudioPlayerController {
      * Diapasón: el audio ya pasó a la siguiente canción sin detenerse.
      * Solo se actualiza la cola y la pantalla; el motor sigue sonando.
      */
+    /** Diapasón: cómo se pasó a la canción actual (se muestra en Ruta del audio). */
+    @Volatile var lastTransition: String = ""
+    @Volatile var pendingAutoTransition: String? = null
+
+    /** Diapasón: agrega un álbum o artista completo al final de la cola, como un bloque. */
+    fun addCollectionToQueue(name: String, tracks: List<AudioTrack>) {
+        if (tracks.isEmpty()) return
+        playlist.addAll(tracks)
+        QueueManager.addPlaylistGroup(name, tracks)
+    }
+
+    /** Diapasón: pone un álbum o artista completo justo después de la canción actual. */
+    fun playCollectionNext(tracks: List<AudioTrack>) {
+        if (tracks.isEmpty()) return
+        playlist.addAll(tracks)
+        QueueManager.insertTracksNext(tracks)
+    }
+
     fun onGaplessTransition(decoded: AudioTrack) {
+        lastTransition = "sin pausas"
         QueueManager.commitGaplessAdvance(decoded)
         val track = decoded
         val foundIdx = playlist.indexOfFirst { it.id == track.id }

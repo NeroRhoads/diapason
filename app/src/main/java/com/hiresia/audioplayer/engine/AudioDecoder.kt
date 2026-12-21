@@ -28,6 +28,9 @@ object AudioDecoder {
 
     private var currentTrack: AudioTrack? = null
 
+    /** Diapasón: por qué no se encadenó la última canción (para Ruta del audio). */
+    @Volatile var lastChainReason: String = ""
+
     fun isRunning(): Boolean = decodeJob?.isActive == true
 
     fun playTrack(
@@ -199,24 +202,27 @@ object AudioDecoder {
 
             // Intenta encadenar la siguiente canción. Solo si tiene el mismo formato exacto.
             suspend fun tryChainNext(): Boolean {
-                if (!AudioSettingsRepository.isGaplessEnabled || nativeIsDsd) return false
-                val next = withContext(Dispatchers.Main) { QueueManager.peekNextForGapless() } ?: return false
-                if (next.isDsd || !isNativeLosslessCandidate(next)) return false
+                if (!AudioSettingsRepository.isGaplessEnabled) { lastChainReason = "sin pausas apagado"; return false }
+                if (nativeIsDsd) { lastChainReason = "DSD"; return false }
+                val next = withContext(Dispatchers.Main) { QueueManager.peekNextForGapless() }
+                if (next == null) { lastChainReason = "aleatorio, temporizador o fin de la cola"; return false }
+                if (next.isDsd || !isNativeLosslessCandidate(next)) { lastChainReason = "formato no compatible"; return false }
                 val nextPath = next.rawPath.ifEmpty { next.path }
-                if (!next.path.startsWith("content://") && !File(nextPath).canRead() && !File(next.path).canRead()) return false
+                if (!next.path.startsWith("content://") && !File(nextPath).canRead() && !File(next.path).canRead()) { lastChainReason = "no se pudo leer la siguiente"; return false }
 
                 try { AudioUtilsJNI.AudioServer_nativeDecoderClose() } catch (ignored: Exception) {}
                 try { pfd?.close() } catch (ignored: Exception) {}
                 pfd = null
                 val (ok, newPfd) = openNative(next)
                 pfd = newPfd
-                if (!ok) return false
+                if (!ok) { lastChainReason = "no se pudo abrir la siguiente"; return false }
                 val sameFormat = !AudioUtilsJNI.AudioServer_nativeDecoderIsDsd() &&
                     AudioUtilsJNI.AudioServer_nativeDecoderGetSampleRate() == nativeSr &&
                     AudioUtilsJNI.AudioServer_nativeDecoderGetBitDepth() == nativeBits &&
                     AudioUtilsJNI.AudioServer_nativeDecoderGetChannels() == nativeCh
                 if (!sameFormat) {
                     Log.i(TAG, "Sin pausas: ${next.title} tiene otro formato; se reproduce de forma normal")
+                    lastChainReason = "otro formato"
                     return false
                 }
                 val dur = AudioUtilsJNI.AudioServer_nativeDecoderGetDurationMs().takeIf { it > 0 } ?: next.durationMs
@@ -224,6 +230,7 @@ object AudioDecoder {
                 pendingNext = next.copy(sampleRate = nativeSr, bitDepth = nativeBits, channels = nativeCh, durationMs = dur)
                 currentTrack = next
                 Log.i(TAG, "Sin pausas: encadenada ${next.title}")
+                lastChainReason = ""
                 return true
             }
 

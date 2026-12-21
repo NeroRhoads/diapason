@@ -717,6 +717,13 @@ object AudioSettingsRepository {
         }
 
     // Diapasón: permitir descargar letras de LRCLIB (solo al abrir el panel de letras).
+    // Diapasón: ocultar audios de menos de 30 s (tonos, notas de voz)
+    var isHideShortTracksEnabled: Boolean
+        get() = if (::prefs.isInitialized) prefs.getBoolean("key_hide_short", false) else false
+        set(value) {
+            if (::prefs.isInitialized) prefs.edit().putBoolean("key_hide_short", value).apply()
+        }
+
     // Diapasón: reproducción sin pausas (encadenado)
     var isGaplessEnabled: Boolean
         get() = if (::prefs.isInitialized) prefs.getBoolean("key_gapless", true) else true

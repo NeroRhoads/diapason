@@ -75,6 +75,40 @@ object TagOverrides {
     }
 }
 
+/** Diapasón: portadas elegidas por álbum, guardadas en la app (no tocan los archivos). */
+object AlbumCovers {
+    private fun dir(ctx: Context) = File(ctx.filesDir, "portadas").apply { mkdirs() }
+    private fun key(album: String) = album.trim().lowercase().hashCode().toUInt().toString(16)
+
+    fun find(ctx: Context, album: String): File? {
+        val k = key(album) + "_"
+        return dir(ctx).listFiles()?.filter { it.name.startsWith(k) && it.length() > 0 }?.maxByOrNull { it.lastModified() }
+    }
+
+    fun has(ctx: Context, album: String) = find(ctx, album) != null
+
+    fun save(ctx: Context, album: String, bytes: ByteArray) {
+        clear(ctx, album)
+        // Nombre con la hora para que las imágenes en caché se actualicen
+        File(dir(ctx), key(album) + "_" + System.currentTimeMillis() + ".jpg").writeBytes(bytes)
+    }
+
+    fun clear(ctx: Context, album: String) {
+        val k = key(album) + "_"
+        dir(ctx).listFiles()?.filter { it.name.startsWith(k) }?.forEach { it.delete() }
+    }
+
+    fun apply(ctx: Context, tracks: List<AudioTrack>): List<AudioTrack> {
+        val files = dir(ctx).listFiles()
+        if (files.isNullOrEmpty()) return tracks
+        val cache = HashMap<String, File?>()
+        return tracks.map { t ->
+            val f = cache.getOrPut(t.album.trim().lowercase()) { find(ctx, t.album) }
+            if (f != null) t.copy(albumArtUri = android.net.Uri.fromFile(f)) else t
+        }
+    }
+}
+
 object MusicBrainz {
     private const val TAG = "MusicBrainz"
     private val userAgent get() = "Diapason/${BuildConfig.VERSION_NAME} ( https://github.com/NeroRhoads )"
@@ -138,7 +172,64 @@ object MusicBrainz {
         return out
     }
 
+    /* ---------------- Portadas (Cover Art Archive) ---------------- */
+
+    private fun httpGetBytes(url: String): ByteArray? {
+        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 10000; readTimeout = 20000
+            instanceFollowRedirects = true
+            setRequestProperty("User-Agent", userAgent)
+        }
+        return try {
+            var c = conn
+            var hops = 0
+            while (c.responseCode in 300..399 && hops < 5) {
+                val loc = c.getHeaderField("Location") ?: break
+                c.disconnect()
+                c = (URL(URL(c.url, loc).toString()).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 10000; readTimeout = 20000
+                    setRequestProperty("User-Agent", userAgent)
+                }
+                hops++
+            }
+            if (c.responseCode in 200..299) c.inputStream.use { it.readBytes() } else null
+        } catch (e: Exception) { Log.w(TAG, "Descarga falló: $url", e); null } finally { conn.disconnect() }
+    }
+
+    data class CoverResult(val title: String, val artist: String, val bytes: ByteArray)
+
+    /** Busca el álbum en MusicBrainz y descarga su portada (1200 px) del Cover Art Archive. */
+    suspend fun findAlbumCover(album: String, artist: String): CoverResult? {
+        val query = buildString {
+            append("releasegroup:").append(q(album))
+            val a = artist.substringBefore(";").trim()
+            if (a.isNotBlank() && !a.equals("Unknown Artist", true)) append(" AND artist:").append(q(a))
+        }
+        val body = mbGet("https://musicbrainz.org/ws/2/release-group?fmt=json&limit=5&query=" + enc(query)) ?: return null
+        val groups = try { JSONObject(body).optJSONArray("release-groups") } catch (e: Exception) { null } ?: return null
+        for (i in 0 until groups.length()) {
+            val g = groups.getJSONObject(i)
+            if (g.optInt("score") < 80) continue
+            val id = g.optString("id")
+            if (id.isBlank()) continue
+            val credits = g.optJSONArray("artist-credit")
+            val names = mutableListOf<String>()
+            if (credits != null) for (j in 0 until credits.length()) names.add(credits.getJSONObject(j).optString("name"))
+            val bytes = withContext(Dispatchers.IO) { httpGetBytes("https://coverartarchive.org/release-group/$id/front-1200") }
+            if (bytes != null && bytes.size > 1000) {
+                return CoverResult(g.optString("title"), names.filter { it.isNotBlank() }.joinToString("; "), bytes)
+            }
+        }
+        return null
+    }
+
     /* ---------------- Fotos de artistas ---------------- */
+
+    /** Borra la foto guardada y la marca de "sin foto" para volver a buscarla. */
+    fun forgetPhoto(ctx: Context, name: String) {
+        val k = photoKey(name)
+        photoDir(ctx).listFiles()?.filter { it.name.startsWith("$k.") }?.forEach { it.delete() }
+    }
 
     private fun photoDir(ctx: Context) = File(ctx.filesDir, "artistas").apply { mkdirs() }
     private fun photoKey(name: String) = name.trim().lowercase().hashCode().toUInt().toString(16)

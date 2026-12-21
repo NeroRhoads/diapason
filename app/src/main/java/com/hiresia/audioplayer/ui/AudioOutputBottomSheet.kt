@@ -119,7 +119,7 @@ object AudioOutputBottomSheet {
                     "Procesamiento: ruta directa (AAudio exclusivo)"
                 else ->
                     "Procesamiento: mezclador de Android"
-            }
+            } + AudioPlayerController.lastTransition.let { if (it.isNotBlank()) "\nÚltimo cambio: $it" else "" }
 
             val isEngineActive = state.isBitPerfect || state.isHiResDriver || state.isUsbExclusive
             setNodeActive(binding.layoutNodeEngineCircle, binding.ivNodeEngineIcon, isEngineActive, context)

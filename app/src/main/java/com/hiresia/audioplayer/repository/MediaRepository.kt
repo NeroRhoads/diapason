@@ -826,7 +826,8 @@ object MediaRepository {
         db.migrateSafPathsToPhysical(context)
         ensureDefaultFoldersRegistered(context)
         // Diapasón: correcciones guardadas en la app (no modifican los archivos)
-        TagOverrides.apply(context, db.getAllSongs())
+        val all = AlbumCovers.apply(context, TagOverrides.apply(context, db.getAllSongs()))
+        if (AudioSettingsRepository.isHideShortTracksEnabled) all.filter { it.durationMs <= 0 || it.durationMs >= 30_000 } else all
     }
 
     /**

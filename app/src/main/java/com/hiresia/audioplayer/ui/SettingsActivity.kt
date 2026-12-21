@@ -266,6 +266,10 @@ class SettingsActivity : AppCompatActivity() {
         binding.switchArtistPhotos.setOnCheckedChangeListener { _, checked ->
             AudioSettingsRepository.isArtistPhotosEnabled = checked
         }
+        binding.switchHideShortTracks.isChecked = AudioSettingsRepository.isHideShortTracksEnabled
+        binding.switchHideShortTracks.setOnCheckedChangeListener { _, checked ->
+            AudioSettingsRepository.isHideShortTracksEnabled = checked
+        }
         binding.switchGapless.isChecked = AudioSettingsRepository.isGaplessEnabled
         binding.switchGapless.setOnCheckedChangeListener { _, checked ->
             AudioSettingsRepository.isGaplessEnabled = checked

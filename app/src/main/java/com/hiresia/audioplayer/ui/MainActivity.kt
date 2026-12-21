@@ -60,6 +60,7 @@ import com.hiresia.audioplayer.repository.AppLanguageManager.tr
 import com.hiresia.audioplayer.repository.AudioSettingsRepository
 import com.hiresia.audioplayer.repository.FolderSortOrder
 import com.hiresia.audioplayer.repository.MediaRepository
+import com.hiresia.audioplayer.repository.AlbumCovers
 import android.widget.LinearLayout
 import com.hiresia.audioplayer.repository.MusicBrainz
 import com.hiresia.audioplayer.repository.TagOverrides
@@ -95,6 +96,12 @@ class MainActivity : AppCompatActivity() {
     private val selectedNewPlaylistTracks = mutableListOf<AudioTrack>()
     private var currentOpenedPlaylist: UserPlaylist? = null
     private var currentOpenedCollectionTitle: String? = null
+    // Diapasón: álbum/artista abierto
+    private var currentCollectionKind = ""
+    private var currentCollectionArtistKey = ""
+    private var currentCollectionTracks: List<AudioTrack> = emptyList()
+    private var currentCollectionSubtitle = ""
+    private var collectionFromLibrary = false
     private var heroAutoSlideJob: kotlinx.coroutines.Job? = null
 
     private var isUserTrackingSeekBar = false
@@ -235,8 +242,13 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
+    private var lastHideShort: Boolean? = null
+
     override fun onResume() {
         super.onResume()
+        val hs = AudioSettingsRepository.isHideShortTracksEnabled
+        if (lastHideShort != null && lastHideShort != hs) loadMediaLibrary()
+        lastHideShort = hs
         UsbAudioDeviceManager.setCurrentActivity(this)
         if (UsbAudioDeviceManager.connectedDac.value == null) {
             UsbAudioDeviceManager.scanForAudioDevices()
@@ -848,7 +860,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.btnPlaylistDetailMenu.setOnClickListener {
-            currentOpenedPlaylist?.let { pl -> showPlaylistOptionsMenu(pl) }
+            val pl = currentOpenedPlaylist
+            if (pl != null) showPlaylistOptionsMenu(pl) else if (currentCollectionKind.isNotEmpty()) showCollectionMenu()
         }
 
         binding.cardPlaylistDetailCover.setOnClickListener {
@@ -1015,22 +1028,31 @@ class MainActivity : AppCompatActivity() {
         binding.rvLiveLyrics.layoutManager = LinearLayoutManager(this)
         binding.rvLiveLyrics.adapter = liveLyricsAdapter
 
+        // Diapasón: tocar un álbum o artista solo lo abre; no reproduce ni cambia la cola.
         albumAdapter = AlbumAdapter(emptyList()) { album ->
-            selectLibraryTab(LibraryTab.LAGU)
             val albumTracks = MediaRepository.sortForAlbum(allTracks.filter { it.album.equals(album.title, ignoreCase = true) })
-            trackAdapter.updateTracks(albumTracks)
-            if (albumTracks.isNotEmpty()) {
-                AudioPlayerController.setPlaylist(albumTracks, 0)
-            }
+            openCollectionDetail(
+                title = album.title,
+                subtitlePrefix = album.artist.ifBlank { tr("Album", "Álbum") },
+                coverUri = album.albumArtUri,
+                tracks = albumTracks,
+                kind = "album",
+                fromLibrary = true
+            )
         }
 
         artistAdapter = ArtistAdapter(emptyList()) { artist ->
-            selectLibraryTab(LibraryTab.LAGU)
             val artistTracks = MediaRepository.sortForArtist(allTracks.filter { MediaRepository.trackHasArtist(it, artist.name) })
-            trackAdapter.updateTracks(artistTracks)
-            if (artistTracks.isNotEmpty()) {
-                AudioPlayerController.setPlaylist(artistTracks, 0)
-            }
+            val dispName = if (artist.name.equals("Unknown Artist", true)) tr("Tidak diketahui", "Desconocido") else artist.name
+            openCollectionDetail(
+                title = dispName,
+                subtitlePrefix = AppLanguageManager.formatAlbumsCount(artist.albumCount),
+                coverUri = artist.albumArtUri,
+                tracks = artistTracks,
+                kind = "artist",
+                artistKey = artist.name,
+                fromLibrary = true
+            )
         }
 
         folderAdapter = FolderAdapter(
@@ -1156,7 +1178,8 @@ class MainActivity : AppCompatActivity() {
                 title = album.title,
                 subtitlePrefix = album.artist.ifBlank { tr("Album", "Álbum") },
                 coverUri = album.albumArtUri,
-                tracks = albumTracks
+                tracks = albumTracks,
+                kind = "album"
             )
         }
         binding.rvHomeAlbums.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
@@ -1169,7 +1192,9 @@ class MainActivity : AppCompatActivity() {
                 title = dispName,
                 subtitlePrefix = AppLanguageManager.formatAlbumsCount(artist.albumCount),
                 coverUri = artist.albumArtUri,
-                tracks = artistTracks
+                tracks = artistTracks,
+                kind = "artist",
+                artistKey = artist.name
             )
         }
         binding.rvHomeArtists.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
@@ -2712,11 +2737,19 @@ class MainActivity : AppCompatActivity() {
         title: String,
         subtitlePrefix: String,
         coverUri: Uri?,
-        tracks: List<AudioTrack>
+        tracks: List<AudioTrack>,
+        kind: String = "",
+        artistKey: String = "",
+        fromLibrary: Boolean = false
     ) {
         currentOpenedPlaylist = null
         currentOpenedCollectionTitle = title
-        binding.btnPlaylistDetailMenu.visibility = View.GONE
+        currentCollectionKind = kind
+        currentCollectionArtistKey = artistKey.ifBlank { title }
+        currentCollectionTracks = tracks
+        currentCollectionSubtitle = subtitlePrefix
+        collectionFromLibrary = fromLibrary
+        binding.btnPlaylistDetailMenu.visibility = if (kind.isNotEmpty()) View.VISIBLE else View.GONE
         binding.btnPlaylistAddTracks.visibility = View.GONE
         binding.cardPlaylistDetailCover.isClickable = false
         binding.tvPlaylistDetailTitle.isClickable = false
@@ -2739,6 +2772,7 @@ class MainActivity : AppCompatActivity() {
             binding.ivPlaylistDetailCover.setImageResource(placeholder)
         }
         playlistTrackAdapter.updateTracks(tracks)
+        if (kind == "artist") bindArtistHeader(currentCollectionArtistKey, effectiveCover)
 
         binding.viewHome.animate()
             .alpha(0f)
@@ -2763,16 +2797,19 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun closePlaylistDetail() {
+        val back = if (collectionFromLibrary) binding.viewLibrary else binding.viewHome
+        collectionFromLibrary = false
+        currentCollectionKind = ""
         binding.viewPlaylistDetail.animate()
             .alpha(0f)
             .setDuration(120)
             .withEndAction {
                 binding.viewPlaylistDetail.visibility = View.GONE
                 binding.viewPlaylistDetail.alpha = 1f
-                binding.viewHome.alpha = 0f
-                binding.viewHome.translationY = 20f
-                binding.viewHome.visibility = View.VISIBLE
-                binding.viewHome.animate()
+                back.alpha = 0f
+                back.translationY = 20f
+                back.visibility = View.VISIBLE
+                back.animate()
                     .alpha(1f)
                     .translationY(0f)
                     .setDuration(200)
@@ -2783,6 +2820,143 @@ class MainActivity : AppCompatActivity() {
         currentOpenedPlaylist = null
         currentOpenedCollectionTitle = null
         loadPlaylists()
+    }
+
+    /* ---------- Diapasón: menú de álbum / artista ---------- */
+
+    private fun showCollectionMenu() {
+        val title = currentOpenedCollectionTitle ?: return
+        val tracks = currentCollectionTracks
+        val isAlbum = currentCollectionKind == "album"
+        val opts = mutableListOf("Agregar a la cola", "Reproducir después")
+        if (isAlbum) {
+            opts += "Buscar portada en MusicBrainz"
+            opts += "Usar la misma portada en todo el álbum"
+            if (AlbumCovers.has(this, title)) opts += "Quitar portada elegida"
+        } else {
+            opts += "Buscar foto otra vez"
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(title)
+            .setItems(opts.toTypedArray()) { _, which ->
+                when (opts[which]) {
+                    "Agregar a la cola" -> {
+                        AudioPlayerController.addCollectionToQueue(title, tracks)
+                        Toast.makeText(this, "Agregado a la cola: $title", Toast.LENGTH_SHORT).show()
+                    }
+                    "Reproducir después" -> {
+                        AudioPlayerController.playCollectionNext(tracks)
+                        Toast.makeText(this, "Sonará después: $title", Toast.LENGTH_SHORT).show()
+                    }
+                    "Buscar portada en MusicBrainz" -> searchAlbumCover(title, tracks)
+                    "Usar la misma portada en todo el álbum" -> useCommonAlbumCover(title, tracks)
+                    "Quitar portada elegida" -> {
+                        AlbumCovers.clear(this, title)
+                        reloadCollectionAfterCoverChange("Se quitó la portada elegida")
+                    }
+                    "Buscar foto otra vez" -> {
+                        if (!AudioSettingsRepository.isArtistPhotosEnabled) {
+                            Toast.makeText(this, "Activa \"Descargar fotos de artistas\" en Ajustes", Toast.LENGTH_LONG).show()
+                        } else {
+                            MusicBrainz.forgetPhoto(this, currentCollectionArtistKey)
+                            Toast.makeText(this, "Buscando foto…", Toast.LENGTH_SHORT).show()
+                            bindArtistHeader(currentCollectionArtistKey, tracks.firstNotNullOfOrNull { it.albumArtUri })
+                        }
+                    }
+                }
+            }
+            .show()
+    }
+
+    /** Cabecera del artista: su foto en círculo si existe, o la portada; con una etiqueta. */
+    private fun bindArtistHeader(name: String, fallback: Uri?) {
+        val placeholder = AudioSettingsRepository.getDefaultCoverResId()
+        val baseStats = binding.tvPlaylistDetailStats.text.toString().substringBefore("\n")
+        fun showPhoto(f: java.io.File) {
+            if (currentCollectionArtistKey != name) return
+            Glide.with(this).load(f).placeholder(placeholder).transform(com.bumptech.glide.load.resource.bitmap.CircleCrop())
+                .into(binding.ivPlaylistDetailCover)
+            binding.tvPlaylistDetailStats.text = "$baseStats\nFoto: Wikimedia Commons"
+        }
+        val cached = MusicBrainz.cachedPhoto(this, name)
+        if (cached != null) { showPhoto(cached); return }
+        if (fallback != null) Glide.with(this).load(fallback).placeholder(placeholder).into(binding.ivPlaylistDetailCover)
+        if (!AudioSettingsRepository.isArtistPhotosEnabled) {
+            binding.tvPlaylistDetailStats.text = "$baseStats\nSin foto (descarga de fotos apagada)"
+            return
+        }
+        binding.tvPlaylistDetailStats.text = "$baseStats\nBuscando foto del artista…"
+        lifecycleScope.launch {
+            val f = MusicBrainz.fetchArtistPhoto(this@MainActivity, name)
+            if (currentCollectionArtistKey != name) return@launch
+            if (f != null) showPhoto(f)
+            else binding.tvPlaylistDetailStats.text = "$baseStats\nSin foto del artista; se usa una portada"
+        }
+    }
+
+    private fun searchAlbumCover(album: String, tracks: List<AudioTrack>) {
+        val artist = tracks.groupingBy { it.artist.substringBefore(";").trim() }.eachCount().maxByOrNull { it.value }?.key ?: ""
+        Toast.makeText(this, "Buscando portada de $album…", Toast.LENGTH_SHORT).show()
+        lifecycleScope.launch {
+            val res = MusicBrainz.findAlbumCover(album, artist)
+            if (res == null) {
+                Toast.makeText(this@MainActivity, "No se encontró portada para \"$album\"", Toast.LENGTH_LONG).show()
+                return@launch
+            }
+            val bmp = android.graphics.BitmapFactory.decodeByteArray(res.bytes, 0, res.bytes.size)
+            val img = android.widget.ImageView(this@MainActivity).apply {
+                adjustViewBounds = true
+                scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+                setImageBitmap(bmp)
+                val pad = (16 * resources.displayMetrics.density).toInt()
+                setPadding(pad, pad, pad, 0)
+            }
+            MaterialAlertDialogBuilder(this@MainActivity)
+                .setTitle("${res.title}\n${res.artist}")
+                .setView(img)
+                .setPositiveButton("Usar en todo el álbum") { _, _ ->
+                    AlbumCovers.save(this@MainActivity, album, res.bytes)
+                    reloadCollectionAfterCoverChange("Portada aplicada a $album")
+                }
+                .setNegativeButton("Cancelar", null)
+                .show()
+        }
+    }
+
+    private fun useCommonAlbumCover(album: String, tracks: List<AudioTrack>) {
+        val best = tracks.mapNotNull { it.albumArtUri }.groupingBy { it.toString() }.eachCount().maxByOrNull { it.value }?.key
+        if (best == null) {
+            Toast.makeText(this, "Ninguna canción del álbum tiene portada", Toast.LENGTH_LONG).show()
+            return
+        }
+        lifecycleScope.launch(Dispatchers.IO) {
+            val bytes = try { contentResolver.openInputStream(Uri.parse(best))?.use { it.readBytes() } } catch (e: Exception) { null }
+            withContext(Dispatchers.Main) {
+                if (bytes == null || bytes.isEmpty()) {
+                    Toast.makeText(this@MainActivity, "No se pudo leer la portada", Toast.LENGTH_LONG).show()
+                } else {
+                    AlbumCovers.save(this@MainActivity, album, bytes)
+                    reloadCollectionAfterCoverChange("Misma portada en todo el álbum")
+                }
+            }
+        }
+    }
+
+    private fun reloadCollectionAfterCoverChange(msg: String) {
+        val album = currentOpenedCollectionTitle ?: return
+        lifecycleScope.launch(Dispatchers.IO) {
+            allTracks = MediaRepository.loadLocalTracks(this@MainActivity)
+            val updated = MediaRepository.sortForAlbum(allTracks.filter { it.album.equals(album, ignoreCase = true) })
+            withContext(Dispatchers.Main) {
+                currentCollectionTracks = updated
+                playlistTrackAdapter.updateTracks(updated)
+                val placeholder = AudioSettingsRepository.getDefaultCoverResId()
+                val cover = updated.firstNotNullOfOrNull { it.albumArtUri }
+                if (cover != null) Glide.with(this@MainActivity).load(cover).placeholder(placeholder).into(binding.ivPlaylistDetailCover)
+                refreshLibraryView()
+                Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     private fun refreshPlaylistDetailUi(playlist: UserPlaylist) {
