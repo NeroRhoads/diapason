@@ -2558,18 +2558,29 @@
                 </LinearLayout>
 
                 <!-- Scrubber Seek Bar (Lime Accent) -->
-                <SeekBar
-                    android:id="@+id/sbNowPlaying"
+                <!-- Diapasón: onda de la canción con el SeekBar transparente encima (solo se ve el círculo) -->
+                <FrameLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:thumb="@drawable/thumb_circle_white"
-                    android:thumbTint="@color/lime_primary"
-                    android:progressTint="@color/lime_primary"
-                    android:progressBackgroundTint="@color/border_line"
-                    android:splitTrack="false"
-                    android:layout_marginTop="16dp"
-                    android:paddingStart="0dp"
-                    android:paddingEnd="0dp" />
+                    android:layout_height="30dp"
+                    android:layout_marginTop="12dp">
+
+                    <com.hiresia.audioplayer.ui.views.WaveformView
+                        android:id="@+id/waveNowPlaying"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+
+                    <SeekBar
+                        android:id="@+id/sbNowPlaying"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:thumb="@drawable/thumb_circle_white"
+                        android:thumbTint="@color/lime_primary"
+                        android:progressDrawable="@android:color/transparent"
+                        android:background="@null"
+                        android:splitTrack="false"
+                        android:paddingStart="0dp"
+                        android:paddingEnd="0dp" />
+                </FrameLayout>
 
                 <!-- Time Indicators: 1:24 | 3:42 -->
                 <LinearLayout
@@ -2759,14 +2770,14 @@
                     <!-- Button 1: EQ · Normal -->
                     <LinearLayout
                         android:id="@+id/btnNowPlayingEq"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
                         android:layout_height="match_parent"
-                        android:minWidth="64dp"
                         android:background="@drawable/bg_btn_nowplaying_sub"
                         android:gravity="center"
                         android:orientation="horizontal"
-                        android:paddingStart="12dp"
-                        android:paddingEnd="12dp"
+                        android:paddingStart="8dp"
+                        android:paddingEnd="8dp"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground">
@@ -2778,18 +2789,29 @@
                             android:src="@drawable/ic_eq_sliders"
                             app:tint="@color/lime_primary" />
 
-                        <TextView
-                            android:id="@+id/tvNowPlayingEqText"
+                        <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="EQ · Normal"
-                            android:textColor="@color/text_primary"
-                            android:textSize="12sp"
-                            android:fontFamily="sans-serif-bold"
-                            android:layout_marginStart="5dp"
-                            android:singleLine="true"
-                            android:ellipsize="end" 
-                            android:maxWidth="92dp"/>
+                            android:layout_marginStart="8dp"
+                            android:orientation="vertical">
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="EQ"
+                                android:textColor="@color/text_primary"
+                                android:textSize="13sp"
+                                android:fontFamily="sans-serif-bold"
+                                android:singleLine="true" />
+                            <TextView
+                                android:id="@+id/tvNowPlayingEqText"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Apagado"
+                                android:textColor="#B3FFFFFF"
+                                android:textSize="11sp"
+                                android:singleLine="true"
+                                android:ellipsize="end" />
+                        </LinearLayout>
 
                     </LinearLayout>
 
@@ -2804,8 +2826,8 @@
                         android:gravity="center"
                         android:background="@drawable/bg_btn_nowplaying_sub"
                         android:orientation="horizontal"
-                        android:paddingStart="10dp"
-                        android:paddingEnd="10dp"
+                        android:paddingStart="8dp"
+                        android:paddingEnd="8dp"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground">
@@ -2817,17 +2839,29 @@
                             android:src="@drawable/ic_speaker_wave"
                             app:tint="@color/lime_primary" />
 
-                        <TextView
-                            android:id="@+id/tvNowPlayingVolumeLabel"
+                        <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="DAC: −9 dB (70%)"
-                            android:textColor="@color/text_primary"
-                            android:textSize="13sp"
-                            android:fontFamily="sans-serif-bold"
-                            android:singleLine="true"
-                            android:ellipsize="end"
-                            android:layout_marginStart="6dp" />
+                            android:layout_marginStart="8dp"
+                            android:orientation="vertical">
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Volumen"
+                                android:textColor="@color/text_primary"
+                                android:textSize="13sp"
+                                android:fontFamily="sans-serif-bold"
+                                android:singleLine="true" />
+                            <TextView
+                                android:id="@+id/tvNowPlayingVolumeLabel"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="-9 dB"
+                                android:textColor="#B3FFFFFF"
+                                android:textSize="11sp"
+                                android:singleLine="true"
+                                android:ellipsize="end" />
+                        </LinearLayout>
 
                         <!-- Legacy volume button for compatibility -->
                         <ImageButton
@@ -2842,14 +2876,14 @@
                     <!-- Button 3: Antrean -->
                     <LinearLayout
                         android:id="@+id/btnNowPlayingQueue"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
                         android:layout_height="match_parent"
-                        android:minWidth="64dp"
                         android:background="@drawable/bg_btn_nowplaying_sub"
                         android:gravity="center"
                         android:orientation="horizontal"
-                        android:paddingStart="12dp"
-                        android:paddingEnd="12dp"
+                        android:paddingStart="8dp"
+                        android:paddingEnd="8dp"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground">
@@ -2861,16 +2895,29 @@
                             android:src="@drawable/ic_queue_list"
                             app:tint="@color/lime_primary" />
 
-                        <TextView
+                        <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Cola"
-                            android:textColor="@color/text_primary"
-                            android:textSize="12sp"
-                            android:fontFamily="sans-serif-bold"
-                            android:layout_marginStart="5dp"
-                            android:singleLine="true"
-                            android:ellipsize="end" />
+                            android:layout_marginStart="8dp"
+                            android:orientation="vertical">
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Cola"
+                                android:textColor="@color/text_primary"
+                                android:textSize="13sp"
+                                android:fontFamily="sans-serif-bold"
+                                android:singleLine="true" />
+                            <TextView
+                                android:id="@+id/tvNowPlayingQueueSub"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="0 canciones"
+                                android:textColor="#B3FFFFFF"
+                                android:textSize="11sp"
+                                android:singleLine="true"
+                                android:ellipsize="end" />
+                        </LinearLayout>
 
                     </LinearLayout>
 

@@ -34,6 +34,7 @@ import android.widget.ImageView
 import android.widget.PopupMenu
 import android.widget.TextView
 import com.hiresia.audioplayer.engine.LiveLyricsManager
+import com.hiresia.audioplayer.engine.WaveformCache
 import com.hiresia.audioplayer.repository.EffectiveVolumeType
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -95,6 +96,7 @@ class MainActivity : AppCompatActivity() {
     private var currentLyricsTrackId: Long? = null
     // Diapasón: ajuste de tiempo de la letra por canción (positivo = la letra va antes)
     private var lyricOffsetMs = 0L
+    private var waveTrackId: Long? = null
     private var lyricsResultToastPending = false
 
     private fun lyricOffsetKey(t: AudioTrack) = t.rawPath.ifEmpty { t.path }
@@ -363,9 +365,9 @@ class MainActivity : AppCompatActivity() {
         } else {
             syncSystemBarColors()
             binding.tvNowPlayingEqText.text = if (AudioSettingsRepository.isGraphicEqEnabled) {
-                "EQ · ${AppLanguageManager.translateString(AudioSettingsRepository.activeEqPresetName)}"
+                AppLanguageManager.translateString(AudioSettingsRepository.activeEqPresetName)
             } else {
-                tr("EQ · Mati", "EQ · Apagado")
+                "Apagado"
             }
         }
         startHeroAutoSlideTimer()
@@ -556,8 +558,8 @@ class MainActivity : AppCompatActivity() {
         binding.btnMiniPlayPause.imageTintList = onAccentCsl
         binding.btnNowPlayingPlayPause.backgroundTintList = csl
         binding.btnNowPlayingPlayPause.imageTintList = onAccentCsl
-        binding.sbNowPlaying.progressTintList = csl
         binding.sbNowPlaying.thumbTintList = csl
+        binding.waveNowPlaying.setPlayedColor(accent)
         binding.tvLyricsBadge.setTextColor(accent)
         binding.layoutBitPerfectBadge.backgroundTintList = csl
         currentCoverAccent?.let { applyCoverAccentColors(it) }
@@ -592,9 +594,9 @@ class MainActivity : AppCompatActivity() {
         binding.btnNowPlayingEq.backgroundTintList = glassCsl
         binding.btnNowPlayingQueue.backgroundTintList = glassCsl
         binding.tvNowPlayingEqText.text = if (AudioSettingsRepository.isGraphicEqEnabled) {
-            "EQ · ${AppLanguageManager.translateString(AudioSettingsRepository.activeEqPresetName)}"
+            AppLanguageManager.translateString(AudioSettingsRepository.activeEqPresetName)
         } else {
-            tr("EQ · Mati", "EQ · Apagado")
+            "Apagado"
         }
 
         // Apply selected language (Bahasa Indonesia / English) to all UI elements
@@ -1561,7 +1563,9 @@ class MainActivity : AppCompatActivity() {
 
         // Live observation of queue groups and playing track
         lifecycleScope.launch {
-            QueueManager.groups.collect {
+            QueueManager.groups.collect { gs ->
+                val total = gs.sumOf { it.tracks.size }
+                binding.tvNowPlayingQueueSub.text = if (total == 1) "1 canción" else "$total canciones"
                 if (currentNavTab == MainNavTab.ANTREAN && !queueGroupAdapter.isDragging) {
                     refreshQueueView()
                 }
@@ -1999,6 +2003,8 @@ class MainActivity : AppCompatActivity() {
 
         binding.sbNowPlaying.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                val mx = seekBar?.max ?: 0
+                binding.waveNowPlaying.setProgressFraction(if (mx > 0) progress.toFloat() / mx else 0f)
                 if (fromUser) {
                     binding.tvNowPlayingPosition.text = formatDuration(progress.toLong())
                 }
@@ -2259,6 +2265,18 @@ class MainActivity : AppCompatActivity() {
         }
 
         // 7. Spotify Live Lyrics Syncing
+        if (waveTrackId != track.id) {
+            waveTrackId = track.id
+            val cachedWave = WaveformCache.cached(this, track)
+            binding.waveNowPlaying.setLevels(cachedWave)
+            if (cachedWave == null) {
+                val t = track
+                lifecycleScope.launch(Dispatchers.Default) {
+                    val lv = WaveformCache.compute(this@MainActivity, t)
+                    withContext(Dispatchers.Main) { if (waveTrackId == t.id) binding.waveNowPlaying.setLevels(lv) }
+                }
+            }
+        }
         if (currentLyricsTrackId != track.id) {
             currentLyricsTrackId = track.id
             lyricOffsetMs = getLyricOffset(track)
@@ -2554,8 +2572,8 @@ class MainActivity : AppCompatActivity() {
         val on = ColorStateList.valueOf(onAccentFor(c))
         binding.btnNowPlayingPlayPause.backgroundTintList = csl
         binding.btnNowPlayingPlayPause.imageTintList = on
-        binding.sbNowPlaying.progressTintList = csl
         binding.sbNowPlaying.thumbTintList = csl
+        binding.waveNowPlaying.setPlayedColor(c)
         binding.layoutBitPerfectBadge.backgroundTintList = csl
         binding.btnNowPlayingPrev.imageTintList = csl
         binding.btnNowPlayingNext.imageTintList = csl
