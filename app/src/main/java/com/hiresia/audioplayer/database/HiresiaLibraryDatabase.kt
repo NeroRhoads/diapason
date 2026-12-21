@@ -544,7 +544,6 @@ class HiresiaLibraryDatabase private constructor(context: Context) :
                     put("HasEmbeddedArt", if (track.albumArtUri != null) 1 else 0)
                     put("FolderSearchEntryID", folderSearchId)
                     put("AddedAtLong", System.currentTimeMillis())
-                    put("Active", 1)
                 }
 
                 if (existingPaths.contains(track.path)) {
@@ -745,6 +744,86 @@ class HiresiaLibraryDatabase private constructor(context: Context) :
                 tracks.add(cursorToAudioTrack(cursor))
             }
         }
+        return tracks
+    }
+
+    /* ---------- Diapasón: canciones ocultas (repetidas) y respaldo ---------- */
+
+    data class SongState(
+        val id: Long, val path: String, val title: String, val artist: String, val durationMs: Long,
+        val liked: Boolean, val plays: Int, val lastPlayed: Long, val active: Boolean
+    )
+
+    /** Estado de todas las canciones, incluidas las ocultas. */
+    fun getSongStates(): List<SongState> {
+        val out = mutableListOf<SongState>()
+        readableDatabase.rawQuery("""
+            SELECT S._id, S.FileName, S.Name, AR.Name, S.Duration, S.IsLiked, S.PlayCount, S.LastTimePlayed, S.Active
+            FROM Song AS S LEFT JOIN Artist AS AR ON S.ArtistID = AR._id
+        """.trimIndent(), null).use { c ->
+            while (c.moveToNext()) out += SongState(
+                c.getLong(0), c.getString(1) ?: "", c.getString(2) ?: "", c.getString(3) ?: "", c.getLong(4),
+                c.getInt(5) == 1, c.getInt(6), c.getLong(7), c.getInt(8) == 1
+            )
+        }
+        return out
+    }
+
+    /** Suma lo del respaldo a lo que ya hay: nunca quita una favorita ni baja un conteo. */
+    fun mergeSongState(id: Long, liked: Boolean, plays: Int, lastPlayed: Long, hidden: Boolean) {
+        writableDatabase.execSQL(
+            "UPDATE Song SET IsLiked = MAX(COALESCE(IsLiked,0), ?), PlayCount = MAX(COALESCE(PlayCount,0), ?), " +
+                "LastTimePlayed = MAX(COALESCE(LastTimePlayed,0), ?), Active = MIN(COALESCE(Active,1), ?) WHERE _id = ?",
+            arrayOf<Any>(if (liked) 1 else 0, plays, lastPlayed, if (hidden) 0 else 1, id)
+        )
+    }
+
+    fun setPlaylistTrackIds(playlistId: Long, ids: List<Long>) {
+        val cv = ContentValues().apply {
+            put("REFS", ids.joinToString(","))
+            put("UpdatedAt", System.currentTimeMillis().toString())
+        }
+        writableDatabase.update("PlayList", cv, "_id = ?", arrayOf(playlistId.toString()))
+    }
+
+    /** Oculta las repetidas; si alguna era favorita o estaba en una lista, su lugar lo toma [keepId]. */
+    fun hideDuplicates(keepId: Long, hideIds: List<Long>) {
+        if (hideIds.isEmpty()) return
+        val playlists = getAllPlaylists()
+        val db = writableDatabase
+        val inIds = hideIds.joinToString(",")
+        db.beginTransaction()
+        try {
+            db.execSQL("UPDATE Song SET IsLiked = 1 WHERE _id = $keepId AND EXISTS (SELECT 1 FROM Song WHERE _id IN ($inIds) AND IsLiked = 1)")
+            for (pl in playlists) {
+                if (pl.trackIds.any { it in hideIds }) {
+                    setPlaylistTrackIds(pl.id, pl.trackIds.map { if (it in hideIds) keepId else it }.distinct())
+                }
+            }
+            db.execSQL("UPDATE Song SET Active = 0 WHERE _id IN ($inIds)")
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    fun unhideTracks(ids: List<Long>) {
+        if (ids.isNotEmpty()) writableDatabase.execSQL("UPDATE Song SET Active = 1 WHERE _id IN (${ids.joinToString(",")})")
+    }
+
+    fun getHiddenTracks(): List<AudioTrack> {
+        val tracks = mutableListOf<AudioTrack>()
+        readableDatabase.rawQuery("""
+            SELECT S._id, S.Name, S.FileName, S.Duration, S.SampleRate, S.Resolution,
+                   S.Channels, S.FileType, S.HasEmbeddedArt, S.FolderSearchEntryID,
+                   S.IsLiked, S.LastTimePlayed, S.ArtURL, S.TrackNr, S.DiscNr, S.Year,
+                   AR.Name AS artist_name, A.Name AS album_name
+            FROM Song AS S
+            LEFT JOIN Artist AS AR ON S.ArtistID = AR._id
+            LEFT JOIN Album AS A ON S.AlbumID = A._id
+            WHERE S.Active = 0
+            ORDER BY S.Name COLLATE NOCASE ASC
+        """.trimIndent(), null).use { c -> while (c.moveToNext()) tracks.add(cursorToAudioTrack(c)) }
         return tracks
     }
 

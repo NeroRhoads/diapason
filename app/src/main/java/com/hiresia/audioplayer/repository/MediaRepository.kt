@@ -109,6 +109,9 @@ object MediaRepository {
     @Volatile
     var isScanAborted = false
 
+    /** Diapasón: la biblioteca cambió desde otra pantalla; el Inicio la recarga al volver. */
+    @Volatile var libraryDirty = false
+
     fun abortScan() {
         isScanAborted = true
     }
@@ -801,7 +804,17 @@ object MediaRepository {
             }
 
             cumulativeCount += scannedTracks.size
-            // Incremental sync directly in SQLite database
+            // Diapasón: si el escaneo se canceló o la carpeta no se pudo leer (microSD fuera, sin permiso),
+            // no se sincroniza: antes se borraban sus canciones junto con favoritas y reproducciones.
+            if (isScanAborted) break
+            if (scannedTracks.isEmpty()) {
+                val p = if (folder.pathOrUri.startsWith("/")) folder.pathOrUri
+                    else StoragePathUtils.resolvePhysicalPath(context, Uri.parse(folder.pathOrUri))
+                if (p == null || File(p).listFiles() == null) {
+                    Log.w(TAG, "Carpeta no disponible, se conserva: ${folder.pathOrUri}")
+                    continue
+                }
+            }
             db.syncFolderSongs(folder.id, scannedTracks)
         }
 
@@ -825,6 +838,8 @@ object MediaRepository {
         val db = HiresiaLibraryDatabase.getInstance(context)
         db.migrateSafPathsToPhysical(context)
         ensureDefaultFoldersRegistered(context)
+        // Diapasón: datos de un respaldo que esperaban a que se escaneara su canción
+        try { LibraryBackup.applyPending(context) } catch (e: Exception) { Log.w(TAG, "Respaldo pendiente", e) }
         // Diapasón: correcciones guardadas en la app (no modifican los archivos)
         val all = AlbumCovers.apply(context, TagOverrides.apply(context, db.getAllSongs()))
         if (AudioSettingsRepository.isHideShortTracksEnabled) all.filter { it.durationMs <= 0 || it.durationMs >= 30_000 } else all

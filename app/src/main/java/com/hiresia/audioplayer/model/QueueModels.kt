@@ -13,7 +13,8 @@ data class QueueGroup(
     val type: QueueGroupType,
     val tracks: MutableList<AudioTrack> = mutableListOf(),
     val playlistId: Long? = null,
-    var isExpanded: Boolean = true
+    var isExpanded: Boolean = true,
+    val kind: String = "" // Diapasón: "Álbum", "Artista"… para el subtítulo del bloque
 ) {
     val trackCount: Int get() = tracks.size
     val totalDurationMs: Long get() = tracks.sumOf { it.durationMs }

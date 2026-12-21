@@ -84,6 +84,11 @@
             android:screenOrientation="portrait"
             android:theme="@style/Theme.AppCompat.NoActionBar" />
 
+        <!-- Diapasón: canciones repetidas -->
+        <activity
+            android:name=".ui.DuplicatesActivity"
+            android:exported="false" />
+
         <!-- App Settings Activity -->
         <activity
             android:name=".ui.SettingsActivity"

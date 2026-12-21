@@ -48,7 +48,8 @@ object QueueManager {
         playlistName: String,
         tracks: List<AudioTrack>,
         startIndex: Int = 0,
-        playlistId: Long? = null
+        playlistId: Long? = null,
+        kind: String = ""
     ) {
         if (tracks.isEmpty()) {
             clearQueue()
@@ -61,7 +62,8 @@ object QueueManager {
             type = if (playlistId != null) QueueGroupType.PLAYLIST else QueueGroupType.CUSTOM_TRACKS,
             tracks = taggedTracks,
             playlistId = playlistId,
-            isExpanded = true
+            isExpanded = true,
+            kind = kind
         )
 
         _groups.value = listOf(firstGroup)
@@ -80,7 +82,8 @@ object QueueManager {
     fun addPlaylistGroup(
         playlistName: String,
         tracks: List<AudioTrack>,
-        playlistId: Long? = null
+        playlistId: Long? = null,
+        kind: String = ""
     ) {
         if (tracks.isEmpty()) return
 
@@ -91,7 +94,8 @@ object QueueManager {
             type = QueueGroupType.PLAYLIST,
             tracks = taggedTracks,
             playlistId = playlistId,
-            isExpanded = true
+            isExpanded = true,
+            kind = kind
         )
 
         val updated = _groups.value.toMutableList().apply { add(newGroup) }

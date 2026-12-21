@@ -315,6 +315,16 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // Diapasón: foto de artista elegida de la galería
+    private var pendingPhotoArtist = ""
+    private val pickArtistPhotoLauncher = registerForActivityResult(
+        ActivityResultContracts.GetContent()
+    ) { uri ->
+        val name = pendingPhotoArtist
+        pendingPhotoArtist = ""
+        if (uri != null && name.isNotBlank()) saveArtistPhoto(name, uri)
+    }
+
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
@@ -412,7 +422,10 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         val hs = AudioSettingsRepository.isHideShortTracksEnabled
-        if (lastHideShort != null && lastHideShort != hs) loadMediaLibrary()
+        if ((lastHideShort != null && lastHideShort != hs) || MediaRepository.libraryDirty) {
+            MediaRepository.libraryDirty = false
+            loadMediaLibrary()
+        }
         lastHideShort = hs
         UsbAudioDeviceManager.setCurrentActivity(this)
         if (UsbAudioDeviceManager.connectedDac.value == null) {
@@ -1271,7 +1284,7 @@ class MainActivity : AppCompatActivity() {
                 val list = playlistTrackAdapter.getTracks()
                 val plName = currentOpenedPlaylist?.name ?: currentOpenedCollectionTitle ?: "Playlist"
                 val plId = currentOpenedPlaylist?.id
-                AudioPlayerController.setPlaylist(list, index, groupName = plName, playlistId = plId)
+                AudioPlayerController.setPlaylist(list, index, groupName = plName, playlistId = plId, kind = collectionKindLabel())
                 playlistTrackAdapter.setSelectedTrackId(track.id)
             },
             onTrackLongClick = { index, track ->
@@ -3036,6 +3049,37 @@ class MainActivity : AppCompatActivity() {
 
     /* ---------- Diapasón: menú de álbum / artista ---------- */
 
+    private fun collectionKindLabel(): String = when {
+        currentOpenedPlaylist != null -> "Lista"
+        currentCollectionKind == "album" -> "Álbum"
+        currentCollectionKind == "artist" -> "Artista"
+        else -> ""
+    }
+
+    private fun saveArtistPhoto(name: String, uri: Uri) {
+        Toast.makeText(this, "Guardando foto…", Toast.LENGTH_SHORT).show()
+        lifecycleScope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                try {
+                    // Glide corrige la orientación y reduce la imagen
+                    val bmp = Glide.with(applicationContext).asBitmap().load(uri)
+                        .diskCacheStrategy(com.bumptech.glide.load.engine.DiskCacheStrategy.NONE)
+                        .override(800, 800).centerInside().submit().get()
+                    val out = java.io.ByteArrayOutputStream()
+                    bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, out)
+                    MusicBrainz.saveCustomPhoto(this@MainActivity, name, out.toByteArray())
+                    true
+                } catch (e: Exception) { android.util.Log.w("MainActivity", "Foto de artista", e); false }
+            }
+            Toast.makeText(this@MainActivity, if (ok) "Foto guardada para $name" else "No se pudo leer esa imagen", Toast.LENGTH_LONG).show()
+            if (!ok) return@launch
+            if (currentCollectionKind == "artist" && currentCollectionArtistKey == name)
+                bindArtistHeader(name, currentCollectionTracks.firstNotNullOfOrNull { it.albumArtUri })
+            refreshHomeCarousels()
+            refreshLibraryView()
+        }
+    }
+
     private fun showCollectionMenu() {
         val title = currentOpenedCollectionTitle ?: return
         val tracks = currentCollectionTracks
@@ -3046,6 +3090,8 @@ class MainActivity : AppCompatActivity() {
             opts += "Usar la misma portada en todo el álbum"
             if (AlbumCovers.has(this, title)) opts += "Quitar portada elegida"
         } else if (currentCollectionKind == "artist") {
+            opts += "Elegir foto desde la galería"
+            if (MusicBrainz.isCustomPhoto(this, currentCollectionArtistKey)) opts += "Quitar foto elegida"
             opts += "Buscar foto otra vez"
         }
         MaterialAlertDialogBuilder(this)
@@ -3053,7 +3099,7 @@ class MainActivity : AppCompatActivity() {
             .setItems(opts.toTypedArray()) { _, which ->
                 when (opts[which]) {
                     "Agregar a la cola" -> {
-                        AudioPlayerController.addCollectionToQueue(title, tracks)
+                        AudioPlayerController.addCollectionToQueue(title, tracks, collectionKindLabel())
                         Toast.makeText(this, "Agregado a la cola: $title", Toast.LENGTH_SHORT).show()
                     }
                     "Reproducir después" -> {
@@ -3065,6 +3111,18 @@ class MainActivity : AppCompatActivity() {
                     "Quitar portada elegida" -> {
                         AlbumCovers.clear(this, title)
                         reloadCollectionAfterCoverChange("Se quitó la portada elegida")
+                    }
+                    "Elegir foto desde la galería" -> {
+                        pendingPhotoArtist = currentCollectionArtistKey
+                        try { pickArtistPhotoLauncher.launch("image/*") }
+                        catch (_: Exception) { Toast.makeText(this, "No hay una app para elegir imágenes", Toast.LENGTH_LONG).show() }
+                    }
+                    "Quitar foto elegida" -> {
+                        MusicBrainz.forgetPhoto(this, currentCollectionArtistKey)
+                        Toast.makeText(this, "Se quitó la foto elegida", Toast.LENGTH_SHORT).show()
+                        bindArtistHeader(currentCollectionArtistKey, tracks.firstNotNullOfOrNull { it.albumArtUri })
+                        refreshHomeCarousels()
+                        refreshLibraryView()
                     }
                     "Buscar foto otra vez" -> {
                         if (!AudioSettingsRepository.isArtistPhotosEnabled) {
@@ -3086,9 +3144,9 @@ class MainActivity : AppCompatActivity() {
         val baseStats = binding.tvPlaylistDetailStats.text.toString().substringBefore("\n")
         fun showPhoto(f: java.io.File) {
             if (currentCollectionArtistKey != name) return
-            Glide.with(this).load(f).placeholder(placeholder).transform(com.bumptech.glide.load.resource.bitmap.CircleCrop())
+            Glide.with(this).load(f).signature(com.bumptech.glide.signature.ObjectKey(f.lastModified())).placeholder(placeholder).transform(com.bumptech.glide.load.resource.bitmap.CircleCrop())
                 .into(binding.ivPlaylistDetailCover)
-            binding.tvPlaylistDetailStats.text = "$baseStats\nFoto: Wikimedia Commons"
+            binding.tvPlaylistDetailStats.text = "$baseStats\nFoto: " + (if (MusicBrainz.isCustomPhoto(this, name)) "elegida por ti" else "Wikimedia Commons")
         }
         val cached = MusicBrainz.cachedPhoto(this, name)
         if (cached != null) { showPhoto(cached); return }
@@ -3397,7 +3455,7 @@ class MainActivity : AppCompatActivity() {
             val list = if (shuffle) tracks.shuffled() else tracks
             val plName = currentOpenedPlaylist?.name ?: currentOpenedCollectionTitle ?: "Playlist"
             val plId = currentOpenedPlaylist?.id
-            AudioPlayerController.setPlaylist(list, 0, groupName = plName, playlistId = plId)
+            AudioPlayerController.setPlaylist(list, 0, groupName = plName, playlistId = plId, kind = collectionKindLabel())
             Toast.makeText(this, tr("Memutar: $plName", "Reproduciendo: $plName"), Toast.LENGTH_SHORT).show()
         } else {
             Toast.makeText(this, tr("Daftar lagu masih kosong", "La lista de canciones está vacía"), Toast.LENGTH_SHORT).show()

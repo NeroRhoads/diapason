@@ -57,6 +57,10 @@ object TagOverrides {
 
     private fun key(t: AudioTrack) = t.rawPath.ifEmpty { t.path }
 
+    /** Obliga a releer el archivo (después de restaurar un respaldo). */
+    @Synchronized
+    fun invalidate() { cache = null }
+
     fun get(ctx: Context, t: AudioTrack): Override? = load(ctx)[key(t)]
 
     fun set(ctx: Context, t: AudioTrack, o: Override?) {
@@ -240,6 +244,15 @@ object MusicBrainz {
 
     private fun photoDir(ctx: Context) = File(ctx.filesDir, "artistas").apply { mkdirs() }
     private fun photoKey(name: String) = name.trim().lowercase().hashCode().toUInt().toString(16)
+
+    /** Diapasón: guarda como foto del artista una imagen elegida por el usuario. */
+    fun saveCustomPhoto(ctx: Context, name: String, jpeg: ByteArray) {
+        forgetPhoto(ctx, name)
+        File(photoDir(ctx), photoKey(name) + ".jpg").writeBytes(jpeg)
+        File(photoDir(ctx), photoKey(name) + ".propia").writeText("1")
+    }
+
+    fun isCustomPhoto(ctx: Context, name: String) = File(photoDir(ctx), photoKey(name) + ".propia").exists()
 
     /** Foto ya descargada, si existe. */
     fun cachedPhoto(ctx: Context, name: String): File? {

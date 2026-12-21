@@ -31,7 +31,9 @@ object ArtistPhotoBinder {
                 onShown?.invoke(false)
                 return
             }
-            val req = Glide.with(img).load(model).placeholder(placeholder).error(placeholder)
+            var req = Glide.with(img).load(model).placeholder(placeholder).error(placeholder)
+            // La fecha del archivo evita que se vea una foto anterior guardada en caché
+            if (model is java.io.File) req = req.signature(com.bumptech.glide.signature.ObjectKey(model.lastModified()))
             (if (circle) req.transform(CircleCrop()) else req).into(img)
             img.visibility = View.VISIBLE
             onShown?.invoke(true)

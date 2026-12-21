@@ -298,8 +298,9 @@ class QueueGroupAdapter(
 
             binding.tvGroupTitle.text = AppLanguageManager.translateString(group.name)
             binding.tvGroupTitle.isSelected = true
-            val typeStr = if (group.type == QueueGroupType.PLAYLIST) "Playlist" else AppLanguageManager.tr("Lagu", "Canciones")
-            binding.tvGroupSubtitle.text = "$typeStr • ${AppLanguageManager.formatSongsCount(group.trackCount)}"
+            val typeStr = group.kind.ifEmpty { if (group.playlistId != null) "Lista" else "" }
+            val count = AppLanguageManager.formatSongsCount(group.trackCount)
+            binding.tvGroupSubtitle.text = if (typeStr.isEmpty()) count else "$typeStr • $count"
 
             // Chevron rotation
             binding.ivGroupChevron.rotation = if (group.isExpanded) 180f else 0f

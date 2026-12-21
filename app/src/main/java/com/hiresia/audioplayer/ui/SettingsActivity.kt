@@ -21,6 +21,7 @@ import com.hiresia.audioplayer.engine.SleepTimerManager
 import com.hiresia.audioplayer.repository.AppLanguageManager
 import com.hiresia.audioplayer.repository.AppLanguageManager.tr
 import com.hiresia.audioplayer.repository.AudioSettingsRepository
+import com.hiresia.audioplayer.repository.LibraryBackup
 import com.hiresia.audioplayer.repository.MediaRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -76,6 +77,16 @@ class SettingsActivity : AppCompatActivity() {
         // Pindai Ulang Pustaka (dengan Animasi Loading)
         binding.rowRescanLibrary.setOnClickListener {
             startRescanWithLoadingDialog(db)
+        }
+
+        // Diapasón: repetidas y respaldo
+        binding.rowDuplicates.setOnClickListener { startActivity(Intent(this, DuplicatesActivity::class.java)) }
+        binding.rowBackupSave.setOnClickListener {
+            val day = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+            launchPicker { backupSaveLauncher.launch("Diapason_respaldo_$day.zip") }
+        }
+        binding.rowBackupRestore.setOnClickListener {
+            launchPicker { backupOpenLauncher.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")) }
         }
 
         // Folder Musik
@@ -391,6 +402,92 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 
+    private val backupSaveLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/zip")
+    ) { uri -> if (uri != null) saveBackup(uri) }
+
+    private val backupOpenLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
+    ) { uri -> if (uri != null) confirmRestore(uri) }
+
+    private fun launchPicker(open: () -> Unit) {
+        try { open() } catch (_: Exception) {
+            Toast.makeText(this, "No hay un explorador de archivos disponible", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun workDialog(msg: String) = MaterialAlertDialogBuilder(this)
+        .setMessage(msg).setCancelable(false).create().also { it.show() }
+
+    private fun saveBackup(uri: android.net.Uri) {
+        val dlg = workDialog("Guardando respaldo…")
+        lifecycleScope.launch {
+            val res = withContext(Dispatchers.IO) { runCatching { LibraryBackup.export(applicationContext, uri) } }
+            dlg.dismiss()
+            res.onSuccess {
+                MaterialAlertDialogBuilder(this@SettingsActivity)
+                    .setTitle("Respaldo guardado")
+                    .setMessage("Favoritas: ${it.favorites}\nListas: ${it.playlists}\nLetras, portadas y fotos: ${it.files}\n\nGuárdalo también fuera del teléfono por si lo pierdes.")
+                    .setPositiveButton("Listo", null).show()
+            }.onFailure {
+                android.util.Log.e("Respaldo", "No se pudo guardar", it)
+                // Un archivo a medias no debe parecer un respaldo bueno
+                try { android.provider.DocumentsContract.deleteDocument(contentResolver, uri) } catch (_: Exception) {}
+                Toast.makeText(this@SettingsActivity, "No se pudo guardar el respaldo: ${it.message}", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    private fun confirmRestore(uri: android.net.Uri) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle("¿Restaurar este respaldo?")
+            .setMessage("Se suman las favoritas, listas, letras, portadas y correcciones del archivo. Los ajustes de la app se reemplazan por los del respaldo, menos el nivel de volumen.\n\nLa música se detiene y Diapasón se reinicia al terminar.")
+            .setPositiveButton("Restaurar") { _, _ -> restoreBackup(uri) }
+            .setNegativeButton("Cancelar", null)
+            .show()
+    }
+
+    private fun restoreBackup(uri: android.net.Uri) {
+        AudioPlayerController.pause()
+        val dlg = workDialog("Restaurando respaldo…")
+        lifecycleScope.launch {
+            val res = withContext(Dispatchers.IO) {
+                runCatching {
+                    val sum = LibraryBackup.restore(applicationContext, uri)
+                    // Si faltan canciones (app recién instalada), se escanean las carpetas del respaldo
+                    if (LibraryBackup.pendingCount(applicationContext) > 0) {
+                        var last = 0L
+                        MediaRepository.rescanLibraryFolders(applicationContext) { _, _, n ->
+                            val now = SystemClock.elapsedRealtime()
+                            if (now - last > 150) { last = now; runOnUiThread { dlg.setMessage("Escaneando tu música… $n canciones") } }
+                        }
+                        LibraryBackup.applyPending(applicationContext)
+                    }
+                    sum to LibraryBackup.pendingCount(applicationContext)
+                }
+            }
+            dlg.dismiss()
+            res.onSuccess { (sum, missing) ->
+                val extra = if (missing > 0) "\n\n$missing datos son de canciones que no están en este teléfono. Se aplican solos cuando escanees su carpeta." else ""
+                MaterialAlertDialogBuilder(this@SettingsActivity)
+                    .setTitle("Respaldo restaurado")
+                    .setMessage("Favoritas: ${sum.favorites}\nListas: ${sum.playlists}\nLetras, portadas y fotos: ${sum.files}$extra")
+                    .setCancelable(false)
+                    .setPositiveButton("Reiniciar Diapasón") { _, _ -> restartApp() }
+                    .show()
+            }.onFailure {
+                android.util.Log.e("Respaldo", "No se pudo restaurar", it)
+                val why = if (it is IllegalArgumentException) it.message else "el archivo no se pudo leer"
+                Toast.makeText(this@SettingsActivity, "No se restauró: $why", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    private fun restartApp() {
+        packageManager.getLaunchIntentForPackage(packageName)?.component?.let { startActivity(Intent.makeRestartActivityTask(it)) }
+        Runtime.getRuntime().exit(0)
+    }
+
     private fun startRescanWithLoadingDialog(db: HiresiaLibraryDatabase) {
         val scheme = AudioSettingsRepository.getCurrentScheme()
         val dlgBinding = DialogScanLoadingBinding.inflate(layoutInflater)
@@ -444,6 +541,7 @@ class SettingsActivity : AppCompatActivity() {
                         dialog.dismiss()
                     }
                     refreshDynamicLabels()
+                    MediaRepository.libraryDirty = true
                     val msg = if (MediaRepository.isScanAborted) {
                         tr("Pemindaian dihentikan ($totalTracks lagu tersimpan)", "Escaneo detenido ($totalTracks canciones guardadas)")
                     } else {

@@ -232,11 +232,12 @@ object AudioPlayerController {
         startIndex: Int = 0,
         autoPlay: Boolean = true,
         groupName: String = "Lista",
-        playlistId: Long? = null
+        playlistId: Long? = null,
+        kind: String = ""
     ) {
         playlist.clear()
         playlist.addAll(tracks)
-        QueueManager.setInitialPlaylist(groupName, tracks, startIndex, playlistId)
+        QueueManager.setInitialPlaylist(groupName, tracks, startIndex, playlistId, kind)
     }
 
     fun prepareTrack(index: Int) {
@@ -477,10 +478,10 @@ object AudioPlayerController {
     @Volatile var pendingAutoTransition: String? = null
 
     /** Diapasón: agrega un álbum o artista completo al final de la cola, como un bloque. */
-    fun addCollectionToQueue(name: String, tracks: List<AudioTrack>) {
+    fun addCollectionToQueue(name: String, tracks: List<AudioTrack>, kind: String = "") {
         if (tracks.isEmpty()) return
         playlist.addAll(tracks)
-        QueueManager.addPlaylistGroup(name, tracks)
+        QueueManager.addPlaylistGroup(name, tracks, kind = kind)
     }
 
     /** Diapasón: pone un álbum o artista completo justo después de la canción actual. */
