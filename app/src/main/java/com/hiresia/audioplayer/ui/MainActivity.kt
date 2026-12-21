@@ -2271,7 +2271,8 @@ class MainActivity : AppCompatActivity() {
             // "Vol. DAC: -16.7 dB (74%)" -> "-16.7 dB"
             return raw.removePrefix("Vol. DAC: ").substringBefore(" (")
         }
-        return raw.removePrefix("Vol: ").removePrefix("DAC: ")
+        // "Vol: 0% (Bit-Perfect)" -> "0%" (la insignia de arriba ya dice Bit-perfect)
+        return raw.removePrefix("Vol: ").removePrefix("DAC: ").removeSuffix(" (Bit-Perfect)")
     }
 
     /* ---------------- Diapasón: letra en vivo, colores de la portada y brillo ---------------- */
