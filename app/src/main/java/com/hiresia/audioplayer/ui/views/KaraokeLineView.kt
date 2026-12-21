@@ -62,14 +62,18 @@ class KaraokeLineView @JvmOverloads constructor(
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val w = MeasureSpec.getSize(widthMeasureSpec)
-        val l = buildLayout(w - paddingLeft - paddingRight).also { layout = it }
-        setMeasuredDimension(w, l.height + paddingTop + paddingBottom)
+        buildLayout(w - paddingLeft - paddingRight).also { layout = it }
+        // Diapasón: siempre reserva dos renglones para que la pantalla no cambie de tamaño
+        val fm = paint.fontMetrics
+        val twoLines = kotlin.math.ceil((fm.descent - fm.ascent) * 2).toInt()
+        setMeasuredDimension(w, twoLines + paddingTop + paddingBottom)
     }
 
     override fun onDraw(canvas: Canvas) {
         val l = layout ?: buildLayout(width - paddingLeft - paddingRight).also { layout = it }
         canvas.save()
-        canvas.translate(paddingLeft.toFloat(), paddingTop.toFloat())
+        val freeH = height - paddingTop - paddingBottom - l.height
+        canvas.translate(paddingLeft.toFloat(), paddingTop + (freeH / 2f).coerceAtLeast(0f))
         paint.color = dimColor
         l.draw(canvas)
         if (highlightChars > 0f) {

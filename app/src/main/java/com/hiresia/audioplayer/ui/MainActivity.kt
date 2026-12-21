@@ -2325,17 +2325,15 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateCoverGlow(vuL: Float, vuR: Float) {
-        val glow = binding.viewCoverGlow
+        val glow = binding.frameNowPlayingCover.background ?: return
         if (reduceMotion()) {
-            glow.alpha = 0.35f; glow.scaleX = 1f; glow.scaleY = 1f
+            glow.alpha = 90
             return
         }
         val lvl = maxOf(vuL, vuR)
         val f = if (lvl <= 0.0001f) 0f else ((20f * kotlin.math.log10(lvl) + 30f) / 30f).coerceIn(0f, 1f)
         glowLevel = maxOf(f, glowLevel * 0.86f)
-        glow.alpha = 0.22f + 0.45f * glowLevel
-        val sc = 1f + 0.05f * glowLevel
-        glow.scaleX = sc; glow.scaleY = sc
+        glow.alpha = (55 + 135 * glowLevel).toInt().coerceIn(0, 255)
     }
 
     private fun coverEnterAnimation() {
@@ -2392,7 +2390,7 @@ class MainActivity : AppCompatActivity() {
         binding.ivNowPlayingVolumeIcon.imageTintList = csl
         binding.ivNowPlayingQueueIcon.imageTintList = csl
         binding.tvHiResBadge.setTextColor(c)
-        binding.viewCoverGlow.backgroundTintList = csl
+        binding.frameNowPlayingCover.backgroundTintList = csl
         binding.klNowPlayingLyric.highlightColor = c
         val st = AudioPlayerController.playbackState.value
         updateNowPlayingShuffleUi(st.isShuffle)
