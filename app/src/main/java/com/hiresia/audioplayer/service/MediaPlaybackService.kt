@@ -315,12 +315,22 @@ class MediaPlaybackService : Service() {
             this.action = ACTION_STOP
         }, flags)
 
-        mediaSession.setMetadata(
-            MediaMetadataCompat.Builder()
-                .putString(MediaMetadataCompat.METADATA_KEY_TITLE, title)
-                .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, artist)
-                .build()
-        )
+        // Diapasón: portada, álbum y duración en la sesión multimedia. Los fondos animados
+        // (p. ej. Diffuse), la pantalla de bloqueo y el coche toman la portada de aquí.
+        val cur = AudioPlayerController.playbackState.value.currentTrack
+        val art = cur?.let { coverBitmapFor(it) }
+        val md = MediaMetadataCompat.Builder()
+            .putString(MediaMetadataCompat.METADATA_KEY_TITLE, title)
+            .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, artist)
+        if (cur != null) {
+            md.putString(MediaMetadataCompat.METADATA_KEY_ALBUM, cur.album)
+            md.putLong(MediaMetadataCompat.METADATA_KEY_DURATION, AudioPlayerController.playbackState.value.totalDurationMs)
+        }
+        if (art != null) {
+            md.putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, art)
+            md.putBitmap(MediaMetadataCompat.METADATA_KEY_ART, art)
+        }
+        mediaSession.setMetadata(md.build())
 
         mediaSession.setPlaybackState(
             PlaybackStateCompat.Builder()
@@ -347,6 +357,7 @@ class MediaPlaybackService : Service() {
             .setContentTitle(title)
             .setContentText(artist)
             .setSubText("Diapasón")
+            .setLargeIcon(art)
             .setSmallIcon(android.R.drawable.ic_media_play)
             .setContentIntent(contentPendingIntent)
             .addAction(android.R.drawable.ic_media_previous, "Anterior", prevIntent)
@@ -357,6 +368,42 @@ class MediaPlaybackService : Service() {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOngoing(isPlaying)
             .build()
+    }
+
+    private var coverCacheKey: String? = null
+    private var coverCacheBitmap: android.graphics.Bitmap? = null
+
+    /** Portada de la canción, reducida a 512 px y guardada mientras no cambie. */
+    private fun coverBitmapFor(track: com.hiresia.audioplayer.model.AudioTrack): android.graphics.Bitmap? {
+        val key = track.path + "|" + (track.albumArtUri?.toString() ?: "")
+        if (key == coverCacheKey) return coverCacheBitmap
+        val bmp = try {
+            val uri = track.albumArtUri
+            val bytes: ByteArray? = when {
+                uri != null -> contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                else -> {
+                    val mmr = android.media.MediaMetadataRetriever()
+                    try {
+                        val p = listOf(track.rawPath, track.path).firstOrNull { it.startsWith("/") && java.io.File(it).canRead() }
+                        if (p != null) { mmr.setDataSource(p); mmr.embeddedPicture } else null
+                    } finally { try { mmr.release() } catch (_: Exception) {} }
+                }
+            }
+            bytes?.let { b ->
+                val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                android.graphics.BitmapFactory.decodeByteArray(b, 0, b.size, o)
+                var sample = 1
+                while (o.outWidth / (sample * 2) >= 512 && o.outHeight / (sample * 2) >= 512) sample *= 2
+                android.graphics.BitmapFactory.decodeByteArray(b, 0, b.size,
+                    android.graphics.BitmapFactory.Options().apply { inSampleSize = sample })
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Sin portada para la notificación: ${e.message}")
+            null
+        }
+        coverCacheKey = key
+        coverCacheBitmap = bmp
+        return bmp
     }
 
     override fun onDestroy() {

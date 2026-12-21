@@ -31,7 +31,11 @@ data class AudioTrack(
     val folderSearchId: Long = 0L,
     var isLiked: Boolean = false,
     var lastTimePlayed: Long = 0L,
-    val originGroupName: String = ""
+    val originGroupName: String = "",
+    // Diapasón: número de pista, disco y año (de las etiquetas) para ordenar álbumes
+    val trackNumber: Int = 0,
+    val discNumber: Int = 0,
+    val year: Int = 0
 ) {
     val technicalFormatString: String
         get() {

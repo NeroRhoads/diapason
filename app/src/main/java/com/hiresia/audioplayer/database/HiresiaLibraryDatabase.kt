@@ -531,8 +531,9 @@ class HiresiaLibraryDatabase private constructor(context: Context) :
                     put("ComposerID", composerId)
                     put("AlbumID", albumId)
                     put("GenreID", genreId)
-                    put("TrackNr", 0)
-                    put("DiscNr", 1)
+                    put("TrackNr", track.trackNumber)
+                    put("DiscNr", if (track.discNumber > 0) track.discNumber else 1)
+                    put("Year", track.year)
                     put("BitRate", 0)
                     put("Resolution", track.bitDepth)
                     put("SampleRate", track.sampleRate)
@@ -667,13 +668,26 @@ class HiresiaLibraryDatabase private constructor(context: Context) :
             isUserImported = true,
             folderSearchId = cursor.getLong(fseCol),
             isLiked = isLiked,
-            lastTimePlayed = lastPlayed
+            lastTimePlayed = lastPlayed,
+            trackNumber = cursor.getColumnIndex("TrackNr").let { if (it >= 0) cursor.getInt(it) else 0 },
+            discNumber = cursor.getColumnIndex("DiscNr").let { if (it >= 0) cursor.getInt(it) else 0 },
+            year = cursor.getColumnIndex("Year").let { if (it >= 0) cursor.getInt(it) else 0 }
         )
     }
 
     /**
      * Queries all active songs joined with Artist, Album, Genre.
      */
+    /** Diapasón: guarda número de pista, disco y año de una canción ya registrada. */
+    fun updateTrackNumbers(id: Long, trackNr: Int, discNr: Int, year: Int) {
+        val values = ContentValues().apply {
+            put("TrackNr", trackNr)
+            put("DiscNr", if (discNr > 0) discNr else 1)
+            put("Year", year)
+        }
+        writableDatabase.update("Song", values, "_id = ?", arrayOf(id.toString()))
+    }
+
     fun getAllSongs(sortOrder: String = "S.Name COLLATE NOCASE ASC"): List<AudioTrack> {
         val tracks = mutableListOf<AudioTrack>()
         val db = readableDatabase
@@ -681,7 +695,7 @@ class HiresiaLibraryDatabase private constructor(context: Context) :
         val sql = """
             SELECT S._id, S.Name, S.FileName, S.Duration, S.SampleRate, S.Resolution,
                    S.Channels, S.FileType, S.HasEmbeddedArt, S.FolderSearchEntryID,
-                   S.IsLiked, S.LastTimePlayed, S.ArtURL,
+                   S.IsLiked, S.LastTimePlayed, S.ArtURL, S.TrackNr, S.DiscNr, S.Year,
                    AR.Name AS artist_name, A.Name AS album_name
             FROM Song AS S
             LEFT JOIN Artist AS AR ON S.ArtistID = AR._id
@@ -711,7 +725,7 @@ class HiresiaLibraryDatabase private constructor(context: Context) :
         val sql = """
             SELECT S._id, S.Name, S.FileName, S.Duration, S.SampleRate, S.Resolution,
                    S.Channels, S.FileType, S.HasEmbeddedArt, S.FolderSearchEntryID,
-                   S.IsLiked, S.LastTimePlayed, S.ArtURL,
+                   S.IsLiked, S.LastTimePlayed, S.ArtURL, S.TrackNr, S.DiscNr, S.Year,
                    AR.Name AS artist_name, A.Name AS album_name
             FROM Song AS S
             LEFT JOIN Artist AS AR ON S.ArtistID = AR._id
@@ -748,7 +762,7 @@ class HiresiaLibraryDatabase private constructor(context: Context) :
         val sql = """
             SELECT S._id, S.Name, S.FileName, S.Duration, S.SampleRate, S.Resolution,
                    S.Channels, S.FileType, S.HasEmbeddedArt, S.FolderSearchEntryID,
-                   S.IsLiked, S.LastTimePlayed, S.ArtURL,
+                   S.IsLiked, S.LastTimePlayed, S.ArtURL, S.TrackNr, S.DiscNr, S.Year,
                    AR.Name AS artist_name, A.Name AS album_name
             FROM Song AS S
             LEFT JOIN Artist AS AR ON S.ArtistID = AR._id
@@ -776,7 +790,7 @@ class HiresiaLibraryDatabase private constructor(context: Context) :
         val sql = """
             SELECT S._id, S.Name, S.FileName, S.Duration, S.SampleRate, S.Resolution,
                    S.Channels, S.FileType, S.HasEmbeddedArt, S.FolderSearchEntryID,
-                   S.IsLiked, S.LastTimePlayed, S.ArtURL,
+                   S.IsLiked, S.LastTimePlayed, S.ArtURL, S.TrackNr, S.DiscNr, S.Year,
                    AR.Name AS artist_name, A.Name AS album_name
             FROM Song AS S
             LEFT JOIN Artist AS AR ON S.ArtistID = AR._id

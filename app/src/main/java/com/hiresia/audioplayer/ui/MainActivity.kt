@@ -1017,7 +1017,7 @@ class MainActivity : AppCompatActivity() {
 
         albumAdapter = AlbumAdapter(emptyList()) { album ->
             selectLibraryTab(LibraryTab.LAGU)
-            val albumTracks = allTracks.filter { it.album.equals(album.title, ignoreCase = true) }
+            val albumTracks = MediaRepository.sortForAlbum(allTracks.filter { it.album.equals(album.title, ignoreCase = true) })
             trackAdapter.updateTracks(albumTracks)
             if (albumTracks.isNotEmpty()) {
                 AudioPlayerController.setPlaylist(albumTracks, 0)
@@ -1026,7 +1026,7 @@ class MainActivity : AppCompatActivity() {
 
         artistAdapter = ArtistAdapter(emptyList()) { artist ->
             selectLibraryTab(LibraryTab.LAGU)
-            val artistTracks = allTracks.filter { MediaRepository.trackHasArtist(it, artist.name) }
+            val artistTracks = MediaRepository.sortForArtist(allTracks.filter { MediaRepository.trackHasArtist(it, artist.name) })
             trackAdapter.updateTracks(artistTracks)
             if (artistTracks.isNotEmpty()) {
                 AudioPlayerController.setPlaylist(artistTracks, 0)
@@ -1151,7 +1151,7 @@ class MainActivity : AppCompatActivity() {
         binding.rvHomeRecent.adapter = homeRecentCarouselAdapter
 
         homeAlbumCarouselAdapter = HomeAlbumCarouselAdapter(emptyList()) { album ->
-            val albumTracks = allTracks.filter { it.album.equals(album.title, ignoreCase = true) }
+            val albumTracks = MediaRepository.sortForAlbum(allTracks.filter { it.album.equals(album.title, ignoreCase = true) })
             openCollectionDetail(
                 title = album.title,
                 subtitlePrefix = album.artist.ifBlank { tr("Album", "Álbum") },
@@ -1163,7 +1163,7 @@ class MainActivity : AppCompatActivity() {
         binding.rvHomeAlbums.adapter = homeAlbumCarouselAdapter
 
         homeArtistCarouselAdapter = HomeArtistCarouselAdapter(emptyList()) { artist ->
-            val artistTracks = allTracks.filter { MediaRepository.trackHasArtist(it, artist.name) }
+            val artistTracks = MediaRepository.sortForArtist(allTracks.filter { MediaRepository.trackHasArtist(it, artist.name) })
             val dispName = if (artist.name.equals("Unknown Artist", true)) tr("Tidak diketahui", "Desconocido") else artist.name
             openCollectionDetail(
                 title = dispName,
@@ -2535,6 +2535,10 @@ class MainActivity : AppCompatActivity() {
     private fun loadMediaLibrary() {
         lifecycleScope.launch(Dispatchers.IO) {
             allTracks = MediaRepository.loadLocalTracks(this@MainActivity)
+            // Diapasón: la primera vez, completar números de pista de la biblioteca existente
+            if (MediaRepository.backfillTrackNumbers(this@MainActivity, allTracks) > 0) {
+                allTracks = MediaRepository.loadLocalTracks(this@MainActivity)
+            }
             withContext(Dispatchers.Main) {
                 val count = allTracks.size
                 val totalMs = allTracks.sumOf { it.durationMs }

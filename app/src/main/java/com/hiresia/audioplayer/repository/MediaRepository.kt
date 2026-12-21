@@ -415,6 +415,9 @@ object MediaRepository {
         var sampleRate = if (isDsd) 2822400 else 44100
         var bitDepth = if (isDsd) 1 else if (format == "FLAC" || format == "WAV") 24 else 16
         var artUri: Uri? = null
+        var trackNo = 0
+        var discNo = 0
+        var yearNo = 0
 
         // 1. Fast header parse
         val fast = extractFastAudioInfo(file)
@@ -443,6 +446,9 @@ object MediaRepository {
                 artist = artist.replace('\u0000', ';')
             }
             if (!metaAlbum.isNullOrBlank()) album = metaAlbum.trim()
+            trackNo = parseTagNumber(mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_CD_TRACK_NUMBER))
+            discNo = parseTagNumber(mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DISC_NUMBER))
+            yearNo = parseTagNumber(mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_YEAR)).takeIf { it in 1000..9999 } ?: 0
             metaDuration?.toLongOrNull()?.let { if (it > 0 && durationMs <= 0) durationMs = it }
             metaSr?.toIntOrNull()?.let { if (it > 0 && fast == null) sampleRate = it }
 
@@ -468,6 +474,7 @@ object MediaRepository {
 
         return AudioTrack(
             id = System.currentTimeMillis() + (0..9999).random(),
+            trackNumber = trackNo, discNumber = discNo, year = yearNo,
             title = title,
             artist = artist,
             album = album,
@@ -547,6 +554,9 @@ object MediaRepository {
             var sampleRate = if (isDsd) 2822400 else 44100
             var bitDepth = if (isDsd) 1 else (if (format == "FLAC" || format == "WAV") 24 else 16)
             var artUri: Uri? = null
+            var trackNo = 0
+            var discNo = 0
+            var yearNo = 0
 
             try {
                 context.contentResolver.openFileDescriptor(uri, "r")?.use { pfd ->
@@ -577,6 +587,9 @@ object MediaRepository {
                             artist = artist.replace('\u0000', ';')
                         }
                         if (!metaAlbum.isNullOrBlank()) album = metaAlbum.trim()
+                        trackNo = parseTagNumber(mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_CD_TRACK_NUMBER))
+                        discNo = parseTagNumber(mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DISC_NUMBER))
+                        yearNo = parseTagNumber(mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_YEAR)).takeIf { it in 1000..9999 } ?: 0
                         metaDuration?.toLongOrNull()?.let { if (it > 0 && durationMs <= 0) durationMs = it }
                         metaSr?.toIntOrNull()?.let { if (it > 0 && fast == null) sampleRate = it }
 
@@ -609,6 +622,7 @@ object MediaRepository {
 
             return AudioTrack(
                 id = System.currentTimeMillis() + (0..9999).random(),
+            trackNumber = trackNo, discNumber = discNo, year = yearNo,
                 title = title,
                 artist = artist,
                 album = album,
@@ -815,6 +829,42 @@ object MediaRepository {
         TagOverrides.apply(context, db.getAllSongs())
     }
 
+    /**
+     * Diapasón: una sola vez, lee número de pista, disco y año de las canciones que ya estaban
+     * en la biblioteca (antes no se guardaban). Devuelve cuántas se actualizaron.
+     */
+    fun backfillTrackNumbers(context: Context, tracks: List<AudioTrack>): Int {
+        val prefs = context.getSharedPreferences("diapason_migraciones", Context.MODE_PRIVATE)
+        if (prefs.getBoolean("pistas_v1", false)) return 0
+        val db = HiresiaLibraryDatabase.getInstance(context)
+        var updated = 0
+        for (t in tracks) {
+            if (t.trackNumber > 0) continue
+            val mmr = MediaMetadataRetriever()
+            try {
+                val local = listOf(t.rawPath, t.path).firstOrNull { it.startsWith("/") && File(it).canRead() }
+                if (local != null) {
+                    mmr.setDataSource(local)
+                } else if (t.path.startsWith("content://")) {
+                    context.contentResolver.openFileDescriptor(Uri.parse(t.path), "r")?.use { mmr.setDataSource(it.fileDescriptor) }
+                } else continue
+                val tr = parseTagNumber(mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_CD_TRACK_NUMBER))
+                val disc = parseTagNumber(mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DISC_NUMBER))
+                val yr = parseTagNumber(mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_YEAR)).takeIf { it in 1000..9999 } ?: 0
+                if (tr > 0 || yr > 0) {
+                    db.updateTrackNumbers(t.id, tr, disc, yr)
+                    updated++
+                }
+            } catch (_: Exception) {
+            } finally {
+                try { mmr.release() } catch (_: Exception) {}
+            }
+        }
+        prefs.edit().putBoolean("pistas_v1", true).apply()
+        Log.i(TAG, "Números de pista leídos para $updated canciones")
+        return updated
+    }
+
     fun removeFolderAndSongs(context: Context, item: FolderItem) {
         val db = HiresiaLibraryDatabase.getInstance(context)
         if (item.folderSearchId > 0L) {
@@ -844,6 +894,28 @@ object MediaRepository {
             try { mmr.release() } catch (_: Exception) {}
         }
     }
+
+    /** "4/20" -> 4, "2022-05-01" -> 2022 */
+    fun parseTagNumber(raw: String?): Int =
+        raw?.trim()?.takeWhile { it.isDigit() }?.toIntOrNull() ?: 0
+
+    /** Orden de un álbum: disco, pista y, si no hay números, título. */
+    fun sortForAlbum(tracks: List<AudioTrack>): List<AudioTrack> =
+        tracks.sortedWith(compareBy<AudioTrack>(
+            { if (it.trackNumber > 0) 0 else 1 },
+            { if (it.discNumber > 0) it.discNumber else 1 },
+            { it.trackNumber },
+            { it.title.lowercase() }
+        ))
+
+    /** Orden de un artista: por año y álbum, y dentro de cada álbum por pista. */
+    fun sortForArtist(tracks: List<AudioTrack>): List<AudioTrack> =
+        tracks.groupBy { it.album.lowercase() }.values
+            .sortedWith(compareBy<List<AudioTrack>>(
+                { l -> l.maxOf { it.year }.let { y -> if (y > 0) y else Int.MAX_VALUE } },
+                { l -> l.first().album.lowercase() }
+            ))
+            .flatMap { sortForAlbum(it) }
 
     fun getAlbums(allTracks: List<AudioTrack>): List<Album> {
         return allTracks
