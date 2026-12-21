@@ -11,8 +11,8 @@ android {
         applicationId = "app.diapason.musica"
         minSdk = 26
         targetSdk = 34
-        versionCode = 18
-        versionName = "0.5.5"
+        versionCode = 19
+        versionName = "0.5.6"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

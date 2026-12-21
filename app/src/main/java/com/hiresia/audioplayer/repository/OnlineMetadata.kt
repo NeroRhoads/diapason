@@ -119,6 +119,9 @@ object MusicBrainz {
 
     data class Recording(val title: String, val artist: String, val album: String, val year: String)
 
+    /** Diapasón: true si la última consulta falló por la red (sin conexión, servidor caído). */
+    @Volatile var lastNetworkFailed = false
+
     private fun httpGet(url: String): String? {
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 8000; readTimeout = 10000
@@ -126,8 +129,10 @@ object MusicBrainz {
             setRequestProperty("Accept", "application/json")
         }
         return try {
-            if (conn.responseCode in 200..299) conn.inputStream.bufferedReader().use { it.readText() } else null
-        } catch (e: Exception) { Log.w(TAG, "GET falló: $url", e); null } finally { conn.disconnect() }
+            val code = conn.responseCode
+            if (code in 200..299) conn.inputStream.bufferedReader().use { it.readText() }
+            else { if (code != 404) lastNetworkFailed = true; null }
+        } catch (e: Exception) { Log.w(TAG, "GET falló: $url", e); lastNetworkFailed = true; null } finally { conn.disconnect() }
     }
 
     private suspend fun mbGet(url: String): String? = mbLock.withLock {
@@ -143,6 +148,7 @@ object MusicBrainz {
 
     /** Busca grabaciones por título y artista. */
     suspend fun searchRecordings(title: String, artist: String): List<Recording> {
+        lastNetworkFailed = false
         val query = buildString {
             append("recording:").append(q(title))
             if (artist.isNotBlank()) append(" AND artist:").append(q(artist.substringBefore(";").trim()))
@@ -193,13 +199,14 @@ object MusicBrainz {
                 hops++
             }
             if (c.responseCode in 200..299) c.inputStream.use { it.readBytes() } else null
-        } catch (e: Exception) { Log.w(TAG, "Descarga falló: $url", e); null } finally { conn.disconnect() }
+        } catch (e: Exception) { Log.w(TAG, "Descarga falló: $url", e); lastNetworkFailed = true; null } finally { conn.disconnect() }
     }
 
     data class CoverResult(val title: String, val artist: String, val bytes: ByteArray)
 
     /** Busca el álbum en MusicBrainz y descarga su portada (1200 px) del Cover Art Archive. */
     suspend fun findAlbumCover(album: String, artist: String): CoverResult? {
+        lastNetworkFailed = false
         val query = buildString {
             append("releasegroup:").append(q(album))
             val a = artist.substringBefore(";").trim()
@@ -254,6 +261,7 @@ object MusicBrainz {
         val none = File(dir, "$key.none")
         if (none.exists() && System.currentTimeMillis() - none.lastModified() < 30L * 24 * 3600 * 1000) return null
         synchronized(inFlight) { if (!inFlight.add(key)) return null }
+        lastNetworkFailed = false
         try {
             val search = mbGet("https://musicbrainz.org/ws/2/artist?fmt=json&limit=3&query=" + enc("artist:" + q(name))) ?: return null
             val artists = JSONObject(search).optJSONArray("artists")

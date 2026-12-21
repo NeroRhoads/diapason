@@ -148,6 +148,7 @@ object LiveLyricsManager {
             val cleanArtist = cleanArtistName(track.artist)
             val durationSec = (track.durationMs / 1000).toInt()
 
+            lastNetworkFailed = false
             val fetched = fetchFromLrclib(cleanTitle, cleanArtist, durationSec)
             val finalLyrics = when {
                 fetched != null && fetched.syncedLyrics.isNotBlank() -> {
@@ -369,6 +370,43 @@ object LiveLyricsManager {
         return null
     }
 
+    /** Diapasón: true si la última consulta a LRCLIB falló por la red. */
+    @Volatile var lastNetworkFailed = false
+
+    data class LyricsCandidate(val album: String, val durationSec: Int, val synced: String)
+
+    /** Diapasón: todas las letras sincronizadas que LRCLIB tenga para la canción, la más parecida primero. */
+    fun searchSyncedCandidates(track: AudioTrack): List<LyricsCandidate> {
+        lastNetworkFailed = false
+        val title = cleanSongTitle(track.title)
+        val artist = cleanArtistName(track.artist)
+        val dur = (track.durationMs / 1000).toInt()
+        val out = mutableListOf<LyricsCandidate>()
+        val seen = HashSet<String>()
+        for (q in listOf(
+            "https://lrclib.net/api/search?track_name=" + URLEncoder.encode(title, "UTF-8") + "&artist_name=" + URLEncoder.encode(artist, "UTF-8"),
+            "https://lrclib.net/api/search?q=" + URLEncoder.encode("$title $artist".trim(), "UTF-8")
+        )) {
+            val body = executeHttpGet(q) ?: continue
+            try {
+                val arr = JSONArray(body)
+                for (i in 0 until arr.length()) {
+                    val it = arr.getJSONObject(i)
+                    val synced = it.optString("syncedLyrics", "").trim()
+                    if (synced.isBlank() || !seen.add(synced.take(200))) continue
+                    out += LyricsCandidate(it.optString("albumName", "").ifBlank { "Sin álbum" }, it.optDouble("duration", 0.0).toInt(), synced)
+                }
+            } catch (_: Exception) {}
+        }
+        return out.sortedBy { if (dur > 0) Math.abs(it.durationSec - dur) else 0 }
+    }
+
+    /** Diapasón: guarda y usa una letra elegida por el usuario. */
+    fun applyChosenLyrics(context: Context, track: AudioTrack, synced: String) {
+        try { savedLyricsFile(context, track).writeText(synced) } catch (_: Exception) {}
+        lyricsMemoryCache[track.id] = parseLrcContent(synced)
+    }
+
     private fun executeHttpGet(urlStr: String): String? {
         var conn: HttpURLConnection? = null
         return try {
@@ -380,10 +418,12 @@ object LiveLyricsManager {
                 setRequestProperty("User-Agent", "Diapason/${com.hiresia.audioplayer.BuildConfig.VERSION_NAME} (https://github.com/NeroRhoads)")
                 setRequestProperty("Accept", "application/json")
             }
-            if (conn.responseCode == 200) {
+            val code = conn.responseCode
+            if (code == 200) {
                 conn.inputStream.bufferedReader().use { it.readText() }
-            } else null
+            } else { if (code != 404) lastNetworkFailed = true; null }
         } catch (_: Exception) {
+            lastNetworkFailed = true
             null
         } finally {
             conn?.disconnect()

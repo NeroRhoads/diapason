@@ -95,10 +95,45 @@ class MainActivity : AppCompatActivity() {
     private var currentLyricsTrackId: Long? = null
     // Diapasón: ajuste de tiempo de la letra por canción (positivo = la letra va antes)
     private var lyricOffsetMs = 0L
+    private var lyricsResultToastPending = false
 
     private fun lyricOffsetKey(t: AudioTrack) = t.rawPath.ifEmpty { t.path }
     private fun getLyricOffset(t: AudioTrack): Long =
         getSharedPreferences("letras_ajuste", MODE_PRIVATE).getLong(lyricOffsetKey(t), 0L)
+
+    private fun chooseLyricsVersion(t: AudioTrack) {
+        Toast.makeText(this, "Buscando versiones de la letra en LRCLIB…", Toast.LENGTH_SHORT).show()
+        lifecycleScope.launch {
+            val list = withContext(Dispatchers.IO) { LiveLyricsManager.searchSyncedCandidates(t) }
+            if (list.isEmpty()) {
+                val msg = if (LiveLyricsManager.lastNetworkFailed) "No se pudo conectar con LRCLIB; revisa tu conexión"
+                          else "No hay letras sincronizadas para esta canción"
+                Toast.makeText(this@MainActivity, msg, Toast.LENGTH_LONG).show()
+                return@launch
+            }
+            val mine = formatDuration(t.durationMs)
+            val labels = list.map { c ->
+                val d = formatDuration(c.durationSec * 1000L)
+                val diff = if (t.durationMs > 0) c.durationSec - (t.durationMs / 1000).toInt() else 0
+                val tag = when {
+                    t.durationMs <= 0 -> ""
+                    Math.abs(diff) <= 2 -> "  ✓ misma duración"
+                    else -> "  (" + (if (diff > 0) "+" else "") + diff + " s)"
+                }
+                "${c.album} · $d$tag"
+            }.toTypedArray()
+            MaterialAlertDialogBuilder(this@MainActivity)
+                .setTitle("Versiones de la letra (tu canción dura $mine)")
+                .setItems(labels) { _, i ->
+                    LiveLyricsManager.applyChosenLyrics(this@MainActivity, t, list[i].synced)
+                    currentLyricsTrackId = null
+                    Toast.makeText(this@MainActivity, "Letra aplicada: ${list[i].album}", Toast.LENGTH_SHORT).show()
+                }
+                .setNegativeButton("Cancelar", null)
+                .show()
+            Toast.makeText(this@MainActivity, "Se encontraron ${list.size} versiones", Toast.LENGTH_SHORT).show()
+        }
+    }
 
     private fun showLyricOffsetDialog(t: AudioTrack) {
         val prefs = getSharedPreferences("letras_ajuste", MODE_PRIVATE)
@@ -2231,6 +2266,16 @@ class MainActivity : AppCompatActivity() {
             val lyricsAllowed = sheetVisible
             val immediateLyrics = LiveLyricsManager.loadLyrics(this@MainActivity, track, lyricsAllowed) { loadedTrackId, newLyrics ->
                 runOnUiThread {
+                    if (lyricsResultToastPending && loadedTrackId == track.id) {
+                        lyricsResultToastPending = false
+                        val msg = when {
+                            newLyrics.any { it.synced } -> "Letra sincronizada encontrada"
+                            LiveLyricsManager.lastNetworkFailed -> "No se pudo conectar con LRCLIB; revisa tu conexión"
+                            newLyrics.size > 1 -> "Solo se encontró letra sin tiempos"
+                            else -> "No se encontró letra para esta canción"
+                        }
+                        Toast.makeText(this@MainActivity, msg, Toast.LENGTH_LONG).show()
+                    }
                     if (currentLyricsTrackId == loadedTrackId) {
                         liveLyricsAdapter.setLyrics(newLyrics)
                         val curPos = AudioPlayerController.playbackState.value.currentPositionMs
@@ -2324,9 +2369,12 @@ class MainActivity : AppCompatActivity() {
                 lifecycleScope.launch {
                     val results = MusicBrainz.searchRecordings(etTitle.text.toString().trim(), etArtist.text.toString().trim())
                     if (results.isEmpty()) {
-                        Toast.makeText(this@MainActivity, "Sin resultados o sin conexión", Toast.LENGTH_SHORT).show()
+                        val msg = if (MusicBrainz.lastNetworkFailed) "No se pudo conectar con MusicBrainz; revisa tu conexión"
+                                  else "MusicBrainz no encontró esa canción; prueba con otro título o artista"
+                        Toast.makeText(this@MainActivity, msg, Toast.LENGTH_LONG).show()
                         return@launch
                     }
+                    Toast.makeText(this@MainActivity, "Se encontraron ${results.size} resultados", Toast.LENGTH_SHORT).show()
                     val labels = results.map { r ->
                         r.title + " — " + r.artist + (if (r.album.isNotBlank()) "\n" + r.album else "") + (if (r.year.isNotBlank()) " (" + r.year + ")" else "")
                     }.toTypedArray()
@@ -2337,6 +2385,7 @@ class MainActivity : AppCompatActivity() {
                             etTitle.setText(r.title)
                             etArtist.setText(r.artist)
                             if (r.album.isNotBlank()) etAlbum.setText(r.album)
+                            Toast.makeText(this@MainActivity, "Datos copiados; toca Guardar para aplicarlos", Toast.LENGTH_SHORT).show()
                         }
                         .setNegativeButton("Cancelar", null)
                         .show()
@@ -2925,8 +2974,8 @@ class MainActivity : AppCompatActivity() {
                             Toast.makeText(this, "Activa \"Descargar fotos de artistas\" en Ajustes", Toast.LENGTH_LONG).show()
                         } else {
                             MusicBrainz.forgetPhoto(this, currentCollectionArtistKey)
-                            Toast.makeText(this, "Buscando foto…", Toast.LENGTH_SHORT).show()
-                            bindArtistHeader(currentCollectionArtistKey, tracks.firstNotNullOfOrNull { it.albumArtUri })
+                            Toast.makeText(this, "Buscando foto del artista…", Toast.LENGTH_SHORT).show()
+                            bindArtistHeader(currentCollectionArtistKey, tracks.firstNotNullOfOrNull { it.albumArtUri }, notify = true)
                         }
                     }
                 }
@@ -2935,7 +2984,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** Cabecera del artista: su foto en círculo si existe, o la portada; con una etiqueta. */
-    private fun bindArtistHeader(name: String, fallback: Uri?) {
+    private fun bindArtistHeader(name: String, fallback: Uri?, notify: Boolean = false) {
         val placeholder = AudioSettingsRepository.getDefaultCoverResId()
         val baseStats = binding.tvPlaylistDetailStats.text.toString().substringBefore("\n")
         fun showPhoto(f: java.io.File) {
@@ -2957,18 +3006,29 @@ class MainActivity : AppCompatActivity() {
             if (currentCollectionArtistKey != name) return@launch
             if (f != null) showPhoto(f)
             else binding.tvPlaylistDetailStats.text = "$baseStats\nSin foto del artista; se usa una portada"
+            if (notify) {
+                val msg = when {
+                    f != null -> "Foto del artista encontrada"
+                    MusicBrainz.lastNetworkFailed -> "No se pudo conectar; revisa tu conexión"
+                    else -> "No se encontró foto de $name en Wikidata ni Wikipedia"
+                }
+                Toast.makeText(this@MainActivity, msg, Toast.LENGTH_LONG).show()
+            }
         }
     }
 
     private fun searchAlbumCover(album: String, tracks: List<AudioTrack>) {
         val artist = tracks.groupingBy { it.artist.substringBefore(";").trim() }.eachCount().maxByOrNull { it.value }?.key ?: ""
-        Toast.makeText(this, "Buscando portada de $album…", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "Buscando portada de $album en MusicBrainz…", Toast.LENGTH_SHORT).show()
         lifecycleScope.launch {
             val res = MusicBrainz.findAlbumCover(album, artist)
             if (res == null) {
-                Toast.makeText(this@MainActivity, "No se encontró portada para \"$album\"", Toast.LENGTH_LONG).show()
+                val msg = if (MusicBrainz.lastNetworkFailed) "No se pudo conectar con MusicBrainz; revisa tu conexión"
+                          else "No se encontró portada para \"$album\""
+                Toast.makeText(this@MainActivity, msg, Toast.LENGTH_LONG).show()
                 return@launch
             }
+            Toast.makeText(this@MainActivity, "Portada encontrada; revisa y confirma", Toast.LENGTH_SHORT).show()
             val bmp = android.graphics.BitmapFactory.decodeByteArray(res.bytes, 0, res.bytes.size)
             val img = android.widget.ImageView(this@MainActivity).apply {
                 adjustViewBounds = true
@@ -2990,6 +3050,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun useCommonAlbumCover(album: String, tracks: List<AudioTrack>) {
+        Toast.makeText(this, "Aplicando la portada más usada del álbum…", Toast.LENGTH_SHORT).show()
         val best = tracks.mapNotNull { it.albumArtUri }.groupingBy { it.toString() }.eachCount().maxByOrNull { it.value }?.key
         if (best == null) {
             Toast.makeText(this, "Ninguna canción del álbum tiene portada", Toast.LENGTH_LONG).show()
@@ -3361,7 +3422,8 @@ class MainActivity : AppCompatActivity() {
             tr("Detail Format Audio", "Detalles del formato"),
             "Corregir datos de la canción",
             "Volver a descargar la letra",
-            "Ajustar tiempo de la letra"
+            "Ajustar tiempo de la letra",
+            "Elegir otra versión de la letra"
         )
         MaterialAlertDialogBuilder(this)
             .setTitle(cur?.title ?: tr("Sedang Diputar", "Reproduciendo"))
@@ -3373,11 +3435,17 @@ class MainActivity : AppCompatActivity() {
                     3 -> cur?.let { showTechnicalDetailsDialog(it) }
                     4 -> cur?.let { showCorrectTagsDialog(it) }
                     5 -> cur?.let {
-                        LiveLyricsManager.forgetLyrics(this, it)
-                        currentLyricsTrackId = null
-                        Toast.makeText(this, "Buscando la letra de nuevo…", Toast.LENGTH_SHORT).show()
+                        if (!AudioSettingsRepository.isOnlineLyricsEnabled) {
+                            Toast.makeText(this, "Activa \"Descargar letras\" en Ajustes", Toast.LENGTH_LONG).show()
+                        } else {
+                            LiveLyricsManager.forgetLyrics(this, it)
+                            lyricsResultToastPending = true
+                            currentLyricsTrackId = null
+                            Toast.makeText(this, "Buscando la letra en LRCLIB…", Toast.LENGTH_SHORT).show()
+                        }
                     }
                     6 -> cur?.let { showLyricOffsetDialog(it) }
+                    7 -> cur?.let { chooseLyricsVersion(it) }
                 }
             }
             .show()
