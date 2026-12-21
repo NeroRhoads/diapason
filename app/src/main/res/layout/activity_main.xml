@@ -424,7 +424,15 @@
                             android:layout_height="wrap_content"
                             android:orientation="horizontal"
                             android:gravity="center_vertical"
-                            android:visibility="gone">
+                            android:minHeight="40dp"
+                            android:paddingStart="14dp"
+                            android:paddingEnd="12dp"
+                            android:background="@drawable/bg_btn_see_all"
+                            android:foreground="?attr/selectableItemBackground"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:contentDescription="Ver todo"
+                            android:visibility="visible">
 
                             <FrameLayout
                                 android:id="@+id/layoutQuickAlbumIcon"
@@ -441,7 +449,7 @@
                                 android:id="@+id/tvSeeAllAlbum"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Ver todo"
+                                android:text="Ver todo  ›"
                                 android:textColor="@color/text_primary"
                                 android:textSize="13sp"
                                 android:fontFamily="sans-serif-bold" />
@@ -482,7 +490,15 @@
                             android:layout_height="wrap_content"
                             android:orientation="horizontal"
                             android:gravity="center_vertical"
-                            android:visibility="gone">
+                            android:minHeight="40dp"
+                            android:paddingStart="14dp"
+                            android:paddingEnd="12dp"
+                            android:background="@drawable/bg_btn_see_all"
+                            android:foreground="?attr/selectableItemBackground"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:contentDescription="Ver todo"
+                            android:visibility="visible">
 
                             <FrameLayout
                                 android:id="@+id/layoutQuickArtisIcon"
@@ -499,7 +515,7 @@
                                 android:id="@+id/tvSeeAllArtis"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Ver todo"
+                                android:text="Ver todo  ›"
                                 android:textColor="@color/text_primary"
                                 android:textSize="13sp"
                                 android:fontFamily="sans-serif-bold" />
