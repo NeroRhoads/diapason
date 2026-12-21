@@ -156,9 +156,11 @@ class AudiophileVolumeController(
         val tvHwBalanceTitle = dialog.findViewById<TextView>(R.id.tvHwBalanceTitle)
         val tvHwBalanceValue = dialog.findViewById<TextView>(R.id.tvHwBalanceValue)
         val sbHwBalance = dialog.findViewById<SeekBar>(R.id.sbHwBalance)
+        val vuMeter = dialog.findViewById<com.hiresia.audioplayer.ui.views.VuMeterView>(R.id.vuMeter)
 
         val scheme = AudioSettingsRepository.getCurrentScheme()
         val cslAccent = ColorStateList.valueOf(scheme.accent)
+        vuMeter?.trackColor = scheme.surface2
         sb.thumbTintList = cslAccent
         sb.progressTintList = cslAccent
         sb.progressBackgroundTintList = ColorStateList.valueOf(scheme.line)
@@ -464,6 +466,11 @@ class AudiophileVolumeController(
 
         observerJob?.cancel()
         observerJob = activity.lifecycleScope.launch {
+            launch {
+                AudioPlayerController.playbackState.collect { st ->
+                    if (dialog.isShowing) vuMeter?.setLevels(st.vuLeft, st.vuRight)
+                }
+            }
             AudioPlayerController.volumeFraction.collectLatest {
                 if (dialog.isShowing) {
                     updateDialogViews()

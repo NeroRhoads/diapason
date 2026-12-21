@@ -42,6 +42,62 @@ enum class FolderSortOrder {
  * replaced with self-contained, audiophile-indexed database operations.
  */
 object MediaRepository {
+
+    // ---------------- Diapasón: varios artistas ----------------
+    private val ARTIST_SPLIT = Regex("""\s*(?:;|\u0000| / |\s(?:feat\.?|ft\.?|featuring)\s)\s*""", RegexOption.IGNORE_CASE)
+
+    /** Separa "A; B", "A / B" y "A feat. B" en artistas individuales. No separa "&" ni comas (nombres de grupos). */
+    fun splitArtists(raw: String): List<String> {
+        val parts = raw.split(ARTIST_SPLIT).map { it.trim() }.filter { it.isNotEmpty() }
+        return if (parts.isEmpty()) listOf(raw.ifBlank { "Unknown Artist" }) else parts.distinctBy { it.lowercase() }
+    }
+
+    fun trackHasArtist(track: AudioTrack, name: String): Boolean =
+        splitArtists(track.artist).any { it.equals(name, ignoreCase = true) }
+
+    /** Lee todas las etiquetas ARTIST de un FLAC (Android solo entrega una). */
+    private fun readFlacArtists(input: java.io.InputStream): List<String> {
+        val out = mutableListOf<String>()
+        try {
+            val din = java.io.DataInputStream(java.io.BufferedInputStream(input, 65536))
+            val magic = ByteArray(4); din.readFully(magic)
+            if (String(magic, Charsets.US_ASCII) != "fLaC") return out
+            var last = false
+            while (!last) {
+                val hdr = din.readUnsignedByte()
+                last = (hdr and 0x80) != 0
+                val type = hdr and 0x7F
+                val len = (din.readUnsignedByte() shl 16) or (din.readUnsignedByte() shl 8) or din.readUnsignedByte()
+                if (type == 4) {
+                    val block = ByteArray(len); din.readFully(block)
+                    val bb = java.nio.ByteBuffer.wrap(block).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+                    val vendorLen = bb.int; bb.position(bb.position() + vendorLen)
+                    val count = bb.int
+                    repeat(count) {
+                        val l = bb.int
+                        val bytes = ByteArray(l); bb.get(bytes)
+                        val c = String(bytes, Charsets.UTF_8)
+                        val eq = c.indexOf('=')
+                        if (eq > 0 && c.substring(0, eq).equals("ARTIST", ignoreCase = true)) {
+                            val v = c.substring(eq + 1).trim()
+                            if (v.isNotEmpty()) out.add(v)
+                        }
+                    }
+                    return out
+                } else {
+                    var skip = len.toLong()
+                    while (skip > 0) { val n = din.skip(skip); if (n <= 0) break; skip -= n }
+                }
+            }
+        } catch (_: Exception) {}
+        return out
+    }
+
+    private fun mergeArtists(current: String, flacArtists: List<String>): String {
+        val base = current.replace('\u0000', ';')
+        if (flacArtists.size <= 1) return base
+        return flacArtists.distinctBy { it.lowercase() }.joinToString("; ")
+    }
     private const val TAG = "MediaRepository"
 
     // Complete audio extension set for C++ Engine audiophile playback
@@ -381,6 +437,11 @@ object MediaRepository {
 
             if (!metaTitle.isNullOrBlank()) title = metaTitle.trim()
             if (!metaArtist.isNullOrBlank()) artist = metaArtist.trim()
+            if (ext == "flac") {
+                artist = mergeArtists(artist, try { FileInputStream(file).use { readFlacArtists(it) } } catch (_: Exception) { emptyList() })
+            } else {
+                artist = artist.replace('\u0000', ';')
+            }
             if (!metaAlbum.isNullOrBlank()) album = metaAlbum.trim()
             metaDuration?.toLongOrNull()?.let { if (it > 0 && durationMs <= 0) durationMs = it }
             metaSr?.toIntOrNull()?.let { if (it > 0 && fast == null) sampleRate = it }
@@ -508,6 +569,13 @@ object MediaRepository {
 
                         if (!metaTitle.isNullOrBlank()) title = metaTitle.trim()
                         if (!metaArtist.isNullOrBlank()) artist = metaArtist.trim()
+                        if (ext == "flac") {
+                            artist = mergeArtists(artist, try {
+                                context.contentResolver.openInputStream(uri)?.use { readFlacArtists(it) } ?: emptyList()
+                            } catch (_: Exception) { emptyList() })
+                        } else {
+                            artist = artist.replace('\u0000', ';')
+                        }
                         if (!metaAlbum.isNullOrBlank()) album = metaAlbum.trim()
                         metaDuration?.toLongOrNull()?.let { if (it > 0 && durationMs <= 0) durationMs = it }
                         metaSr?.toIntOrNull()?.let { if (it > 0 && fast == null) sampleRate = it }
@@ -794,8 +862,17 @@ object MediaRepository {
     }
 
     fun getArtists(allTracks: List<AudioTrack>): List<Artist> {
-        return allTracks
-            .groupBy { it.artist.ifBlank { "Unknown Artist" } }
+        // Diapasón: una canción con varios artistas aparece con cada uno.
+        val byArtist = LinkedHashMap<String, MutableList<AudioTrack>>()
+        val display = HashMap<String, String>()
+        for (t in allTracks) {
+            for (name in splitArtists(t.artist.ifBlank { "Unknown Artist" })) {
+                val key = name.lowercase()
+                display.putIfAbsent(key, name)
+                byArtist.getOrPut(key) { mutableListOf() }.add(t)
+            }
+        }
+        return byArtist.entries.map { e -> display.getValue(e.key) to e.value }
             .map { (artistName, tracks) ->
                 val albumCount = tracks.map { it.album }.distinct().size
                 val artUri = tracks.firstNotNullOfOrNull { it.albumArtUri }

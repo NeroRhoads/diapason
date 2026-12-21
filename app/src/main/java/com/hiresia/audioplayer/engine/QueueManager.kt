@@ -33,6 +33,13 @@ object QueueManager {
 
     private var currentGroupIndex: Int = -1
     private var currentTrackIndexInGroup: Int = -1
+    private var shuffleGroupId: String? = null
+    private val shufflePlayed = mutableSetOf<Int>()
+
+    fun resetShuffleHistory() {
+        shufflePlayed.clear()
+        shuffleGroupId = null
+    }
 
     /**
      * Initializes the queue with a starting playlist or track collection.
@@ -346,6 +353,34 @@ object QueueManager {
         val allGroups = _groups.value
         val curGroup = allGroups.getOrNull(currentGroupIndex) ?: allGroups.first()
         val curGIndex = currentGroupIndex.coerceIn(0, allGroups.size - 1)
+
+        // Diapasón: aleatorio dentro del grupo actual, sin repetir hasta agotar el grupo.
+        if (AudioPlayerController.playbackState.value.isShuffle && curGroup.tracks.size > 1) {
+            if (shuffleGroupId != curGroup.id) {
+                shuffleGroupId = curGroup.id
+                shufflePlayed.clear()
+            }
+            shufflePlayed.add(currentTrackIndexInGroup)
+            val candidates = curGroup.tracks.indices.filter { it !in shufflePlayed }
+            if (candidates.isNotEmpty()) {
+                currentTrackIndexInGroup = candidates.random()
+                shufflePlayed.add(currentTrackIndexInGroup)
+                val t = curGroup.tracks[currentTrackIndexInGroup]
+                _currentTrack.value = t
+                AudioPlayerController.playTrackDirectly(t)
+                return
+            }
+            shufflePlayed.clear()
+            if (curGIndex + 1 >= allGroups.size &&
+                AudioPlayerController.playbackState.value.repeatMode == RepeatMode.ALL) {
+                currentTrackIndexInGroup = curGroup.tracks.indices.random()
+                shufflePlayed.add(currentTrackIndexInGroup)
+                val t = curGroup.tracks[currentTrackIndexInGroup]
+                _currentTrack.value = t
+                AudioPlayerController.playTrackDirectly(t)
+                return
+            }
+        }
 
         // 1. Next track in same group
         if (currentTrackIndexInGroup + 1 < curGroup.tracks.size) {

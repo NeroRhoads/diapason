@@ -102,6 +102,7 @@ class MainActivity : AppCompatActivity() {
     private var displayedLiked: Boolean? = null
     private var displayedIsPlaying: Boolean? = null
     private var displayedRepeatMode: RepeatMode? = null
+    private var displayedShuffle: Boolean? = null
     private var displayedOutputDevice: String? = null
     private var displayedBitPerfect: Boolean? = null
     private var displayedPositionSec: Long = -1L
@@ -1021,7 +1022,7 @@ class MainActivity : AppCompatActivity() {
 
         artistAdapter = ArtistAdapter(emptyList()) { artist ->
             selectLibraryTab(LibraryTab.LAGU)
-            val artistTracks = allTracks.filter { it.artist.equals(artist.name, ignoreCase = true) }
+            val artistTracks = allTracks.filter { MediaRepository.trackHasArtist(it, artist.name) }
             trackAdapter.updateTracks(artistTracks)
             if (artistTracks.isNotEmpty()) {
                 AudioPlayerController.setPlaylist(artistTracks, 0)
@@ -1158,7 +1159,7 @@ class MainActivity : AppCompatActivity() {
         binding.rvHomeAlbums.adapter = homeAlbumCarouselAdapter
 
         homeArtistCarouselAdapter = HomeArtistCarouselAdapter(emptyList()) { artist ->
-            val artistTracks = allTracks.filter { it.artist.equals(artist.name, ignoreCase = true) }
+            val artistTracks = allTracks.filter { MediaRepository.trackHasArtist(it, artist.name) }
             val dispName = if (artist.name.equals("Unknown Artist", true)) tr("Tidak diketahui", "Desconocido") else artist.name
             openCollectionDetail(
                 title = dispName,
@@ -1841,6 +1842,18 @@ class MainActivity : AppCompatActivity() {
             showNowPlayingOptionsMenu()
         }
 
+        binding.btnNowPlayingShuffle.setOnClickListener {
+            val on = AudioPlayerController.toggleShuffle()
+            QueueManager.resetShuffleHistory()
+            updateNowPlayingShuffleUi(on)
+            Toast.makeText(this, if (on) "Aleatorio activado" else "Aleatorio desactivado", Toast.LENGTH_SHORT).show()
+        }
+
+        // Diapasón: la portada se ajusta para que todo quepa sin desplazarse.
+        binding.svNowPlaying.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if (bottom - top != oldBottom - oldTop) binding.svNowPlaying.post { fitNowPlayingCover() }
+        }
+
         binding.btnNowPlayingRepeat.setOnClickListener {
             val newMode = AudioPlayerController.cycleRepeatMode()
             updateNowPlayingRepeatUi(newMode)
@@ -1944,6 +1957,7 @@ class MainActivity : AppCompatActivity() {
             displayedLiked = null
             displayedIsPlaying = null
             displayedRepeatMode = null
+            displayedShuffle = null
             displayedOutputDevice = null
             displayedBitPerfect = null
             binding.layoutMiniPlayer.visibility = View.GONE
@@ -2060,6 +2074,10 @@ class MainActivity : AppCompatActivity() {
         }
 
         // 4. Repeat Mode (ONLY WHEN REPEAT MODE CHANGES)
+        if (displayedShuffle != state.isShuffle) {
+            displayedShuffle = state.isShuffle
+            updateNowPlayingShuffleUi(state.isShuffle)
+        }
         if (displayedRepeatMode != state.repeatMode) {
             displayedRepeatMode = state.repeatMode
             updateNowPlayingRepeatUi(state.repeatMode)
@@ -2818,6 +2836,39 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             .show()
+    }
+
+    private fun updateNowPlayingShuffleUi(on: Boolean) {
+        val scheme = AudioSettingsRepository.getCurrentScheme()
+        if (on) {
+            binding.btnNowPlayingShuffle.backgroundTintList = ColorStateList.valueOf(scheme.accent)
+            binding.btnNowPlayingShuffle.imageTintList = ColorStateList.valueOf(scheme.onAccent)
+        } else {
+            binding.btnNowPlayingShuffle.backgroundTintList = ColorStateList.valueOf(
+                androidx.core.graphics.ColorUtils.setAlphaComponent(scheme.surface, 182)
+            )
+            binding.btnNowPlayingShuffle.imageTintList = ColorStateList.valueOf(scheme.muted)
+        }
+    }
+
+    /** Ajusta el tamaño de la portada al espacio libre para que la pantalla no necesite desplazarse. */
+    private fun fitNowPlayingCover() {
+        val sv = binding.svNowPlaying
+        val content = sv.getChildAt(0) ?: return
+        val card = binding.cardNowPlayingCover
+        if (sv.height <= 0 || sv.width <= 0) return
+        val dp = resources.displayMetrics.density
+        content.measure(
+            View.MeasureSpec.makeMeasureSpec(sv.width, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        )
+        val curCard = card.layoutParams.height
+        val extra = sv.height - content.measuredHeight
+        val maxSize = minOf((310 * dp).toInt(), sv.width - content.paddingStart - content.paddingEnd)
+        val target = (curCard + extra).coerceIn((180 * dp).toInt(), maxSize)
+        if (kotlin.math.abs(target - curCard) > 2) {
+            card.layoutParams = card.layoutParams.apply { width = target; height = target }
+        }
     }
 
     private fun updateNowPlayingRepeatUi(mode: RepeatMode) {

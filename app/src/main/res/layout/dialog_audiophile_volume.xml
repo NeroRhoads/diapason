@@ -95,6 +95,14 @@
 
     </LinearLayout>
 
+    <!-- Diapasón: medidor de nivel I/D con indicador de saturación -->
+    <com.hiresia.audioplayer.ui.views.VuMeterView
+        android:id="@+id/vuMeter"
+        android:layout_width="match_parent"
+        android:layout_height="34dp"
+        android:layout_marginBottom="6dp"
+        android:contentDescription="Medidor de nivel" />
+
     <!-- Volume SeekBar -->
     <SeekBar
         android:id="@+id/sbVolume"
