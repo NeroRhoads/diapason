@@ -2308,6 +2308,26 @@
                         android:layout_height="match_parent"
                         android:scaleType="centerCrop" />
 
+                    <!-- Diapasón: insignia Hi-Res (más de 16 bits o más de 48 kHz, o DSD) -->
+                    <TextView
+                        android:id="@+id/tvHiResBadge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="bottom|end"
+                        android:layout_margin="12dp"
+                        android:background="@drawable/bg_hires_badge"
+                        android:paddingStart="8dp"
+                        android:paddingEnd="8dp"
+                        android:paddingTop="3dp"
+                        android:paddingBottom="3dp"
+                        android:text="Hi-Res"
+                        android:textColor="#6DB3FF"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:letterSpacing="0.04"
+                        android:contentDescription="Audio de alta resolución"
+                        android:visibility="gone" />
+
                     <!-- Spotify-style Live Synced Lyrics (Toggleable on tap) -->
                     <LinearLayout
                         android:id="@+id/layoutLiveLyricsContainer"

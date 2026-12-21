@@ -117,6 +117,7 @@ private:
 
     // Active track properties
     std::atomic<int64_t> currentPositionMs{0};
+    int64_t positionRemainderNs = 0; // Diapasón: fracción de ms pendiente para que el reloj no se atrase
     std::atomic<int64_t> totalDurationMs{0};
     int fileSampleRate = 44100;
     int deviceSampleRate = 44100;

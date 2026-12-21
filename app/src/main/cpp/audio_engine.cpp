@@ -67,6 +67,7 @@ bool AudioEngine::preparePlayback(const ESDTrackInfo& track) {
     dsdRate = track.format.dsdRate;
     totalDurationMs = track.durationMs;
     currentPositionMs = 0;
+    positionRemainderNs = 0;
 
     // Initialize DSP & Resampler with track parameters
     dsp.init(fileSampleRate, channels);
@@ -156,6 +157,7 @@ void AudioEngine::stop() {
     LOGI("AudioEngine::stop");
     playing = false;
     currentPositionMs = 0;
+    positionRemainderNs = 0;
     if (outputType == OutputType::USB_DIRECT && usbDriver.isConnected()) {
         usbDriver.stopStreaming();
     } else if (aaudioStream) {
@@ -168,6 +170,7 @@ void AudioEngine::stop() {
 void AudioEngine::seek(int64_t positionMs) {
     LOGI("AudioEngine::seek to %lld ms", static_cast<long long>(positionMs));
     currentPositionMs = std::clamp<int64_t>(positionMs, 0, totalDurationMs.load());
+    positionRemainderNs = 0;
     std::lock_guard<std::mutex> lock(ringBufferMutex);
     readHead = writeHead = 0;
     resampler.reset();
@@ -672,8 +675,12 @@ void AudioEngine::audioThreadLoop() {
         if (writeSucceeded) {
             int effectiveRate = (fileSampleRate > 0) ? fileSampleRate : 44100;
             int64_t addedNs = (static_cast<int64_t>(BLOCK_FRAMES) * 1000000000LL) / effectiveRate;
+            // Diapasón: antes se descartaba la fracción de ms de cada bloque (p. ej. 10.67 ms -> 10 ms),
+            // y el reloj se atrasaba ~6 %: la letra y la barra quedaban desfasadas.
+            int64_t totalNs = positionRemainderNs + addedNs;
+            positionRemainderNs = totalNs % 1000000LL;
             int64_t curMs = currentPositionMs.load();
-            int64_t newMs = curMs + (addedNs / 1000000LL);
+            int64_t newMs = curMs + (totalNs / 1000000LL);
             if (totalDurationMs > 0 && newMs > totalDurationMs.load()) {
                 newMs = totalDurationMs.load();
             }

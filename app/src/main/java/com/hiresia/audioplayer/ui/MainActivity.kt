@@ -1979,6 +1979,9 @@ class MainActivity : AppCompatActivity() {
             }
             binding.tvNowPlayingTitle.restartMarquee()
             binding.tvNowPlayingArtist.text = track.artist
+            val isHiRes = track.isDsd || track.bitDepth > 16 || track.sampleRate > 48000
+            val hiResVis = if (isHiRes) View.VISIBLE else View.GONE
+            if (binding.tvHiResBadge.visibility != hiResVis) binding.tvHiResBadge.visibility = hiResVis
             binding.tvNowPlayingDuration.text = formatDuration(state.totalDurationMs)
 
             binding.tvNowPlayingSubHeader.text = tr("Sedang diputar dari", "Reproduciendo desde")
