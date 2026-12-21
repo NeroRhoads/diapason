@@ -275,12 +275,32 @@ object MusicBrainz {
             }
             if (qid.isNullOrBlank()) { none.writeText(""); return null }
             val wd = withContext(Dispatchers.IO) { httpGet("https://www.wikidata.org/wiki/Special:EntityData/$qid.json") } ?: return null
-            val fileName = JSONObject(wd).optJSONObject("entities")?.optJSONObject(qid)
+            val entity = JSONObject(wd).optJSONObject("entities")?.optJSONObject(qid)
+            val fileName = entity
                 ?.optJSONObject("claims")?.optJSONArray("P18")?.optJSONObject(0)
                 ?.optJSONObject("mainsnak")?.optJSONObject("datavalue")?.optString("value")
-            if (fileName.isNullOrBlank()) { none.writeText(""); return null }
-            val imgUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/" +
-                enc(fileName.replace(' ', '_')).replace("+", "%20") + "?width=320"
+            // Si Wikidata no tiene foto, probar la imagen principal (libre) del artículo de Wikipedia
+            val imgUrl = if (!fileName.isNullOrBlank()) {
+                "https://commons.wikimedia.org/wiki/Special:FilePath/" +
+                    enc(fileName.replace(' ', '_')).replace("+", "%20") + "?width=320"
+            } else {
+                val links = entity?.optJSONObject("sitelinks")
+                var found: String? = null
+                for (wiki in listOf("eswiki" to "es", "enwiki" to "en")) {
+                    val title = links?.optJSONObject(wiki.first)?.optString("title")
+                    if (title.isNullOrBlank()) continue
+                    val api = "https://${wiki.second}.wikipedia.org/w/api.php?action=query&format=json&prop=pageimages&piprop=thumbnail&pithumbsize=320&titles=" + enc(title)
+                    val body = withContext(Dispatchers.IO) { httpGet(api) } ?: continue
+                    val pages = try { JSONObject(body).optJSONObject("query")?.optJSONObject("pages") } catch (e: Exception) { null }
+                    if (pages != null) for (k in pages.keys()) {
+                        val src = pages.optJSONObject(k)?.optJSONObject("thumbnail")?.optString("source")
+                        if (!src.isNullOrBlank()) { found = src; break }
+                    }
+                    if (found != null) break
+                }
+                found
+            }
+            if (imgUrl.isNullOrBlank()) { none.writeText(""); return null }
             val out = File(dir, "$key.jpg")
             val ok = withContext(Dispatchers.IO) {
                 try {

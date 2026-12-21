@@ -115,6 +115,7 @@ class MainActivity : AppCompatActivity() {
     private var displayedShuffle: Boolean? = null
     private var displayedOutputDevice: String? = null
     private var displayedBitPerfect: Boolean? = null
+    private var displayedDsp: String? = "inicio"
     private var displayedPositionSec: Long = -1L
     private var lastAppliedPaletteIndex: Int = -1
     private var lastAppliedThemeMode: Int = -1
@@ -2127,11 +2128,14 @@ class MainActivity : AppCompatActivity() {
         }
 
         // 5. Output Device & Bit-Perfect Badge (ONLY WHEN CHANGED)
-        if (displayedOutputDevice != state.outputDeviceName || displayedBitPerfect != state.isBitPerfect) {
+        val dspNow = AudioPlayerController.activeDspLabel()
+        if (displayedOutputDevice != state.outputDeviceName || displayedBitPerfect != state.isBitPerfect || displayedDsp != dspNow) {
             displayedOutputDevice = state.outputDeviceName
             displayedBitPerfect = state.isBitPerfect
+            displayedDsp = dspNow
             binding.tvAudioOutputInfo.text = "Salida: ${state.outputDeviceName}"
             val bitPerfectLabel = when {
+                state.isBitPerfect && dspNow != null -> "$dspNow activo"
                 state.isBitPerfect -> "✓ Bit-perfect"
                 state.isHiResDriver -> "✓ Hi-Res directo"
                 state.isUsbExclusive -> "✓ USB directo"

@@ -62,8 +62,10 @@ object AudioOutputBottomSheet {
             val track = state.currentTrack
 
             // 1. Top Bit-Perfect Badge
+            val dsp = AudioPlayerController.activeDspLabel()
             binding.tvSheetBitPerfectBadge.text = when {
                 track?.isDsd == true && state.dsdModeBadge.isNotEmpty() -> "BIT-PERFECT • ${state.dsdModeBadge.uppercase()}"
+                state.isBitPerfect && dsp != null -> "${dsp.uppercase()} ACTIVO"
                 state.isBitPerfect -> "BIT-PERFECT"
                 state.isHiResDriver -> "HI-RES DIRECTO"
                 state.isUsbExclusive -> "USB EXCLUSIVO"
@@ -113,6 +115,8 @@ object AudioOutputBottomSheet {
             binding.tvEngineProcessing.text = when {
                 state.isBitPerfect && track?.isDsd == true && state.dsdModeBadge != "DSD→PCM" ->
                     "Procesamiento: DSD directo Bit-Perfect (${state.dsdModeBadge})"
+                state.isBitPerfect && dsp != null ->
+                    "Procesamiento: $dsp (altera la señal, no es bit-perfect)"
                 state.isBitPerfect ->
                     "Procesamiento: Bit-Perfect directo (ganancia 0 dB)"
                 state.isHiResDriver ->

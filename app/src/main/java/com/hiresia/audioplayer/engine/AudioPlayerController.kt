@@ -459,6 +459,19 @@ object AudioPlayerController {
      * Diapasón: el audio ya pasó a la siguiente canción sin detenerse.
      * Solo se actualiza la cola y la pantalla; el motor sigue sonando.
      */
+    /**
+     * Diapasón: procesamiento activo que altera la señal (EQ, crossfeed, ReplayGain, AutoGain).
+     * Si hay alguno, el audio ya no es bit-perfect aunque el modo esté activado.
+     */
+    fun activeDspLabel(): String? {
+        val l = mutableListOf<String>()
+        if (AudioSettingsRepository.isGraphicEqEnabled) l += "EQ"
+        if (AudioSettingsRepository.isCrossfeedEnabled) l += "Crossfeed"
+        if (AudioSettingsRepository.replayGainMode != 0) l += "ReplayGain"
+        if (AudioSettingsRepository.isAutoGainEnabled && AudioSettingsRepository.isGraphicEqEnabled) l += "AutoGain"
+        return l.joinToString(" + ").ifBlank { null }
+    }
+
     /** Diapasón: cómo se pasó a la canción actual (se muestra en Ruta del audio). */
     @Volatile var lastTransition: String = ""
     @Volatile var pendingAutoTransition: String? = null
