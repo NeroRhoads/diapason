@@ -709,6 +709,13 @@ object AudioSettingsRepository {
             if (::prefs.isInitialized) prefs.edit().putString(KEY_APP_LANGUAGE, clean).apply()
         }
 
+    // Diapasón: descargar fotos de artistas (MusicBrainz -> Wikidata -> Wikimedia Commons)
+    var isArtistPhotosEnabled: Boolean
+        get() = if (::prefs.isInitialized) prefs.getBoolean("key_artist_photos", true) else true
+        set(value) {
+            if (::prefs.isInitialized) prefs.edit().putBoolean("key_artist_photos", value).apply()
+        }
+
     // Diapasón: permitir descargar letras de LRCLIB (solo al abrir el panel de letras).
     var isOnlineLyricsEnabled: Boolean
         get() = if (::prefs.isInitialized) prefs.getBoolean("key_online_lyrics", true) else true

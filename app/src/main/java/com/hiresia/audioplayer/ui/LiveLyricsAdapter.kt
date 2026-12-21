@@ -8,9 +8,16 @@ import androidx.recyclerview.widget.RecyclerView
 import com.hiresia.audioplayer.R
 import com.hiresia.audioplayer.repository.AudioSettingsRepository
 
+/** Diapasón: momento en que empieza una palabra (LRC mejorado) y su posición en el texto. */
+data class LyricWord(val timeMs: Long, val charStart: Int)
+
 data class LyricLine(
     val timeMs: Long,
-    val text: String
+    val text: String,
+    /** Tiempos por palabra si la letra los trae (formato LRC mejorado). */
+    val words: List<LyricWord> = emptyList(),
+    /** false si la letra no trae tiempos y se repartió a lo largo de la canción. */
+    val synced: Boolean = true
 )
 
 class LiveLyricsAdapter(

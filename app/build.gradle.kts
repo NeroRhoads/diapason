@@ -11,8 +11,8 @@ android {
         applicationId = "app.diapason.musica"
         minSdk = 26
         targetSdk = 34
-        versionCode = 7
-        versionName = "0.3.2"
+        versionCode = 8
+        versionName = "0.4.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -92,4 +92,5 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.glide)
     implementation("androidx.documentfile:documentfile:1.0.1")
+    implementation("androidx.palette:palette-ktx:1.0.0")
 }

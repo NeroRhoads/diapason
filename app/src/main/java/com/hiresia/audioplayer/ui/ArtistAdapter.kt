@@ -24,7 +24,8 @@ class ArtistAdapter(
         holder.binding.tvArtistInfo.text = "${com.hiresia.audioplayer.repository.AppLanguageManager.formatSongsCount(artist.trackCount)} · ${com.hiresia.audioplayer.repository.AppLanguageManager.formatAlbumsCount(artist.albumCount)}"
 
         val placeholder = com.hiresia.audioplayer.repository.AudioSettingsRepository.getDefaultCoverResId()
-        holder.binding.ivArtistIcon.setImageResource(placeholder)
+        // Diapasón: foto del artista o portada de uno de sus álbumes
+        ArtistPhotoBinder.bind(holder.binding.ivArtistIcon, artist.name, artist.albumArtUri, placeholder, circle = false)
 
         holder.itemView.setOnClickListener {
             onArtistClick(artist)

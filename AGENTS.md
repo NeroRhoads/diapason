@@ -17,4 +17,6 @@ App Android (Kotlin + motor nativo C++20) derivada de Hiresia. El paquete intern
 - `engine/LiveLyricsManager.kt`: letras (archivo `.lrc`, etiquetas, LRCLIB bajo demanda, guardadas en `filesDir/letras`).
 - `repository/AudioSettingsRepository.kt`: ajustes y paletas.
 - `repository/AppLanguageManager.kt`: traducción de textos base a español.
+- `repository/OnlineMetadata.kt`: correcciones de etiquetas (`filesDir/correcciones.json`), MusicBrainz (máx. 1 petición/s) y fotos de artistas (`filesDir/artistas`).
+- `ui/views/KaraokeLineView.kt`, `ui/views/VuMeterView.kt`: letra en vivo con barrido y medidor de nivel.
 - `ui/`: pantallas (MainActivity, Settings, Equalizer, VolumeSettings, AudioOutputBottomSheet).

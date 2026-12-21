@@ -262,6 +262,10 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         // 7. Dukungan & Masukan (Report Bug / Improve Hiresia & Donate)
+        binding.switchArtistPhotos.isChecked = AudioSettingsRepository.isArtistPhotosEnabled
+        binding.switchArtistPhotos.setOnCheckedChangeListener { _, checked ->
+            AudioSettingsRepository.isArtistPhotosEnabled = checked
+        }
         binding.switchOnlineLyrics.isChecked = AudioSettingsRepository.isOnlineLyricsEnabled
         binding.switchOnlineLyrics.setOnCheckedChangeListener { _, checked ->
             AudioSettingsRepository.isOnlineLyricsEnabled = checked
@@ -519,6 +523,7 @@ class SettingsActivity : AppCompatActivity() {
             binding.switchHideShortTracks,
             binding.switchGapless,
             binding.switchOnlineLyrics,
+            binding.switchArtistPhotos,
             binding.switchBitPerfect,
             binding.switchHiResDriver,
             binding.switchDsdHiResWhenPossible,

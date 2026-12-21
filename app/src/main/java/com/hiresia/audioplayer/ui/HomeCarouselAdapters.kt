@@ -511,15 +511,10 @@ class HomeArtistCarouselAdapter(
         holder.circleView.initialText = initial
         holder.circleView.invalidate()
 
-        if (artist.albumArtUri != null) {
-            holder.avatarImg.visibility = View.VISIBLE
-            Glide.with(holder.root.context)
-                .load(artist.albumArtUri)
-                .transform(CircleCrop())
-                .into(holder.avatarImg)
-        } else {
-            Glide.with(holder.root.context).clear(holder.avatarImg)
-            holder.avatarImg.visibility = View.GONE
+        // Diapasón: foto del artista o portada de uno de sus álbumes; si no hay, la inicial
+        holder.avatarImg.visibility = View.GONE
+        ArtistPhotoBinder.bind(holder.avatarImg, artist.name, artist.albumArtUri, android.R.color.transparent, circle = true) { shown ->
+            holder.avatarImg.visibility = if (shown) View.VISIBLE else View.GONE
         }
 
         holder.tvName.text = displayName

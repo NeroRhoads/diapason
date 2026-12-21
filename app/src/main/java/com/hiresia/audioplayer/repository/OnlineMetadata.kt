@@ -1,0 +1,217 @@
+package com.hiresia.audioplayer.repository
+
+import android.content.Context
+import android.util.Log
+import com.hiresia.audioplayer.BuildConfig
+import com.hiresia.audioplayer.model.AudioTrack
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
+
+/**
+ * Diapasón: correcciones de etiquetas guardadas en la app (sin tocar los archivos)
+ * y consultas a MusicBrainz / Wikidata / Wikimedia Commons.
+ */
+object TagOverrides {
+    data class Override(val title: String?, val artist: String?, val album: String?)
+
+    private var cache: MutableMap<String, Override>? = null
+
+    private fun file(ctx: Context) = File(ctx.filesDir, "correcciones.json")
+
+    @Synchronized
+    private fun load(ctx: Context): MutableMap<String, Override> {
+        cache?.let { return it }
+        val map = mutableMapOf<String, Override>()
+        try {
+            val f = file(ctx)
+            if (f.exists()) {
+                val root = JSONObject(f.readText())
+                for (k in root.keys()) {
+                    val o = root.getJSONObject(k)
+                    map[k] = Override(o.optString("title").ifBlank { null }, o.optString("artist").ifBlank { null }, o.optString("album").ifBlank { null })
+                }
+            }
+        } catch (e: Exception) { Log.w("TagOverrides", "No se pudo leer correcciones", e) }
+        cache = map
+        return map
+    }
+
+    @Synchronized
+    private fun save(ctx: Context, map: Map<String, Override>) {
+        val root = JSONObject()
+        for ((k, v) in map) {
+            root.put(k, JSONObject().apply {
+                put("title", v.title ?: ""); put("artist", v.artist ?: ""); put("album", v.album ?: "")
+            })
+        }
+        file(ctx).writeText(root.toString(2))
+    }
+
+    private fun key(t: AudioTrack) = t.rawPath.ifEmpty { t.path }
+
+    fun get(ctx: Context, t: AudioTrack): Override? = load(ctx)[key(t)]
+
+    fun set(ctx: Context, t: AudioTrack, o: Override?) {
+        val map = load(ctx)
+        if (o == null) map.remove(key(t)) else map[key(t)] = o
+        save(ctx, map)
+    }
+
+    fun apply(ctx: Context, tracks: List<AudioTrack>): List<AudioTrack> {
+        val map = load(ctx)
+        if (map.isEmpty()) return tracks
+        return tracks.map { t ->
+            val o = map[key(t)] ?: return@map t
+            t.copy(title = o.title ?: t.title, artist = o.artist ?: t.artist, album = o.album ?: t.album)
+        }
+    }
+}
+
+object MusicBrainz {
+    private const val TAG = "MusicBrainz"
+    private val userAgent get() = "Diapason/${BuildConfig.VERSION_NAME} ( https://github.com/NeroRhoads )"
+
+    // MusicBrainz pide como máximo 1 petición por segundo desde cada IP.
+    private val mbLock = Mutex()
+    private var lastMbCall = 0L
+
+    data class Recording(val title: String, val artist: String, val album: String, val year: String)
+
+    private fun httpGet(url: String): String? {
+        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 8000; readTimeout = 10000
+            setRequestProperty("User-Agent", userAgent)
+            setRequestProperty("Accept", "application/json")
+        }
+        return try {
+            if (conn.responseCode in 200..299) conn.inputStream.bufferedReader().use { it.readText() } else null
+        } catch (e: Exception) { Log.w(TAG, "GET falló: $url", e); null } finally { conn.disconnect() }
+    }
+
+    private suspend fun mbGet(url: String): String? = mbLock.withLock {
+        val wait = 1100 - (System.currentTimeMillis() - lastMbCall)
+        if (wait > 0) delay(wait)
+        val r = withContext(Dispatchers.IO) { httpGet(url) }
+        lastMbCall = System.currentTimeMillis()
+        r
+    }
+
+    private fun q(v: String) = "\"" + v.replace("\"", "") + "\""
+    private fun enc(v: String) = URLEncoder.encode(v, "UTF-8")
+
+    /** Busca grabaciones por título y artista. */
+    suspend fun searchRecordings(title: String, artist: String): List<Recording> {
+        val query = buildString {
+            append("recording:").append(q(title))
+            if (artist.isNotBlank()) append(" AND artist:").append(q(artist.substringBefore(";").trim()))
+        }
+        val body = mbGet("https://musicbrainz.org/ws/2/recording?fmt=json&limit=10&query=" + enc(query)) ?: return emptyList()
+        val out = mutableListOf<Recording>()
+        try {
+            val arr = JSONObject(body).optJSONArray("recordings") ?: return emptyList()
+            for (i in 0 until arr.length()) {
+                val r = arr.getJSONObject(i)
+                val credits = r.optJSONArray("artist-credit")
+                val names = mutableListOf<String>()
+                if (credits != null) for (j in 0 until credits.length()) {
+                    val c = credits.getJSONObject(j)
+                    names.add(c.optString("name").ifBlank { c.optJSONObject("artist")?.optString("name") ?: "" })
+                }
+                val rel = r.optJSONArray("releases")?.optJSONObject(0)
+                val rec = Recording(
+                    title = r.optString("title"),
+                    artist = names.filter { it.isNotBlank() }.joinToString("; "),
+                    album = rel?.optString("title") ?: "",
+                    year = (rel?.optString("date") ?: r.optString("first-release-date")).take(4)
+                )
+                if (rec.title.isNotBlank() && out.none { it == rec }) out.add(rec)
+            }
+        } catch (e: Exception) { Log.w(TAG, "Respuesta inválida", e) }
+        return out
+    }
+
+    /* ---------------- Fotos de artistas ---------------- */
+
+    private fun photoDir(ctx: Context) = File(ctx.filesDir, "artistas").apply { mkdirs() }
+    private fun photoKey(name: String) = name.trim().lowercase().hashCode().toUInt().toString(16)
+
+    /** Foto ya descargada, si existe. */
+    fun cachedPhoto(ctx: Context, name: String): File? {
+        val f = File(photoDir(ctx), photoKey(name) + ".jpg")
+        return if (f.exists() && f.length() > 0) f else null
+    }
+
+    private val inFlight = mutableSetOf<String>()
+
+    /**
+     * Busca la foto: MusicBrainz (artista) -> Wikidata (P18) -> Wikimedia Commons.
+     * Si no hay foto, lo recuerda 30 días para no volver a preguntar.
+     */
+    suspend fun fetchArtistPhoto(ctx: Context, name: String): File? {
+        if (name.isBlank() || name.equals("Unknown Artist", true)) return null
+        cachedPhoto(ctx, name)?.let { return it }
+        val dir = photoDir(ctx)
+        val key = photoKey(name)
+        val none = File(dir, "$key.none")
+        if (none.exists() && System.currentTimeMillis() - none.lastModified() < 30L * 24 * 3600 * 1000) return null
+        synchronized(inFlight) { if (!inFlight.add(key)) return null }
+        try {
+            val search = mbGet("https://musicbrainz.org/ws/2/artist?fmt=json&limit=3&query=" + enc("artist:" + q(name))) ?: return null
+            val artists = JSONObject(search).optJSONArray("artists")
+            var mbid: String? = null
+            if (artists != null) for (i in 0 until artists.length()) {
+                val a = artists.getJSONObject(i)
+                if (a.optInt("score") >= 90 && a.optString("name").equals(name, true)) { mbid = a.optString("id"); break }
+            }
+            if (mbid == null) { none.writeText(""); return null }
+            val detail = mbGet("https://musicbrainz.org/ws/2/artist/$mbid?fmt=json&inc=url-rels") ?: return null
+            val rels = JSONObject(detail).optJSONArray("relations")
+            var qid: String? = null
+            if (rels != null) for (i in 0 until rels.length()) {
+                val r = rels.getJSONObject(i)
+                if (r.optString("type") == "wikidata") {
+                    qid = r.optJSONObject("url")?.optString("resource")?.substringAfterLast("/")
+                    break
+                }
+            }
+            if (qid.isNullOrBlank()) { none.writeText(""); return null }
+            val wd = withContext(Dispatchers.IO) { httpGet("https://www.wikidata.org/wiki/Special:EntityData/$qid.json") } ?: return null
+            val fileName = JSONObject(wd).optJSONObject("entities")?.optJSONObject(qid)
+                ?.optJSONObject("claims")?.optJSONArray("P18")?.optJSONObject(0)
+                ?.optJSONObject("mainsnak")?.optJSONObject("datavalue")?.optString("value")
+            if (fileName.isNullOrBlank()) { none.writeText(""); return null }
+            val imgUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/" +
+                enc(fileName.replace(' ', '_')).replace("+", "%20") + "?width=320"
+            val out = File(dir, "$key.jpg")
+            val ok = withContext(Dispatchers.IO) {
+                try {
+                    val conn = (URL(imgUrl).openConnection() as HttpURLConnection).apply {
+                        connectTimeout = 8000; readTimeout = 15000
+                        instanceFollowRedirects = true
+                        setRequestProperty("User-Agent", userAgent)
+                    }
+                    try {
+                        if (conn.responseCode in 200..299) {
+                            conn.inputStream.use { inp -> out.outputStream().use { inp.copyTo(it) } }
+                            out.length() > 0
+                        } else false
+                    } finally { conn.disconnect() }
+                } catch (e: Exception) { Log.w(TAG, "Descarga de foto falló", e); false }
+            }
+            return if (ok) out else null
+        } catch (e: Exception) {
+            Log.w(TAG, "Foto de $name falló", e)
+            return null
+        } finally {
+            synchronized(inFlight) { inFlight.remove(key) }
+        }
+    }
+}

@@ -20,6 +20,7 @@ object LiveLyricsManager {
 
     private val tagPattern = Pattern.compile("\\[(\\d{1,2}):(\\d{1,2})(?:[.:](\\d{1,3}))?\\]")
     private val metaPattern = Pattern.compile("^\\[[a-zA-Z]+:.*\\]")
+    private val wordTagPattern = Pattern.compile("<(\\d{1,2}):(\\d{1,2})[.:](\\d{1,3})>")
 
     private val lyricsMemoryCache = ConcurrentHashMap<Long, List<LyricLine>>()
 
@@ -96,19 +97,19 @@ object LiveLyricsManager {
             }
         } catch (_: Exception) {}
 
-        // 4. Embedded lyrics in audio file (ID3v2 USLT / SYLT / Vorbis Comment)
+        // 4. Letra incluida en el archivo. Diapasón: si no trae tiempos se guarda como respaldo
+        //    y primero se intenta la versión sincronizada de LRCLIB.
+        var embeddedPlain: List<LyricLine>? = null
         try {
             val embedded = extractEmbeddedLyrics(track.path)
             if (!embedded.isNullOrBlank()) {
-                val parsed = if (embedded.contains("[")) {
-                    parseLrcContent(embedded)
-                } else {
-                    parsePlainLyrics(embedded, track.durationMs)
+                val synced = if (embedded.contains("[")) parseLrcContent(embedded) else emptyList()
+                if (synced.isNotEmpty()) {
+                    lyricsMemoryCache[track.id] = synced
+                    return synced
                 }
-                if (parsed.isNotEmpty()) {
-                    lyricsMemoryCache[track.id] = parsed
-                    return parsed
-                }
+                val plain = parsePlainLyrics(embedded.replace(Regex("\\[[^\\]]*\\]"), ""), track.durationMs)
+                if (plain.isNotEmpty()) embeddedPlain = plain
             }
         } catch (_: Exception) {}
 
@@ -132,9 +133,10 @@ object LiveLyricsManager {
 
         // 6. Descarga desde LRCLIB: solo con el panel de letras abierto y si está permitido
         if (!com.hiresia.audioplayer.repository.AudioSettingsRepository.isOnlineLyricsEnabled) {
-            return listOf(LyricLine(0L, "♫ No hay letra guardada para esta canción ♫"))
+            embeddedPlain?.let { lyricsMemoryCache[track.id] = it; return it }
+            return listOf(LyricLine(0L, "♫ No hay letra guardada para esta canción ♫", synced = false))
         }
-        val initialPlaceholder = listOf(LyricLine(0L, "♫ Cargando letra... ♫"))
+        val initialPlaceholder = embeddedPlain ?: listOf(LyricLine(0L, "♫ Cargando letra... ♫", synced = false))
         if (!allowNetwork) return initialPlaceholder
         CoroutineScope(Dispatchers.IO).launch {
             val cleanTitle = cleanSongTitle(track.title)
@@ -151,13 +153,14 @@ object LiveLyricsManager {
                     parseLrcContent(fetched.syncedLyrics)
                 }
                 fetched != null && fetched.isInstrumental -> {
-                    listOf(LyricLine(0L, "♫ Instrumental ♫"))
+                    listOf(LyricLine(0L, "♫ Instrumental ♫", synced = false))
                 }
+                embeddedPlain != null -> embeddedPlain
                 fetched != null && fetched.plainLyrics.isNotBlank() -> {
                     parsePlainLyrics(fetched.plainLyrics, track.durationMs)
                 }
                 else -> {
-                    listOf(LyricLine(0L, "♫ No hay letra para esta canción ♫"))
+                    listOf(LyricLine(0L, "♫ No hay letra para esta canción ♫", synced = false))
                 }
             }
 
@@ -233,11 +236,29 @@ object LiveLyricsManager {
             }
 
             if (timestamps.isNotEmpty()) {
-                val text = trimmed.substring(lastEnd).trim()
+                val rawText = trimmed.substring(lastEnd).trim()
+                // Diapasón: LRC mejorado, <mm:ss.xx> antes de cada palabra
+                val words = mutableListOf<LyricWord>()
+                val clean = StringBuilder()
+                val wm = wordTagPattern.matcher(rawText)
+                var from = 0
+                while (wm.find()) {
+                    clean.append(rawText, from, wm.start())
+                    val min = wm.group(1)?.toLongOrNull() ?: 0L
+                    val sec = wm.group(2)?.toLongOrNull() ?: 0L
+                    val msStr = wm.group(3) ?: "0"
+                    val ms = when (msStr.length) { 1 -> msStr.toLong() * 100; 2 -> msStr.toLong() * 10; else -> msStr.take(3).toLong() }
+                    words.add(LyricWord(min * 60000L + sec * 1000L + ms, clean.length))
+                    from = wm.end()
+                }
+                clean.append(rawText.substring(from))
+                val text = clean.toString().trim()
+                val lead = clean.length - clean.toString().trimStart().length
+                val fixedWords = if (words.size >= 2) words.map { it.copy(charStart = (it.charStart - lead).coerceIn(0, text.length)) } else emptyList()
                 // Musical pause marker if blank line
                 val displayText = if (text.isBlank()) "♫" else text
                 for (ts in timestamps) {
-                    lines.add(LyricLine(ts, displayText))
+                    lines.add(LyricLine(ts, displayText, fixedWords))
                 }
             }
         }
@@ -256,7 +277,7 @@ object LiveLyricsManager {
         val result = mutableListOf<LyricLine>()
         validLines.forEachIndexed { i, text ->
             val time = 2000L + (i + 1) * step
-            result.add(LyricLine(time.coerceAtMost(totalMs - 500L), text))
+            result.add(LyricLine(time.coerceAtMost(totalMs - 500L), text, synced = false))
         }
         return result
     }
@@ -448,6 +469,8 @@ object LiveLyricsManager {
             return ""
         }
         artist = artist.replace(Regex("(?i)\\s*(feat\\.|ft\\.).*"), "")
+        // Diapasón: con varios artistas ("A; B") se busca con el primero
+        artist = artist.substringBefore(";").substringBefore(" / ")
         return artist.trim()
     }
 

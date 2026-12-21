@@ -60,6 +60,9 @@ import com.hiresia.audioplayer.repository.AppLanguageManager.tr
 import com.hiresia.audioplayer.repository.AudioSettingsRepository
 import com.hiresia.audioplayer.repository.FolderSortOrder
 import com.hiresia.audioplayer.repository.MediaRepository
+import android.widget.LinearLayout
+import com.hiresia.audioplayer.repository.MusicBrainz
+import com.hiresia.audioplayer.repository.TagOverrides
 import com.hiresia.audioplayer.repository.StoragePathUtils
 import com.hiresia.audioplayer.ui.QueueGroupAdapter
 import com.hiresia.audioplayer.usb.UsbAudioDeviceManager
@@ -449,6 +452,7 @@ class MainActivity : AppCompatActivity() {
         binding.sbNowPlaying.thumbTintList = csl
         binding.tvLyricsBadge.setTextColor(accent)
         binding.layoutBitPerfectBadge.backgroundTintList = csl
+        currentCoverAccent?.let { applyCoverAccentColors(it) }
 
         // Tint screen buttons & compound icons uniformly
         binding.btnDisukaiPlay.backgroundTintList = csl
@@ -1700,6 +1704,7 @@ class MainActivity : AppCompatActivity() {
     private fun showNowPlayingSheet() {
         val sheet = binding.layoutNowPlayingSheet
         if (sheet.visibility == View.VISIBLE) return
+        currentLyricsTrackId = null // Diapasón: ahora sí puede buscar la letra en Internet
         val curState = AudioPlayerController.playbackState.value
         binding.sbNowPlaying.max = curState.totalDurationMs.toInt()
         binding.sbNowPlaying.progress = curState.currentPositionMs.toInt()
@@ -1779,6 +1784,10 @@ class MainActivity : AppCompatActivity() {
         }
         binding.tvAudioOutputInfo.setOnClickListener {
             AudioOutputBottomSheet.show(this)
+        }
+
+        binding.layoutNowPlayingLyricLine.setOnClickListener {
+            binding.ivNowPlayingCover.performClick()
         }
 
         binding.ivNowPlayingCover.setOnClickListener {
@@ -1892,7 +1901,7 @@ class MainActivity : AppCompatActivity() {
 
     private val audiophileVolumeController by lazy {
         AudiophileVolumeController(this) {
-            binding.tvNowPlayingVolumeLabel.text = AudioPlayerController.getNowPlayingVolumeLabel()
+            binding.tvNowPlayingVolumeLabel.text = compactVolumeLabel(AudioPlayerController.getNowPlayingVolumeLabel())
         }
     }
 
@@ -1936,7 +1945,7 @@ class MainActivity : AppCompatActivity() {
         }
         lifecycleScope.launch {
             AudioPlayerController.volumeFraction.collectLatest {
-                binding.tvNowPlayingVolumeLabel.text = AudioPlayerController.getNowPlayingVolumeLabel()
+                binding.tvNowPlayingVolumeLabel.text = compactVolumeLabel(AudioPlayerController.getNowPlayingVolumeLabel())
             }
         }
         lifecycleScope.launch {
@@ -2017,6 +2026,8 @@ class MainActivity : AppCompatActivity() {
                         ) {
                             binding.ivNowPlayingCover.setImageBitmap(resource)
                             applyNowPlayingBackdrop(resource)
+                            extractCoverAccent(resource)
+                            coverEnterAnimation()
                         }
 
                         override fun onLoadCleared(placeholder: Drawable?) {
@@ -2026,19 +2037,23 @@ class MainActivity : AppCompatActivity() {
                         override fun onLoadFailed(errorDrawable: Drawable?) {
                             binding.ivNowPlayingCover.setImageResource(coverPlaceholder)
                             applyNowPlayingBackdrop(null)
+                            extractCoverAccent(null)
+                            coverEnterAnimation()
                         }
                     })
             } else {
                 Glide.with(this).clear(binding.ivNowPlayingCover)
                 binding.ivNowPlayingCover.setImageResource(coverPlaceholder)
                 applyNowPlayingBackdrop(null)
+                extractCoverAccent(null)
+                coverEnterAnimation()
             }
 
             // Force sync of icons on track change
             displayedLiked = null
             displayedIsPlaying = null
             displayedPositionSec = -1L
-            binding.tvNowPlayingVolumeLabel.text = AudioPlayerController.getNowPlayingVolumeLabel()
+            binding.tvNowPlayingVolumeLabel.text = compactVolumeLabel(AudioPlayerController.getNowPlayingVolumeLabel())
             refreshHomeCarousels()
         }
 
@@ -2119,9 +2134,9 @@ class MainActivity : AppCompatActivity() {
         // 7. Spotify Live Lyrics Syncing
         if (currentLyricsTrackId != track.id) {
             currentLyricsTrackId = track.id
-            // Diapasón: solo se usa Internet si el panel de letras está abierto.
-            val lyricsPanelOpen = sheetVisible && binding.layoutLiveLyricsContainer.visibility == View.VISIBLE
-            val immediateLyrics = LiveLyricsManager.loadLyrics(this@MainActivity, track, lyricsPanelOpen) { loadedTrackId, newLyrics ->
+            // Diapasón: solo se usa Internet con la pantalla de reproducción abierta.
+            val lyricsAllowed = sheetVisible
+            val immediateLyrics = LiveLyricsManager.loadLyrics(this@MainActivity, track, lyricsAllowed) { loadedTrackId, newLyrics ->
                 runOnUiThread {
                     if (currentLyricsTrackId == loadedTrackId) {
                         liveLyricsAdapter.setLyrics(newLyrics)
@@ -2139,6 +2154,10 @@ class MainActivity : AppCompatActivity() {
             }
             liveLyricsAdapter.setLyrics(immediateLyrics)
         }
+        if (sheetVisible) {
+            updateLiveLyricLine(state.currentPositionMs, state.totalDurationMs)
+            updateCoverGlow(state.vuLeft, state.vuRight)
+        }
         if (sheetVisible && binding.layoutLiveLyricsContainer.visibility == View.VISIBLE) {
             val lyrics = liveLyricsAdapter.getLyrics()
             if (lyrics.isNotEmpty()) {
@@ -2153,6 +2172,233 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** Diapasón: corrige título, artista y álbum (se guarda en la app; el archivo no se modifica). */
+    private fun showCorrectTagsDialog(track: AudioTrack) {
+        val d = resources.displayMetrics.density
+        val pad = (20 * d).toInt()
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(pad, (8 * d).toInt(), pad, 0)
+        }
+        fun field(hint: String, value: String): EditText = EditText(this).apply {
+            this.hint = hint
+            setText(value)
+            setSingleLine(true)
+            box.addView(TextView(this@MainActivity).apply {
+                text = hint
+                textSize = 12f
+                setPadding(0, (10 * d).toInt(), 0, 0)
+            })
+            box.addView(this)
+        }
+        val etTitle = field("Título", track.title)
+        val etArtist = field("Artista (varios: separa con ;)", track.artist)
+        val etAlbum = field("Álbum", track.album)
+        val hasOverride = TagOverrides.get(this, track) != null
+        if (hasOverride) {
+            box.addView(TextView(this).apply {
+                text = "Esta canción ya tiene correcciones guardadas."
+                textSize = 12f
+                setPadding(0, (12 * d).toInt(), 0, 0)
+            })
+        }
+        val builder = MaterialAlertDialogBuilder(this)
+            .setTitle("Corregir datos")
+            .setView(box)
+            .setPositiveButton("Guardar", null)
+            .setNeutralButton("Buscar en MusicBrainz", null)
+            .setNegativeButton(if (hasOverride) "Restaurar original" else "Cancelar", null)
+        val dialog = builder.create()
+        dialog.setOnShowListener {
+            dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val t = etTitle.text.toString().trim()
+                val a = etArtist.text.toString().trim()
+                val al = etAlbum.text.toString().trim()
+                if (t.isEmpty()) { etTitle.error = "Escribe un título"; return@setOnClickListener }
+                TagOverrides.set(this, track, TagOverrides.Override(t, a.ifBlank { null }, al.ifBlank { null }))
+                dialog.dismiss()
+                reloadLibraryAfterCorrection("Datos guardados")
+            }
+            dialog.getButton(android.app.AlertDialog.BUTTON_NEGATIVE).setOnClickListener {
+                if (hasOverride) {
+                    TagOverrides.set(this, track, null)
+                    reloadLibraryAfterCorrection("Se restauraron los datos del archivo")
+                }
+                dialog.dismiss()
+            }
+            dialog.getButton(android.app.AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
+                Toast.makeText(this, "Buscando en MusicBrainz…", Toast.LENGTH_SHORT).show()
+                lifecycleScope.launch {
+                    val results = MusicBrainz.searchRecordings(etTitle.text.toString().trim(), etArtist.text.toString().trim())
+                    if (results.isEmpty()) {
+                        Toast.makeText(this@MainActivity, "Sin resultados o sin conexión", Toast.LENGTH_SHORT).show()
+                        return@launch
+                    }
+                    val labels = results.map { r ->
+                        r.title + " — " + r.artist + (if (r.album.isNotBlank()) "\n" + r.album else "") + (if (r.year.isNotBlank()) " (" + r.year + ")" else "")
+                    }.toTypedArray()
+                    MaterialAlertDialogBuilder(this@MainActivity)
+                        .setTitle("Resultados de MusicBrainz")
+                        .setItems(labels) { _, i ->
+                            val r = results[i]
+                            etTitle.setText(r.title)
+                            etArtist.setText(r.artist)
+                            if (r.album.isNotBlank()) etAlbum.setText(r.album)
+                        }
+                        .setNegativeButton("Cancelar", null)
+                        .show()
+                }
+            }
+        }
+        dialog.show()
+    }
+
+    private fun reloadLibraryAfterCorrection(msg: String) {
+        lifecycleScope.launch(Dispatchers.IO) {
+            allTracks = MediaRepository.loadLocalTracks(this@MainActivity)
+            withContext(Dispatchers.Main) {
+                refreshLibraryView()
+                Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun compactVolumeLabel(raw: String): String =
+        raw.removePrefix("Vol. DAC: ").removePrefix("Vol: ").removePrefix("DAC: ")
+
+    /* ---------------- Diapasón: letra en vivo, colores de la portada y brillo ---------------- */
+    private var currentCoverAccent: Int? = null
+    private var coverAccentAnimator: android.animation.ValueAnimator? = null
+    private var glowLevel = 0f
+
+    private fun reduceMotion(): Boolean = try {
+        android.provider.Settings.Global.getFloat(contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+    } catch (_: Exception) { false }
+
+    private fun npAccent(): Int = currentCoverAccent ?: AudioSettingsRepository.getCurrentScheme().accent
+
+    private fun onAccentFor(color: Int): Int =
+        if (androidx.core.graphics.ColorUtils.calculateLuminance(color) > 0.45) android.graphics.Color.parseColor("#0B1A2B")
+        else android.graphics.Color.WHITE
+
+    private fun updateLiveLyricLine(pos: Long, total: Long) {
+        val card = binding.layoutNowPlayingLyricLine
+        val lyrics = liveLyricsAdapter.getLyrics()
+        val usable = lyrics.isNotEmpty() && lyrics.all { it.synced } &&
+            !(lyrics.size == 1 && lyrics[0].text.startsWith("♫"))
+        val vis = if (usable) View.VISIBLE else View.GONE
+        if (card.visibility != vis) {
+            card.visibility = vis
+            binding.svNowPlaying.post { fitNowPlayingCover() }
+        }
+        if (!usable) return
+        val idx = lyrics.indexOfLast { it.timeMs <= pos }
+        if (idx < 0) {
+            binding.klNowPlayingLyric.setLine(lyrics[0].text)
+            binding.klNowPlayingLyric.setHighlight(0f)
+            binding.tvNowPlayingNextLyric.text = lyrics.getOrNull(1)?.text ?: ""
+            return
+        }
+        val line = lyrics[idx]
+        val next = lyrics.getOrNull(idx + 1)
+        binding.klNowPlayingLyric.setLine(line.text)
+        val nextText = next?.text ?: ""
+        if (binding.tvNowPlayingNextLyric.text.toString() != nextText) binding.tvNowPlayingNextLyric.text = nextText
+        val nextT = next?.timeMs ?: if (total > 0) total else line.timeMs + 5000L
+        val len = line.text.length
+        val chars = if (line.words.isNotEmpty()) {
+            val wIdx = line.words.indexOfLast { it.timeMs <= pos }
+            if (wIdx < 0) 0f else {
+                val w = line.words[wIdx]
+                val wNext = line.words.getOrNull(wIdx + 1)
+                val endChar = wNext?.charStart ?: len
+                val endT = wNext?.timeMs ?: minOf(nextT, w.timeMs + 900L)
+                val frac = if (endT > w.timeMs) ((pos - w.timeMs).toFloat() / (endT - w.timeMs)).coerceIn(0f, 1f) else 1f
+                w.charStart + (endChar - w.charStart) * frac
+            }
+        } else {
+            // Barrido estimado: no dura más que la separación con la siguiente línea
+            val span = minOf(nextT - line.timeMs, len * 95L + 700L).coerceAtLeast(400L)
+            ((pos - line.timeMs).toFloat() / span).coerceIn(0f, 1f) * len
+        }
+        binding.klNowPlayingLyric.setHighlight(chars)
+    }
+
+    private fun updateCoverGlow(vuL: Float, vuR: Float) {
+        val glow = binding.viewCoverGlow
+        if (reduceMotion()) {
+            glow.alpha = 0.35f; glow.scaleX = 1f; glow.scaleY = 1f
+            return
+        }
+        val lvl = maxOf(vuL, vuR)
+        val f = if (lvl <= 0.0001f) 0f else ((20f * kotlin.math.log10(lvl) + 30f) / 30f).coerceIn(0f, 1f)
+        glowLevel = maxOf(f, glowLevel * 0.86f)
+        glow.alpha = 0.22f + 0.45f * glowLevel
+        val sc = 1f + 0.05f * glowLevel
+        glow.scaleX = sc; glow.scaleY = sc
+    }
+
+    private fun coverEnterAnimation() {
+        if (reduceMotion() || binding.layoutNowPlayingSheet.visibility != View.VISIBLE) return
+        val card = binding.cardNowPlayingCover
+        card.animate().cancel()
+        card.alpha = 0.35f
+        card.translationX = 28 * resources.displayMetrics.density
+        card.animate().alpha(1f).translationX(0f).setDuration(320)
+            .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
+    }
+
+    /** Toma el color principal de la portada y lo aclara para que se lea sobre el fondo oscuro. */
+    private fun extractCoverAccent(bmp: Bitmap?) {
+        if (bmp == null || !AudioSettingsRepository.isObsidianGold) { animateCoverAccent(null); return }
+        try {
+            androidx.palette.graphics.Palette.from(bmp).maximumColorCount(16).generate { p ->
+                val sw = p?.vibrantSwatch ?: p?.lightVibrantSwatch ?: p?.mutedSwatch ?: p?.dominantSwatch
+                val hsl = sw?.hsl?.copyOf()
+                val color = if (hsl == null || hsl[1] < 0.18f) null else {
+                    hsl[1] = hsl[1].coerceAtLeast(0.45f)
+                    hsl[2] = hsl[2].coerceIn(0.62f, 0.78f)
+                    androidx.core.graphics.ColorUtils.HSLToColor(hsl)
+                }
+                animateCoverAccent(color)
+            }
+        } catch (_: Exception) { animateCoverAccent(null) }
+    }
+
+    private fun animateCoverAccent(target: Int?) {
+        val to = target ?: AudioSettingsRepository.getCurrentScheme().accent
+        val from = currentCoverAccent ?: AudioSettingsRepository.getCurrentScheme().accent
+        currentCoverAccent = to
+        coverAccentAnimator?.cancel()
+        if (from == to || reduceMotion()) { applyCoverAccentColors(to); return }
+        coverAccentAnimator = android.animation.ValueAnimator.ofArgb(from, to).apply {
+            duration = 450
+            addUpdateListener { applyCoverAccentColors(it.animatedValue as Int) }
+            start()
+        }
+    }
+
+    private fun applyCoverAccentColors(c: Int) {
+        val csl = ColorStateList.valueOf(c)
+        val on = ColorStateList.valueOf(onAccentFor(c))
+        binding.btnNowPlayingPlayPause.backgroundTintList = csl
+        binding.btnNowPlayingPlayPause.imageTintList = on
+        binding.sbNowPlaying.progressTintList = csl
+        binding.sbNowPlaying.thumbTintList = csl
+        binding.layoutBitPerfectBadge.backgroundTintList = csl
+        binding.btnNowPlayingPrev.imageTintList = csl
+        binding.btnNowPlayingNext.imageTintList = csl
+        binding.ivNowPlayingEqIcon.imageTintList = csl
+        binding.ivNowPlayingVolumeIcon.imageTintList = csl
+        binding.ivNowPlayingQueueIcon.imageTintList = csl
+        binding.tvHiResBadge.setTextColor(c)
+        binding.viewCoverGlow.backgroundTintList = csl
+        binding.klNowPlayingLyric.highlightColor = c
+        val st = AudioPlayerController.playbackState.value
+        updateNowPlayingShuffleUi(st.isShuffle)
+        updateNowPlayingRepeatUi(st.repeatMode)
+    }
+
     private fun observeUsbDac() {
         lifecycleScope.launch {
             UsbAudioDeviceManager.connectedDac.collectLatest { dac ->
@@ -2160,7 +2406,7 @@ class MainActivity : AppCompatActivity() {
                     Toast.makeText(this@MainActivity, "DAC USB conectado: ${dac.name}", Toast.LENGTH_SHORT).show()
                 }
                 AudioPlayerController.syncVolumeToNative()
-                binding.tvNowPlayingVolumeLabel.text = AudioPlayerController.getNowPlayingVolumeLabel()
+                binding.tvNowPlayingVolumeLabel.text = compactVolumeLabel(AudioPlayerController.getNowPlayingVolumeLabel())
                 val isUsb = (dac != null)
                 binding.btnNowPlayingVolume.setColorFilter(
                     ContextCompat.getColor(this@MainActivity, if (isUsb) R.color.lime_primary else R.color.text_secondary)
@@ -2172,7 +2418,7 @@ class MainActivity : AppCompatActivity() {
     private fun observeVolume() {
         lifecycleScope.launch {
             AudioPlayerController.volumeFraction.collectLatest {
-                binding.tvNowPlayingVolumeLabel.text = AudioPlayerController.getNowPlayingVolumeLabel()
+                binding.tvNowPlayingVolumeLabel.text = compactVolumeLabel(AudioPlayerController.getNowPlayingVolumeLabel())
             }
         }
     }
@@ -2652,7 +2898,8 @@ class MainActivity : AppCompatActivity() {
             likeOption,
             tr("Tambahkan ke Antrean", "Agregar a la cola"),
             tr("Putar Berikutnya", "Reproducir después"),
-            tr("Detail Format Audio", "Detalles del formato")
+            tr("Detail Format Audio", "Detalles del formato"),
+            "Corregir datos de la canción"
         )
         MaterialAlertDialogBuilder(this)
             .setTitle(track.title)
@@ -2693,6 +2940,7 @@ class MainActivity : AppCompatActivity() {
                         Toast.makeText(this, tr("Akan diputar berikutnya", "A continuación"), Toast.LENGTH_SHORT).show()
                     }
                     4 -> showTechnicalDetailsDialog(track)
+                    5 -> showCorrectTagsDialog(track)
                 }
             }
             .show()
@@ -2823,7 +3071,8 @@ class MainActivity : AppCompatActivity() {
             likeOption,
             tr("Pengaturan Equalizer", "Ajustes del ecualizador"),
             tr("Output Pipeline & Bit-Perfect", "Salida y Bit-Perfect"),
-            tr("Detail Format Audio", "Detalles del formato")
+            tr("Detail Format Audio", "Detalles del formato"),
+            "Corregir datos de la canción"
         )
         MaterialAlertDialogBuilder(this)
             .setTitle(cur?.title ?: tr("Sedang Diputar", "Reproduciendo"))
@@ -2833,6 +3082,7 @@ class MainActivity : AppCompatActivity() {
                     1 -> startActivity(Intent(this, EqualizerActivity::class.java))
                     2 -> AudioOutputBottomSheet.show(this)
                     3 -> cur?.let { showTechnicalDetailsDialog(it) }
+                    4 -> cur?.let { showCorrectTagsDialog(it) }
                 }
             }
             .show()
@@ -2841,8 +3091,8 @@ class MainActivity : AppCompatActivity() {
     private fun updateNowPlayingShuffleUi(on: Boolean) {
         val scheme = AudioSettingsRepository.getCurrentScheme()
         if (on) {
-            binding.btnNowPlayingShuffle.backgroundTintList = ColorStateList.valueOf(scheme.accent)
-            binding.btnNowPlayingShuffle.imageTintList = ColorStateList.valueOf(scheme.onAccent)
+            binding.btnNowPlayingShuffle.backgroundTintList = ColorStateList.valueOf(npAccent())
+            binding.btnNowPlayingShuffle.imageTintList = ColorStateList.valueOf(onAccentFor(npAccent()))
         } else {
             binding.btnNowPlayingShuffle.backgroundTintList = ColorStateList.valueOf(
                 androidx.core.graphics.ColorUtils.setAlphaComponent(scheme.surface, 182)
@@ -2864,7 +3114,7 @@ class MainActivity : AppCompatActivity() {
         )
         val curCard = card.layoutParams.height
         val extra = sv.height - content.measuredHeight
-        val maxSize = minOf((310 * dp).toInt(), sv.width - content.paddingStart - content.paddingEnd)
+        val maxSize = minOf((310 * dp).toInt(), sv.width - content.paddingStart - content.paddingEnd - (28 * dp).toInt())
         val target = (curCard + extra).coerceIn((180 * dp).toInt(), maxSize)
         if (kotlin.math.abs(target - curCard) > 2) {
             card.layoutParams = card.layoutParams.apply { width = target; height = target }
@@ -2875,9 +3125,9 @@ class MainActivity : AppCompatActivity() {
         val scheme = AudioSettingsRepository.getCurrentScheme()
         if (mode != RepeatMode.OFF) {
             // ON: Antagonistic high-contrast solid accent pill
-            binding.btnNowPlayingRepeat.backgroundTintList = ColorStateList.valueOf(scheme.accent)
-            binding.ivNowPlayingRepeatIcon.imageTintList = ColorStateList.valueOf(scheme.onAccent)
-            binding.tvNowPlayingRepeatText.setTextColor(scheme.onAccent)
+            binding.btnNowPlayingRepeat.backgroundTintList = ColorStateList.valueOf(npAccent())
+            binding.ivNowPlayingRepeatIcon.imageTintList = ColorStateList.valueOf(onAccentFor(npAccent()))
+            binding.tvNowPlayingRepeatText.setTextColor(onAccentFor(npAccent()))
             binding.tvNowPlayingRepeatText.text = tr("Ulangi", "Repetir")
         } else {
             // OFF: Frosted glass surface, muted text & icon letting album backdrop shine softly through
@@ -2902,7 +3152,8 @@ class MainActivity : AppCompatActivity() {
             tr("Tambahkan ke Playlist", "Agregar a lista"),
             tr("Tambahkan ke Antrean", "Agregar a la cola"),
             tr("Putar Berikutnya", "Reproducir después"),
-            tr("Detail Format Audio", "Detalles del formato")
+            tr("Detail Format Audio", "Detalles del formato"),
+            "Corregir datos de la canción"
         )
         MaterialAlertDialogBuilder(this)
             .setTitle(track.title)
@@ -2931,6 +3182,7 @@ class MainActivity : AppCompatActivity() {
                         Toast.makeText(this, tr("Akan diputar berikutnya", "A continuación"), Toast.LENGTH_SHORT).show()
                     }
                     4 -> showTechnicalDetailsDialog(track)
+                    5 -> showCorrectTagsDialog(track)
                 }
             }
             .show()

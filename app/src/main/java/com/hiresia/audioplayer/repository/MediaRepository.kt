@@ -811,7 +811,8 @@ object MediaRepository {
         val db = HiresiaLibraryDatabase.getInstance(context)
         db.migrateSafPathsToPhysical(context)
         ensureDefaultFoldersRegistered(context)
-        db.getAllSongs()
+        // Diapasón: correcciones guardadas en la app (no modifican los archivos)
+        TagOverrides.apply(context, db.getAllSongs())
     }
 
     fun removeFolderAndSongs(context: Context, item: FolderItem) {
