@@ -2325,15 +2325,18 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateCoverGlow(vuL: Float, vuR: Float) {
-        val glow = binding.frameNowPlayingCover.background ?: return
+        // Diapasón: el brillo es la sombra de la portada, teñida con su color (Android 9+)
+        val card = binding.cardNowPlayingCover
+        val dp = resources.displayMetrics.density
         if (reduceMotion()) {
-            glow.alpha = 90
+            card.cardElevation = 16 * dp
             return
         }
         val lvl = maxOf(vuL, vuR)
         val f = if (lvl <= 0.0001f) 0f else ((20f * kotlin.math.log10(lvl) + 30f) / 30f).coerceIn(0f, 1f)
         glowLevel = maxOf(f, glowLevel * 0.86f)
-        glow.alpha = (55 + 135 * glowLevel).toInt().coerceIn(0, 255)
+        val target = (12f + 16f * glowLevel) * dp
+        if (kotlin.math.abs(card.cardElevation - target) > 0.5f * dp) card.cardElevation = target
     }
 
     private fun coverEnterAnimation() {
@@ -2390,7 +2393,13 @@ class MainActivity : AppCompatActivity() {
         binding.ivNowPlayingVolumeIcon.imageTintList = csl
         binding.ivNowPlayingQueueIcon.imageTintList = csl
         binding.tvHiResBadge.setTextColor(c)
-        binding.frameNowPlayingCover.backgroundTintList = csl
+        if (android.os.Build.VERSION.SDK_INT >= 28) {
+            binding.cardNowPlayingCover.outlineSpotShadowColor = c
+            binding.cardNowPlayingCover.outlineAmbientShadowColor = c
+        }
+        binding.btnNowPlayingHeart.imageTintList = csl
+        binding.layoutNowPlayingLyricLine.backgroundTintList =
+            ColorStateList.valueOf(androidx.core.graphics.ColorUtils.setAlphaComponent(c, 30))
         binding.klNowPlayingLyric.highlightColor = c
         val st = AudioPlayerController.playbackState.value
         updateNowPlayingShuffleUi(st.isShuffle)
@@ -3112,7 +3121,7 @@ class MainActivity : AppCompatActivity() {
         )
         val curCard = card.layoutParams.height
         val extra = sv.height - content.measuredHeight
-        val maxSize = minOf((310 * dp).toInt(), sv.width - content.paddingStart - content.paddingEnd - (28 * dp).toInt())
+        val maxSize = minOf((400 * dp).toInt(), sv.width - content.paddingStart - content.paddingEnd)
         val target = (curCard + extra).coerceIn((180 * dp).toInt(), maxSize)
         if (kotlin.math.abs(target - curCard) > 2) {
             card.layoutParams = card.layoutParams.apply { width = target; height = target }

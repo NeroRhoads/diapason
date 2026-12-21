@@ -2239,12 +2239,12 @@
         <!-- Header: Origin and 3-dots Menu -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="46dp"
             android:orientation="horizontal"
             android:gravity="center_vertical"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:layout_marginTop="8dp">
+            android:layout_marginTop="2dp">
 
             <ImageButton
                 android:id="@+id/btnCollapseNowPlaying"
@@ -2268,7 +2268,7 @@
                     android:layout_height="wrap_content"
                     android:text="Reproduciendo desde"
                     android:textColor="@color/text_secondary"
-                    android:textSize="12sp"
+                    android:textSize="11sp"
                     android:fontFamily="sans-serif-medium" />
 
                 <TextView
@@ -2308,7 +2308,7 @@
                 android:gravity="center_horizontal"
                 android:paddingStart="24dp"
                 android:paddingEnd="24dp"
-                android:paddingTop="8dp"
+                android:paddingTop="2dp"
                 android:paddingBottom="24dp">
 
                 <!-- Huge Rounded Album Cover Artwork -->
@@ -2317,9 +2317,11 @@
                     android:id="@+id/frameNowPlayingCover"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:padding="14dp"
-                    android:background="@drawable/bg_cover_glow"
-                    android:layout_marginBottom="10dp">
+                    android:padding="0dp"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
+                    android:layout_marginTop="6dp"
+                    android:layout_marginBottom="22dp">
 
                 <androidx.cardview.widget.CardView
                     android:id="@+id/cardNowPlayingCover"
