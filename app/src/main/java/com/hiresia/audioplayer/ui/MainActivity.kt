@@ -3297,7 +3297,8 @@ class MainActivity : AppCompatActivity() {
             tr("Pengaturan Equalizer", "Ajustes del ecualizador"),
             tr("Output Pipeline & Bit-Perfect", "Salida y Bit-Perfect"),
             tr("Detail Format Audio", "Detalles del formato"),
-            "Corregir datos de la canción"
+            "Corregir datos de la canción",
+            "Volver a descargar la letra"
         )
         MaterialAlertDialogBuilder(this)
             .setTitle(cur?.title ?: tr("Sedang Diputar", "Reproduciendo"))
@@ -3308,6 +3309,11 @@ class MainActivity : AppCompatActivity() {
                     2 -> AudioOutputBottomSheet.show(this)
                     3 -> cur?.let { showTechnicalDetailsDialog(it) }
                     4 -> cur?.let { showCorrectTagsDialog(it) }
+                    5 -> cur?.let {
+                        LiveLyricsManager.forgetLyrics(this, it)
+                        currentLyricsTrackId = null
+                        Toast.makeText(this, "Buscando la letra de nuevo…", Toast.LENGTH_SHORT).show()
+                    }
                 }
             }
             .show()

@@ -52,7 +52,11 @@ object LiveLyricsManager {
             val cacheFile = savedLyricsFile(context, track)
             if (cacheFile.exists() && cacheFile.length() > 0) {
                 val parsed = parseLrcContent(cacheFile.readText())
-                if (parsed.isNotEmpty()) {
+                // Diapasón: si la letra guardada dura más que la canción, era de otra versión: descartarla
+                val lastT = parsed.filter { it.synced }.maxOfOrNull { it.timeMs } ?: 0L
+                if (track.durationMs > 0 && lastT > track.durationMs + 5000) {
+                    cacheFile.delete()
+                } else if (parsed.isNotEmpty()) {
                     lyricsMemoryCache[track.id] = parsed
                     return parsed
                 }
@@ -165,13 +169,20 @@ object LiveLyricsManager {
                 }
             }
 
-            lyricsMemoryCache[track.id] = finalLyrics
+            // Solo se recuerda la letra sincronizada; si falló o es sin tiempos, se reintenta la próxima vez
+            if (finalLyrics.any { it.synced }) lyricsMemoryCache[track.id] = finalLyrics
             withContext(Dispatchers.Main) {
                 onLoaded(track.id, finalLyrics)
             }
         }
 
         return initialPlaceholder
+    }
+
+    /** Diapasón: borra la letra guardada de una canción para volver a descargarla. */
+    fun forgetLyrics(context: Context, track: AudioTrack) {
+        lyricsMemoryCache.remove(track.id)
+        try { savedLyricsFile(context, track).delete() } catch (_: Exception) {}
     }
 
     fun getLyricsForTrack(track: AudioTrack?): List<LyricLine> {
@@ -307,16 +318,18 @@ object LiveLyricsManager {
             "https://lrclib.net/api/get?track_name=$encodedTitle$durParam"
         }
 
-        val jsonStr = executeHttpGet(exactUrl)
+        var exactPlain: String? = null
+        val jsonStr = executeHttpGet(exactUrl) ?: executeHttpGet(exactUrl) // un reintento
         if (!jsonStr.isNullOrBlank()) {
             try {
                 val json = JSONObject(jsonStr)
                 val synced = json.optString("syncedLyrics", "").trim()
                 val plain = json.optString("plainLyrics", "").trim()
                 val instrumental = json.optBoolean("instrumental", false)
-                if (synced.isNotBlank() || plain.isNotBlank() || instrumental) {
+                if (synced.isNotBlank() || instrumental) {
                     return LrclibResult(synced, plain, instrumental)
                 }
+                if (plain.isNotBlank()) exactPlain = plain
             } catch (_: Exception) {}
         }
 
@@ -336,12 +349,13 @@ object LiveLyricsManager {
                     val itemDuration = item.optDouble("duration", 0.0).toInt()
 
                     if (synced.isNotBlank()) {
-                        // If duration matches within 8s, pick immediately
-                        if (durationSec > 0 && Math.abs(itemDuration - durationSec) <= 8) {
+                        // Diapasón: solo letra sincronizada de la misma versión (±3 s); otra versión
+                        // (video, en vivo, radio edit) queda desfasada.
+                        if (durationSec <= 0 || Math.abs(itemDuration - durationSec) <= 3) {
                             return LrclibResult(synced, plain, instrumental)
                         }
-                        if (bestCandidate == null) {
-                            bestCandidate = LrclibResult(synced, plain, instrumental)
+                        if (plain.isNotBlank() && bestCandidate == null) {
+                            bestCandidate = LrclibResult("", plain, instrumental)
                         }
                     } else if (plain.isNotBlank() && bestCandidate == null) {
                         bestCandidate = LrclibResult("", plain, instrumental)
@@ -351,6 +365,7 @@ object LiveLyricsManager {
             }
         } catch (_: Exception) {}
 
+        exactPlain?.let { return LrclibResult("", it, false) }
         return null
     }
 
@@ -360,8 +375,8 @@ object LiveLyricsManager {
             val url = URL(urlStr)
             conn = (url.openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
-                connectTimeout = 4000
-                readTimeout = 6000
+                connectTimeout = 8000
+                readTimeout = 15000
                 setRequestProperty("User-Agent", "Diapason/${com.hiresia.audioplayer.BuildConfig.VERSION_NAME} (https://github.com/NeroRhoads)")
                 setRequestProperty("Accept", "application/json")
             }
