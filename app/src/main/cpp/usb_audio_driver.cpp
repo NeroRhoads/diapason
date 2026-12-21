@@ -1262,11 +1262,27 @@ void UsbAudioDriver::stopStreaming() {
                 ioctl(usbFd, USBDEVFS_DISCARDURB, urb);
             }
         }
-        // Drain discarded completions
-        struct usbdevfs_urb* reaped = nullptr;
-        while (ioctl(usbFd, USBDEVFS_REAPURBNDELAY, &reaped) == 0 && reaped != nullptr) {
-            reaped = nullptr;
+        // Diapasón: esperar a que el kernel devuelva TODOS los URBs cancelados antes de liberar
+        // su memoria. Antes solo se vaciaba lo ya terminado y, con la cola de 32 URBs, podían quedar
+        // pendientes apuntando a memoria liberada: eso provocaba errores USB y una "reconexión" falsa.
+        int pending = feedbackUrb.inFlight ? 1 : 0;
+        for (auto& slot : urbRing) if (slot.inFlight) pending++;
+        for (int waited = 0; pending > 0 && waited < 400; ) {
+            struct usbdevfs_urb* reaped = nullptr;
+            int r = ioctl(usbFd, USBDEVFS_REAPURBNDELAY, &reaped);
+            if (r == 0 && reaped != nullptr) {
+                pending--;
+                continue;
+            }
+            if (r < 0 && errno != EAGAIN) break; // dispositivo desconectado u otro error
+            struct pollfd pfd;
+            pfd.fd = usbFd;
+            pfd.events = POLLOUT;
+            pfd.revents = 0;
+            poll(&pfd, 1, 10);
+            waited += 10;
         }
+        if (pending > 0) LOGW("stopStreaming: %d URBs no regresaron a tiempo", pending);
         feedbackUrb.inFlight = false;
         hasFeedbackLock = false;
         isoPhaseFrac = 0.0;

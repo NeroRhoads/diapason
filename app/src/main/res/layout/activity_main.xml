@@ -2575,12 +2575,16 @@
                         android:id="@+id/btnNowPlayingShuffle"
                         android:layout_width="44dp"
                         android:layout_height="44dp"
-                        android:layout_marginEnd="18dp"
                         android:background="@drawable/bg_btn_nowplaying_sub"
                         android:src="@drawable/ic_shuffle_small"
                         android:scaleType="centerInside"
                         android:padding="12dp"
                         android:contentDescription="Aleatorio" />
+
+                    <Space
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_weight="1" />
 
                     <ImageButton
                         android:id="@+id/btnNowPlayingPrev"
@@ -2592,6 +2596,11 @@
                         app:tint="@color/lime_primary"
                         android:contentDescription="Anterior" />
 
+                    <Space
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_weight="1" />
+
                     <!-- Huge Circular Lime Play/Pause Button -->
                     <ImageButton
                         android:id="@+id/btnNowPlayingPlayPause"
@@ -2601,9 +2610,14 @@
                         android:src="@drawable/ic_play_black"
                         android:scaleType="centerInside"
                         app:tint="@color/on_accent"
-                        android:layout_marginStart="26dp"
-                        android:layout_marginEnd="26dp"
+                        android:layout_marginStart="0dp"
+                        android:layout_marginEnd="0dp"
                         android:contentDescription="Reproducir o pausar" />
+
+                    <Space
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_weight="1" />
 
                     <ImageButton
                         android:id="@+id/btnNowPlayingNext"
@@ -2615,12 +2629,16 @@
                         app:tint="@color/lime_primary"
                         android:contentDescription="Siguiente" />
 
+                    <Space
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_weight="1" />
+
                     <!-- Diapasón: Repetir (solo icono) -->
                     <LinearLayout
                         android:id="@+id/btnNowPlayingRepeat"
                         android:layout_width="44dp"
                         android:layout_height="44dp"
-                        android:layout_marginStart="18dp"
                         android:background="@drawable/bg_btn_nowplaying_sub"
                         android:gravity="center"
                         android:orientation="horizontal"
