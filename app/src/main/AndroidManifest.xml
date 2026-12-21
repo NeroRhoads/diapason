@@ -77,6 +77,13 @@
             android:label="10-Band EQ &amp; DSP"
             android:parentActivityName=".ui.MainActivity" />
 
+        <!-- Diapasón: letra a pantalla completa -->
+        <activity
+            android:name=".ui.KaraokeActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.AppCompat.NoActionBar" />
+
         <!-- App Settings Activity -->
         <activity
             android:name=".ui.SettingsActivity"

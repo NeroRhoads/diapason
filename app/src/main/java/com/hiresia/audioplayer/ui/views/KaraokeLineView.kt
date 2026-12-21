@@ -34,6 +34,13 @@ class KaraokeLineView @JvmOverloads constructor(
 
     private var highlightChars = 0f
 
+    /** Diapasón: tamaño de letra (por defecto 19 sp). */
+    fun setTextSizeSp(sp: Float) {
+        paint.textSize = sp * resources.displayMetrics.scaledDensity
+        layout = null
+        requestLayout(); invalidate()
+    }
+
     fun setLine(newText: String) {
         if (newText == text) return
         text = newText

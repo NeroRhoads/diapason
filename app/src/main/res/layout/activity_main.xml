@@ -253,94 +253,151 @@
 
                     </androidx.cardview.widget.CardView>
 
-                    <!-- BANNER CARD: Lagu Disukai -->
-                    <FrameLayout
-                        android:id="@+id/cardQuickDisukai"
+                    <!-- Diapasón: Favoritas | Hi-Res -->
+                    <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="82dp"
-                        android:layout_marginBottom="24dp"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:foreground="?attr/selectableItemBackground">
-
-                        <com.hiresia.audioplayer.ui.views.HomeDisukaiBannerBgView
-                            android:id="@+id/viewDisukaiBannerBg"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent" />
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:orientation="horizontal"
-                            android:gravity="center_vertical"
-                            android:paddingStart="16dp"
-                            android:paddingEnd="16dp">
-
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:layout_marginBottom="24dp">
+                        <FrameLayout
+                            android:id="@+id/cardQuickDisukai"
+                            android:layout_width="0dp"
+                            android:layout_height="118dp"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="6dp"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:foreground="?attr/selectableItemBackground">
+                            <com.hiresia.audioplayer.ui.views.HomeDisukaiBannerBgView
+                                android:id="@+id/viewDisukaiBannerBg"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent" />
                             <FrameLayout
-                                android:id="@+id/layoutQuickDisukaiIcon"
-                                android:layout_width="50dp"
-                                android:layout_height="50dp"
-                                android:background="@drawable/bg_icon_square_zest">
-
-                                <ImageView
-                                    android:id="@+id/ivQuickDisukaiIcon"
-                                    android:layout_width="22dp"
-                                    android:layout_height="22dp"
-                                    android:layout_gravity="center"
-                                    android:src="@drawable/ic_card_heart" />
-
-                            </FrameLayout>
-
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical"
-                                android:layout_marginStart="14dp"
-                                android:layout_marginEnd="10dp">
-
-                                <TextView
-                                    android:id="@+id/tvQuickDisukaiTitle"
-                                    android:layout_width="wrap_content"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:padding="14dp">
+                                <FrameLayout
+                                    android:id="@+id/layoutQuickDisukaiIcon"
+                                    android:layout_width="40dp"
+                                    android:layout_height="40dp"
+                                    android:background="@drawable/bg_icon_square_zest">
+                                    <ImageView
+                                        android:id="@+id/ivQuickDisukaiIcon"
+                                        android:layout_width="18dp"
+                                        android:layout_height="18dp"
+                                        android:layout_gravity="center"
+                                        android:src="@drawable/ic_card_heart" />
+                                </FrameLayout>
+                                <FrameLayout
+                                    android:id="@+id/btnQuickDisukaiPlay"
+                                    android:layout_width="38dp"
+                                    android:layout_height="38dp"
+                                    android:layout_gravity="end|top"
+                                    android:background="@drawable/bg_circle_lime"
+                                    android:clickable="true"
+                                    android:focusable="true">
+                                    <ImageView
+                                        android:id="@+id/ivQuickDisukaiPlayIcon"
+                                        android:layout_width="13dp"
+                                        android:layout_height="13dp"
+                                        android:layout_gravity="center"
+                                        android:src="@drawable/ic_play_black"
+                                        app:tint="#F6F7E8" />
+                                </FrameLayout>
+                                <LinearLayout
+                                    android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:text="Favoritas"
-                                    android:textColor="#182018"
-                                    android:textSize="17sp"
+                                    android:layout_gravity="bottom"
+                                    android:orientation="vertical">
+                                    <TextView
+                                        android:id="@+id/tvQuickDisukaiTitle"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="Favoritas"
+                                        android:textColor="#FFFFFF"
+                                        android:textSize="17sp"
+                                        android:fontFamily="sans-serif-black" />
+                                    <TextView
+                                        android:id="@+id/tvQuickDisukaiSub"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="Tus favoritas"
+                                        android:textColor="#E6FFFFFF"
+                                        android:textSize="12.5sp"
+                                        android:fontFamily="sans-serif-medium"
+                                        android:singleLine="true" />
+                                </LinearLayout>
+                            </FrameLayout>
+                        </FrameLayout>
+                        <FrameLayout
+                            android:id="@+id/cardQuickHiRes"
+                            android:layout_width="0dp"
+                            android:layout_height="118dp"
+                            android:layout_weight="1"
+                            android:layout_marginStart="6dp"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:foreground="?attr/selectableItemBackground">
+                            <View
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:background="@drawable/bg_hires_card" />
+                            <FrameLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:padding="14dp">
+                                <TextView
+                                    android:layout_width="40dp"
+                                    android:layout_height="40dp"
+                                    android:background="@drawable/bg_icon_square_zest"
+                                    android:backgroundTint="#F6F4EF"
+                                    android:gravity="center"
+                                    android:text="HR"
+                                    android:textColor="#2C60AA"
+                                    android:textSize="14sp"
                                     android:fontFamily="sans-serif-black" />
-
-                                <TextView
-                                    android:id="@+id/tvQuickDisukaiSub"
-                                    android:layout_width="wrap_content"
+                                <FrameLayout
+                                    android:id="@+id/btnQuickHiResPlay"
+                                    android:layout_width="38dp"
+                                    android:layout_height="38dp"
+                                    android:layout_gravity="end|top"
+                                    android:background="@drawable/bg_circle_lime"
+                                    android:clickable="true"
+                                    android:focusable="true">
+                                    <ImageView
+                                        android:id="@+id/ivQuickHiResPlayIcon"
+                                        android:layout_width="13dp"
+                                        android:layout_height="13dp"
+                                        android:layout_gravity="center"
+                                        android:src="@drawable/ic_play_black"
+                                        app:tint="#F6F7E8" />
+                                </FrameLayout>
+                                <LinearLayout
+                                    android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:text="Todas tus favoritas en un solo lugar"
-                                    android:textColor="#2A221C"
-                                    android:textSize="12.5sp"
-                                    android:fontFamily="sans-serif-medium"
-                                    android:maxLines="2" />
-
-                            </LinearLayout>
-
-                            <FrameLayout
-                                android:id="@+id/btnQuickDisukaiPlay"
-                                android:layout_width="44dp"
-                                android:layout_height="44dp"
-                                android:background="@drawable/bg_circle_lime"
-                                android:clickable="true"
-                                android:focusable="true">
-
-                                <ImageView
-                                    android:id="@+id/ivQuickDisukaiPlayIcon"
-                                    android:layout_width="14dp"
-                                    android:layout_height="14dp"
-                                    android:layout_gravity="center"
-                                    android:src="@drawable/ic_play_black"
-                                    app:tint="#F6F7E8" />
-
+                                    android:layout_gravity="bottom"
+                                    android:orientation="vertical">
+                                    <TextView
+                                        android:id="@+id/tvQuickHiResTitle"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="Hi-Res"
+                                        android:textColor="#FFFFFF"
+                                        android:textSize="17sp"
+                                        android:fontFamily="sans-serif-black" />
+                                    <TextView
+                                        android:id="@+id/tvQuickHiResSub"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="Alta resolución"
+                                        android:textColor="#E6FFFFFF"
+                                        android:textSize="12.5sp"
+                                        android:fontFamily="sans-serif-medium"
+                                        android:singleLine="true" />
+                                </LinearLayout>
                             </FrameLayout>
-
-                        </LinearLayout>
-
-                    </FrameLayout>
+                        </FrameLayout>
+                    </LinearLayout>
 
                     <!-- SECTION 1: Terakhir diputar -->
                     <LinearLayout

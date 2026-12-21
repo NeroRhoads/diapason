@@ -896,6 +896,9 @@ object MediaRepository {
         }
     }
 
+    /** Diapasón: misma regla que la insignia Hi-Res: más de 16 bits, más de 48 kHz o DSD. */
+    fun isHiRes(t: AudioTrack): Boolean = t.isDsd || t.bitDepth > 16 || t.sampleRate > 48000
+
     /** "4/20" -> 4, "2022-05-01" -> 2022 */
     fun parseTagNumber(raw: String?): Int =
         raw?.trim()?.takeWhile { it.isDigit() }?.toIntOrNull() ?: 0

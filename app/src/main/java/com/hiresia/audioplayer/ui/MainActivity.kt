@@ -97,6 +97,8 @@ class MainActivity : AppCompatActivity() {
     // Diapasón: ajuste de tiempo de la letra por canción (positivo = la letra va antes)
     private var lyricOffsetMs = 0L
     private var waveTrackId: Long? = null
+    private var artistLineTrackId: Long? = null
+    private var artistLineAlbum: String? = null
     private var lyricsResultToastPending = false
 
     private fun lyricOffsetKey(t: AudioTrack) = t.rawPath.ifEmpty { t.path }
@@ -135,6 +137,71 @@ class MainActivity : AppCompatActivity() {
                 .show()
             Toast.makeText(this@MainActivity, "Se encontraron ${list.size} versiones", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    /** Diapasón: "Artista · Álbum" en la pantalla de reproducción; cada parte abre su pantalla. */
+    private fun bindArtistAlbumLine(t: AudioTrack) {
+        val artistName = t.artist
+        val hasAlbum = t.album.isNotBlank() && !t.album.equals("Unknown Album", true)
+        val text = if (hasAlbum) "$artistName · ${t.album}" else artistName
+        val sp = android.text.SpannableString(text)
+        fun link(start: Int, end: Int, onClick: () -> Unit) {
+            sp.setSpan(object : android.text.style.ClickableSpan() {
+                override fun onClick(widget: View) { onClick() }
+                override fun updateDrawState(ds: android.text.TextPaint) { ds.isUnderlineText = false }
+            }, start, end, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        link(0, artistName.length) {
+            val key = MediaRepository.splitArtists(artistName).firstOrNull() ?: artistName
+            val tracks = MediaRepository.sortForArtist(allTracks.filter { MediaRepository.trackHasArtist(it, key) })
+            if (tracks.isEmpty()) return@link
+            hideNowPlayingSheet()
+            val albums = tracks.map { it.album.lowercase() }.distinct().size
+            openCollectionDetail(key, AppLanguageManager.formatAlbumsCount(albums),
+                tracks.firstNotNullOfOrNull { it.albumArtUri }, tracks, kind = "artist", artistKey = key)
+        }
+        if (hasAlbum) link(artistName.length + 3, text.length) {
+            val tracks = MediaRepository.sortForAlbum(allTracks.filter { it.album.equals(t.album, ignoreCase = true) })
+            if (tracks.isEmpty()) return@link
+            hideNowPlayingSheet()
+            openCollectionDetail(t.album, artistName, tracks.firstNotNullOfOrNull { it.albumArtUri }, tracks, kind = "album")
+        }
+        binding.tvNowPlayingArtist.text = sp
+        binding.tvNowPlayingArtist.movementMethod = android.text.method.LinkMovementMethod.getInstance()
+        binding.tvNowPlayingArtist.highlightColor = android.graphics.Color.TRANSPARENT
+        binding.tvNowPlayingArtist.isSingleLine = true
+        binding.tvNowPlayingArtist.ellipsize = android.text.TextUtils.TruncateAt.END
+    }
+
+    private fun updateQuickCardCounts() {
+        val liked = allTracks.count { it.isLiked }
+        val hr = allTracks.count { MediaRepository.isHiRes(it) }
+        binding.tvQuickDisukaiSub.text = if (liked == 1) "1 canción" else "$liked canciones"
+        binding.tvQuickHiResSub.text = when (hr) { 0 -> "Ninguna aún"; 1 -> "1 canción"; else -> "$hr canciones" }
+    }
+
+    private fun openKaraoke() {
+        val lyrics = liveLyricsAdapter.getLyrics()
+        if (lyrics.none { it.synced }) {
+            Toast.makeText(this, "Esta canción no tiene letra sincronizada para el karaoke", Toast.LENGTH_SHORT).show()
+            binding.ivNowPlayingCover.performClick()
+            return
+        }
+        startActivity(Intent(this, KaraokeActivity::class.java).putExtra(KaraokeActivity.EXTRA_ACCENT, npAccent()))
+    }
+
+    private fun openHiResList(play: Boolean) {
+        val tracks = allTracks.filter { MediaRepository.isHiRes(it) }
+            .sortedWith(compareBy<AudioTrack>({ it.artist.lowercase() }, { it.album.lowercase() }, { it.discNumber }, { it.trackNumber }))
+        if (tracks.isEmpty()) {
+            Toast.makeText(this, "Aún no tienes música Hi-Res (más de 16 bits o más de 48 kHz)", Toast.LENGTH_LONG).show()
+            return
+        }
+        if (play) {
+            AudioPlayerController.setPlaylist(tracks, 0, groupName = "Hi-Res")
+            return
+        }
+        openCollectionDetail("Hi-Res", "Alta resolución", null, tracks, kind = "lista")
     }
 
     private fun showLyricOffsetDialog(t: AudioTrack) {
@@ -670,6 +737,8 @@ class MainActivity : AppCompatActivity() {
             binding.ivQuickDisukaiIcon.imageTintList = ColorStateList.valueOf(android.graphics.Color.parseColor("#FF2E7E"))
             binding.btnQuickDisukaiPlay.backgroundTintList = ColorStateList.valueOf(android.graphics.Color.parseColor("#0B1A2B"))
             binding.ivQuickDisukaiPlayIcon.imageTintList = ColorStateList.valueOf(android.graphics.Color.parseColor("#6DB3FF"))
+            binding.btnQuickHiResPlay.backgroundTintList = ColorStateList.valueOf(android.graphics.Color.parseColor("#F6F4EF"))
+            binding.ivQuickHiResPlayIcon.imageTintList = ColorStateList.valueOf(android.graphics.Color.parseColor("#2C60AA"))
         } else {
             val disukaiBase = android.graphics.Color.parseColor("#DF6E46")
             val disukaiArc = android.graphics.Color.parseColor("#C95B34")
@@ -681,6 +750,8 @@ class MainActivity : AppCompatActivity() {
             binding.ivQuickDisukaiIcon.imageTintList = ColorStateList.valueOf(disukaiBase)
             binding.btnQuickDisukaiPlay.backgroundTintList = ColorStateList.valueOf(heroBg)
             binding.ivQuickDisukaiPlayIcon.imageTintList = ColorStateList.valueOf(android.graphics.Color.parseColor("#F6F7E8"))
+            binding.btnQuickHiResPlay.backgroundTintList = ColorStateList.valueOf(android.graphics.Color.parseColor("#F6F4EF"))
+            binding.ivQuickHiResPlayIcon.imageTintList = ColorStateList.valueOf(android.graphics.Color.parseColor("#2C60AA"))
         }
 
         // Queue "Now Playing" card styling (Champagne Gold pill card on Obsidian Gold)
@@ -836,6 +907,8 @@ class MainActivity : AppCompatActivity() {
         binding.cardQuickDisukai.setOnClickListener {
             openDisukaiScreen()
         }
+        binding.cardQuickHiRes.setOnClickListener { openHiResList(play = false) }
+        binding.btnQuickHiResPlay.setOnClickListener { openHiResList(play = true) }
         binding.btnQuickDisukaiPlay.setOnClickListener {
             lifecycleScope.launch(Dispatchers.IO) {
                 val liked = HiresiaLibraryDatabase.getInstance(this@MainActivity).getLikedTracks()
@@ -1034,6 +1107,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun refreshLibraryView() {
+        updateQuickCardCounts()
         when (currentLibraryTab) {
             LibraryTab.LAGU -> {
                 if (binding.rvTracks.adapter !== trackAdapter) {
@@ -1912,7 +1986,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.layoutNowPlayingLyricLine.setOnClickListener {
-            binding.ivNowPlayingCover.performClick()
+            openKaraoke()
         }
 
         binding.ivNowPlayingCover.setOnClickListener {
@@ -2131,7 +2205,11 @@ class MainActivity : AppCompatActivity() {
                 binding.tvNowPlayingTitle.text = track.title
             }
             binding.tvNowPlayingTitle.restartMarquee()
-            binding.tvNowPlayingArtist.text = track.artist
+            if (artistLineTrackId != track.id || artistLineAlbum != track.album) {
+                artistLineTrackId = track.id
+                artistLineAlbum = track.album
+                bindArtistAlbumLine(track)
+            }
             val isHiRes = track.isDsd || track.bitDepth > 16 || track.sampleRate > 48000
             val hiResVis = if (isHiRes) View.VISIBLE else View.GONE
             if (binding.tvHiResBadge.visibility != hiResVis) binding.tvHiResBadge.visibility = hiResVis
@@ -2702,6 +2780,7 @@ class MainActivity : AppCompatActivity() {
                 val totalMs = allTracks.sumOf { it.durationMs }
                 val hours = totalMs / (1000 * 60 * 60)
                 binding.tvLibraryStats.text = AppLanguageManager.formatSongsHours(count, hours)
+                updateQuickCardCounts()
 
                 loadPlaylists()
                 refreshHomeCarousels()
@@ -2966,7 +3045,7 @@ class MainActivity : AppCompatActivity() {
             opts += "Buscar portada en MusicBrainz"
             opts += "Usar la misma portada en todo el álbum"
             if (AlbumCovers.has(this, title)) opts += "Quitar portada elegida"
-        } else {
+        } else if (currentCollectionKind == "artist") {
             opts += "Buscar foto otra vez"
         }
         MaterialAlertDialogBuilder(this)
