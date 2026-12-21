@@ -121,6 +121,9 @@ object AudioUtilsJNI {
     @JvmStatic external fun AudioServer_queueAudioFloat(audioData: FloatArray, numFrames: Int)
     @JvmStatic external fun AudioServer_queueAudioInt32(audioData: IntArray, numFrames: Int)
     @JvmStatic external fun AudioServer_getQueuedFrames(): Int
+    // Diapasón: reproducción sin pausas
+    @JvmStatic external fun AudioServer_markTrackBoundary(nextDurationMs: Long)
+    @JvmStatic external fun AudioServer_consumeTrackBoundary(): Boolean
     @JvmStatic external fun AudioServer_updateAudioFormat(sampleRate: Int, bitDepth: Int, channels: Int): Boolean
 
     // Native C++ Lossless Decoder (FLAC / WAV / DSF / DFF — bypasses Android MediaCodec)

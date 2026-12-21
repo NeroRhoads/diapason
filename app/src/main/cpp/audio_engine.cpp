@@ -165,6 +165,7 @@ void AudioEngine::stop() {
     }
     std::lock_guard<std::mutex> rLock(ringBufferMutex);
     readHead = writeHead = 0;
+    resetBoundaryLocked();
 }
 
 void AudioEngine::seek(int64_t positionMs) {
@@ -173,6 +174,7 @@ void AudioEngine::seek(int64_t positionMs) {
     positionRemainderNs = 0;
     std::lock_guard<std::mutex> lock(ringBufferMutex);
     readHead = writeHead = 0;
+    resetBoundaryLocked();
     resampler.reset();
     if ((!isDsdTrack || dsdMode == DsdMode::DSD_TO_PCM) && (!bitPerfectEnabled || dsp.hasActiveDsp())) {
         dsp.triggerSoftFadeIn();
@@ -182,6 +184,7 @@ void AudioEngine::seek(int64_t positionMs) {
 void AudioEngine::flushRingBuffer() {
     std::lock_guard<std::mutex> lock(ringBufferMutex);
     readHead = writeHead = 0;
+    resetBoundaryLocked();
     std::fill(ringBuffer.begin(), ringBuffer.end(), 0);
     resampler.reset();
 }
@@ -407,6 +410,7 @@ bool AudioEngine::updateAudioFormat(int sampleRate, int newBitDepth, int newChan
         deviceSampleRate = usbDriver.getSampleRate();
         std::lock_guard<std::mutex> rLock(ringBufferMutex);
         readHead = writeHead = 0;
+        resetBoundaryLocked();
         if (wasPlaying) {
             usbDriver.startStreaming();
         }
@@ -432,12 +436,14 @@ void AudioEngine::queuePcmInt32(const int32_t* pcm, int numFrames) {
 
         if (afterWrite == readHead) {
             readHead = (readHead + SAMPLES_PER_FRAME) % BUFFER_SIZE;
+            framesConsumedTotal++;
         }
 
         ringBuffer[nextWriteL] = pcm[f * 2];
         ringBuffer[nextWriteR] = pcm[f * 2 + 1];
         writeHead = afterWrite;
     }
+    framesQueuedTotal += static_cast<uint64_t>(numFrames);
     ringBufferCond.notify_one();
 }
 
@@ -454,6 +460,7 @@ void AudioEngine::queuePcmData(const float* pcm, int numFrames) {
 
         if (afterWrite == readHead) {
             readHead = (readHead + SAMPLES_PER_FRAME) % BUFFER_SIZE;
+            framesConsumedTotal++;
         }
 
         double l = std::clamp(static_cast<double>(pcm[f * 2]), -1.0, 1.0);
@@ -462,6 +469,7 @@ void AudioEngine::queuePcmData(const float* pcm, int numFrames) {
         ringBuffer[nextWriteR] = static_cast<int32_t>(std::llround(r * 2147483647.0));
         writeHead = afterWrite;
     }
+    framesQueuedTotal += static_cast<uint64_t>(numFrames);
     ringBufferCond.notify_one();
 }
 
@@ -476,6 +484,14 @@ int AudioEngine::readAndQueueNativeFrames(int maxFrames) {
         queuePcmInt32(nativeReadBuffer.data(), framesRead);
     }
     return framesRead;
+}
+
+void AudioEngine::markTrackBoundary(int64_t nextDurationMs) {
+    std::lock_guard<std::mutex> lock(ringBufferMutex);
+    boundaryFrame = framesQueuedTotal;
+    boundaryDurationMs = nextDurationMs;
+    boundaryPending = true;
+    LOGI("Sin pausas: siguiente canción empieza en el cuadro %llu", static_cast<unsigned long long>(boundaryFrame));
 }
 
 int AudioEngine::getQueuedFrames() const {
@@ -501,6 +517,12 @@ bool AudioEngine::renderAudioBlockInt32(int32_t* outBuffer, int numFrames) {
     for (size_t i = 0; i < samplesToCopy; ++i) {
         outBuffer[i] = ringBuffer[readHead];
         readHead = (readHead + 1) % BUFFER_SIZE;
+    }
+    framesConsumedTotal += samplesToCopy / 2;
+    if (boundaryPending && framesConsumedTotal >= boundaryFrame) {
+        boundaryPending = false;
+        crossedFramesInto = static_cast<int64_t>(framesConsumedTotal - boundaryFrame);
+        crossedDurationMs = boundaryDurationMs;
     }
     if (samplesToCopy < samplesNeeded) {
         std::memset(outBuffer + samplesToCopy, 0, (samplesNeeded - samplesToCopy) * sizeof(int32_t));
@@ -685,6 +707,17 @@ void AudioEngine::audioThreadLoop() {
                 newMs = totalDurationMs.load();
             }
             currentPositionMs = newMs;
+        }
+
+        // Diapasón: el audio acaba de pasar a la siguiente canción (sin pausas)
+        if (crossedFramesInto >= 0) {
+            int rate = (fileSampleRate > 0) ? fileSampleRate : 44100;
+            int64_t intoNs = (crossedFramesInto * 1000000000LL) / rate;
+            totalDurationMs = crossedDurationMs;
+            positionRemainderNs = intoNs % 1000000LL;
+            currentPositionMs = intoNs / 1000000LL;
+            crossedFramesInto = -1;
+            boundaryReached.store(true);
         }
     }
 

@@ -97,6 +97,11 @@ public:
     NativeLosslessDecoder& getNativeDecoder() { return nativeDecoder; }
     int readAndQueueNativeFrames(int maxFrames);
 
+    // Diapasón: reproducción sin pausas. Marca que lo que se encole a partir de ahora
+    // es la siguiente canción; cuando el audio llega a ese punto, el reloj vuelve a 0.
+    void markTrackBoundary(int64_t nextDurationMs);
+    bool consumeTrackBoundary() { return boundaryReached.exchange(false); }
+
 private:
     AudioEngine();
     ~AudioEngine();
@@ -142,6 +147,21 @@ private:
     std::vector<int32_t> ringBuffer;
     size_t writeHead = 0;
     size_t readHead = 0;
+    // Diapasón: contadores de cuadros para ubicar el cambio de canción (protegidos por ringBufferMutex)
+    uint64_t framesQueuedTotal = 0;
+    uint64_t framesConsumedTotal = 0;
+    bool boundaryPending = false;
+    uint64_t boundaryFrame = 0;
+    int64_t boundaryDurationMs = 0;
+    int64_t crossedFramesInto = -1;   // lo pone el hilo de audio al cruzar
+    int64_t crossedDurationMs = 0;
+    std::atomic<bool> boundaryReached{false};
+    void resetBoundaryLocked() {
+        framesQueuedTotal = framesConsumedTotal = 0;
+        boundaryPending = false;
+        crossedFramesInto = -1;
+        boundaryReached.store(false);
+    }
     std::mutex ringBufferMutex;
     std::condition_variable ringBufferCond;
 

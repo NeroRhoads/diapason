@@ -370,6 +370,14 @@ HIRESIA_JNI(void, AudioServer_1queueAudioInt32)(JNIEnv* env, jclass clazz,
     }
 }
 
+HIRESIA_JNI(void, AudioServer_1markTrackBoundary)(JNIEnv* env, jclass clazz, jlong nextDurationMs) {
+    AudioEngine::getInstance().markTrackBoundary(static_cast<int64_t>(nextDurationMs));
+}
+
+HIRESIA_JNI(jboolean, AudioServer_1consumeTrackBoundary)(JNIEnv* env, jclass clazz) {
+    return AudioEngine::getInstance().consumeTrackBoundary() ? JNI_TRUE : JNI_FALSE;
+}
+
 HIRESIA_JNI(jint, AudioServer_1getQueuedFrames)(JNIEnv* env, jclass clazz) {
     return static_cast<jint>(AudioEngine::getInstance().getQueuedFrames());
 }

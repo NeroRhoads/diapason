@@ -453,6 +453,39 @@ object AudioPlayerController {
         }
     }
 
+    /**
+     * Diapasón: el audio ya pasó a la siguiente canción sin detenerse.
+     * Solo se actualiza la cola y la pantalla; el motor sigue sonando.
+     */
+    fun onGaplessTransition(decoded: AudioTrack) {
+        QueueManager.commitGaplessAdvance(decoded)
+        val track = decoded
+        val foundIdx = playlist.indexOfFirst { it.id == track.id }
+        if (foundIdx != -1) {
+            currentIndex = foundIdx
+        } else {
+            playlist.add(track)
+            currentIndex = playlist.size - 1
+        }
+        track.lastTimePlayed = System.currentTimeMillis()
+        scope.launch(Dispatchers.IO) {
+            try {
+                com.hiresia.audioplayer.database.HiresiaLibraryDatabase.getInstance(appContext).recordTrackPlayed(track.id)
+            } catch (ignored: Exception) {}
+            try {
+                currentReplayGainInfo = ReplayGainParser.parse(appContext, track.path, track.rawPath)
+                applyReplayGainSettings()
+            } catch (ignored: Exception) {}
+        }
+        _playbackState.value = _playbackState.value.copy(
+            currentTrack = track,
+            currentPositionMs = 0,
+            totalDurationMs = track.durationMs
+        )
+        updatePlaybackNotification(_playbackState.value.isPlaying, track)
+        Log.i(TAG, "Sin pausas: ahora suena ${track.title}")
+    }
+
     fun updateCurrentTrackFormat(sampleRate: Int, bitDepth: Int, channels: Int) {
         val current = _playbackState.value.currentTrack ?: return
         if (current.sampleRate == sampleRate && current.bitDepth == bitDepth && current.channels == channels) return

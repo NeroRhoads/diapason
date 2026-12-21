@@ -460,6 +460,47 @@ object QueueManager {
         }
     }
 
+    // ---------- Diapasón: reproducción sin pausas ----------
+    private data class NextTarget(val group: Int, val track: Int)
+
+    /** Siguiente canción solo cuando es segura de predecir (sin aleatorio ni temporizador). */
+    private fun gaplessTarget(): NextTarget? {
+        val all = _groups.value
+        if (all.isEmpty() || SleepTimerManager.isActive.value) return null
+        val st = AudioPlayerController.playbackState.value
+        val gi = currentGroupIndex
+        if (gi !in all.indices) return null
+        val g = all[gi]
+        if (st.repeatMode == RepeatMode.ONE) {
+            return if (currentTrackIndexInGroup in g.tracks.indices) NextTarget(gi, currentTrackIndexInGroup) else null
+        }
+        if (st.isShuffle && g.tracks.size > 1) return null
+        if (currentTrackIndexInGroup + 1 < g.tracks.size) return NextTarget(gi, currentTrackIndexInGroup + 1)
+        if (gi + 1 < all.size) return if (all[gi + 1].tracks.isNotEmpty()) NextTarget(gi + 1, 0) else null
+        if (st.repeatMode == RepeatMode.ALL && all[0].tracks.isNotEmpty()) return NextTarget(0, 0)
+        return null
+    }
+
+    fun peekNextForGapless(): AudioTrack? =
+        gaplessTarget()?.let { _groups.value[it.group].tracks[it.track] }
+
+    /** Avanza la cola sin reiniciar la reproducción. Devuelve la canción de la cola. */
+    fun commitGaplessAdvance(track: AudioTrack): AudioTrack {
+        val tg = gaplessTarget()
+        val all = _groups.value
+        if (tg != null && all[tg.group].tracks[tg.track].id == track.id) {
+            if (tg.group != currentGroupIndex) {
+                currentGroupIndex = tg.group
+                _currentGroup.value = all[tg.group]
+            }
+            currentTrackIndexInGroup = tg.track
+            _currentTrack.value = all[tg.group].tracks[tg.track]
+        } else {
+            _currentTrack.value = track
+        }
+        return _currentTrack.value ?: track
+    }
+
     /**
      * Called when a track naturally reaches completion.
      */

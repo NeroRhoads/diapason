@@ -7,6 +7,7 @@ import android.os.ParcelFileDescriptor
 import android.util.Log
 import com.hiresia.audioplayer.model.AudioTrack
 import com.hiresia.audioplayer.native.AudioUtilsJNI
+import com.hiresia.audioplayer.repository.AudioSettingsRepository
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -118,23 +119,36 @@ object AudioDecoder {
         return nativeExts.any { lowerPath.endsWith(it) || lowerTitle.endsWith(it) }
     }
 
-    private suspend fun decodeNativeLossless(track: AudioTrack, onTrackComplete: () -> Unit): Boolean {
+    /** Abre una pista en el decodificador nativo. Devuelve (abierto, descriptor a cerrar). */
+    private fun openNative(track: AudioTrack): Pair<Boolean, ParcelFileDescriptor?> {
         var pfd: ParcelFileDescriptor? = null
         var opened = false
-        try {
-            val hint = track.rawPath.ifEmpty { track.path }
-            if (track.path.startsWith("content://")) {
-                val uri = android.net.Uri.parse(track.path)
-                pfd = com.hiresia.audioplayer.HiresiaApplication.instance.contentResolver.openFileDescriptor(uri, "r")
-                if (pfd != null) {
-                    opened = AudioUtilsJNI.AudioServer_nativeDecoderOpenFd(pfd.fd, hint)
-                }
-                if (!opened && track.rawPath.isNotEmpty() && File(track.rawPath).canRead()) {
-                    opened = AudioUtilsJNI.AudioServer_nativeDecoderOpenPath(track.rawPath)
-                }
-            } else {
-                opened = AudioUtilsJNI.AudioServer_nativeDecoderOpenPath(track.path)
+        val hint = track.rawPath.ifEmpty { track.path }
+        if (track.path.startsWith("content://")) {
+            val uri = android.net.Uri.parse(track.path)
+            pfd = com.hiresia.audioplayer.HiresiaApplication.instance.contentResolver.openFileDescriptor(uri, "r")
+            if (pfd != null) {
+                opened = AudioUtilsJNI.AudioServer_nativeDecoderOpenFd(pfd.fd, hint)
             }
+            if (!opened && track.rawPath.isNotEmpty() && File(track.rawPath).canRead()) {
+                opened = AudioUtilsJNI.AudioServer_nativeDecoderOpenPath(track.rawPath)
+            }
+        } else {
+            opened = AudioUtilsJNI.AudioServer_nativeDecoderOpenPath(track.path)
+        }
+        if (!opened) {
+            try { pfd?.close() } catch (ignored: Exception) {}
+            pfd = null
+        }
+        return opened to pfd
+    }
+
+    private suspend fun decodeNativeLossless(track: AudioTrack, onTrackComplete: () -> Unit): Boolean {
+        var pfd: ParcelFileDescriptor? = null
+        try {
+            val first = openNative(track)
+            val opened = first.first
+            pfd = first.second
 
             if (!opened) {
                 return false
@@ -169,8 +183,53 @@ object AudioDecoder {
                 }
             }
 
+            // Diapasón: sin pausas. audibleTrack = la que se oye; pendingNext = la que ya se
+            // está decodificando pero todavía no suena (queda ~1 s en el búfer).
+            var audibleTrack = track
+            var pendingNext: AudioTrack? = null
+
+            suspend fun checkBoundary() {
+                val next = pendingNext ?: return
+                if (AudioUtilsJNI.AudioServer_consumeTrackBoundary()) {
+                    pendingNext = null
+                    audibleTrack = next
+                    withContext(Dispatchers.Main) { AudioPlayerController.onGaplessTransition(next) }
+                }
+            }
+
+            // Intenta encadenar la siguiente canción. Solo si tiene el mismo formato exacto.
+            suspend fun tryChainNext(): Boolean {
+                if (!AudioSettingsRepository.isGaplessEnabled || nativeIsDsd) return false
+                val next = withContext(Dispatchers.Main) { QueueManager.peekNextForGapless() } ?: return false
+                if (next.isDsd || !isNativeLosslessCandidate(next)) return false
+                val nextPath = next.rawPath.ifEmpty { next.path }
+                if (!next.path.startsWith("content://") && !File(nextPath).canRead() && !File(next.path).canRead()) return false
+
+                try { AudioUtilsJNI.AudioServer_nativeDecoderClose() } catch (ignored: Exception) {}
+                try { pfd?.close() } catch (ignored: Exception) {}
+                pfd = null
+                val (ok, newPfd) = openNative(next)
+                pfd = newPfd
+                if (!ok) return false
+                val sameFormat = !AudioUtilsJNI.AudioServer_nativeDecoderIsDsd() &&
+                    AudioUtilsJNI.AudioServer_nativeDecoderGetSampleRate() == nativeSr &&
+                    AudioUtilsJNI.AudioServer_nativeDecoderGetBitDepth() == nativeBits &&
+                    AudioUtilsJNI.AudioServer_nativeDecoderGetChannels() == nativeCh
+                if (!sameFormat) {
+                    Log.i(TAG, "Sin pausas: ${next.title} tiene otro formato; se reproduce de forma normal")
+                    return false
+                }
+                val dur = AudioUtilsJNI.AudioServer_nativeDecoderGetDurationMs().takeIf { it > 0 } ?: next.durationMs
+                AudioUtilsJNI.AudioServer_markTrackBoundary(dur)
+                pendingNext = next.copy(sampleRate = nativeSr, bitDepth = nativeBits, channels = nativeCh, durationMs = dur)
+                currentTrack = next
+                Log.i(TAG, "Sin pausas: encadenada ${next.title}")
+                return true
+            }
+
             var isEos = false
             while (currentCoroutineContext().isActive && isDecoding && !isEos) {
+                checkBoundary()
                 if (isPaused) {
                     delay(25)
                     continue
@@ -179,16 +238,38 @@ object AudioDecoder {
                 // Backpressure: keep ~1s buffered in native int32 ring buffer
                 while (currentCoroutineContext().isActive && isDecoding && !isPaused && AudioUtilsJNI.AudioServer_getQueuedFrames() > 48000) {
                     delay(15)
+                    checkBoundary()
                 }
 
                 seekRequestedMs?.let { targetMs ->
                     seekRequestedMs = null
+                    if (pendingNext != null) {
+                        // Se movió la barra en la canción que todavía suena: volver a abrirla.
+                        pendingNext = null
+                        try { AudioUtilsJNI.AudioServer_nativeDecoderClose() } catch (ignored: Exception) {}
+                        try { pfd?.close() } catch (ignored: Exception) {}
+                        pfd = null
+                        val (ok, newPfd) = openNative(audibleTrack)
+                        pfd = newPfd
+                        currentTrack = audibleTrack
+                        if (!ok) { isEos = true; return@let }
+                    }
                     AudioUtilsJNI.AudioServer_nativeDecoderSeek(targetMs)
                 }
+                if (isEos) break
 
                 if (!currentCoroutineContext().isActive || !isDecoding) break
                 val framesDecoded = AudioUtilsJNI.AudioServer_nativeDecoderReadAndQueue(2048)
                 if (framesDecoded <= 0) {
+                    // Si la canción anterior aún no termina de sonar, esperar a que lo haga
+                    var waited = 0
+                    while (pendingNext != null && currentCoroutineContext().isActive && isDecoding && waited < 4000) {
+                        delay(15); checkBoundary()
+                        if (!isPaused) waited += 15
+                    }
+                    if (pendingNext == null && currentCoroutineContext().isActive && isDecoding && tryChainNext()) {
+                        continue
+                    }
                     isEos = true
                 }
             }
@@ -198,6 +279,7 @@ object AudioDecoder {
             while (currentCoroutineContext().isActive && isDecoding && !isPaused && AudioUtilsJNI.AudioServer_getQueuedFrames() > 32 && drainWaitMs < 2500) {
                 delay(30)
                 drainWaitMs += 30
+                checkBoundary()
             }
 
             if (currentCoroutineContext().isActive && isEos && isDecoding) {

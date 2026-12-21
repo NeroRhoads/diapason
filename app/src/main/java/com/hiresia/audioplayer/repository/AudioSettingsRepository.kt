@@ -717,6 +717,13 @@ object AudioSettingsRepository {
         }
 
     // Diapasón: permitir descargar letras de LRCLIB (solo al abrir el panel de letras).
+    // Diapasón: reproducción sin pausas (encadenado)
+    var isGaplessEnabled: Boolean
+        get() = if (::prefs.isInitialized) prefs.getBoolean("key_gapless", true) else true
+        set(value) {
+            if (::prefs.isInitialized) prefs.edit().putBoolean("key_gapless", value).apply()
+        }
+
     var isOnlineLyricsEnabled: Boolean
         get() = if (::prefs.isInitialized) prefs.getBoolean("key_online_lyrics", true) else true
         set(value) {

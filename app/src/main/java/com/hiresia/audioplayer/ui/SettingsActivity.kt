@@ -266,6 +266,10 @@ class SettingsActivity : AppCompatActivity() {
         binding.switchArtistPhotos.setOnCheckedChangeListener { _, checked ->
             AudioSettingsRepository.isArtistPhotosEnabled = checked
         }
+        binding.switchGapless.isChecked = AudioSettingsRepository.isGaplessEnabled
+        binding.switchGapless.setOnCheckedChangeListener { _, checked ->
+            AudioSettingsRepository.isGaplessEnabled = checked
+        }
         binding.switchOnlineLyrics.isChecked = AudioSettingsRepository.isOnlineLyricsEnabled
         binding.switchOnlineLyrics.setOnCheckedChangeListener { _, checked ->
             AudioSettingsRepository.isOnlineLyricsEnabled = checked
