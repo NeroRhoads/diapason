@@ -1862,6 +1862,9 @@ class MainActivity : AppCompatActivity() {
         binding.svNowPlaying.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
             if (bottom - top != oldBottom - oldTop) binding.svNowPlaying.post { fitNowPlayingCover() }
         }
+        binding.cardNowPlayingCover.addOnLayoutChangeListener { _, l, t, r, b, ol, ot, or, ob ->
+            if (l != ol || t != ot || r != or || b != ob) binding.cardNowPlayingCover.post { updateAuraGeometry() }
+        }
 
         binding.btnNowPlayingRepeat.setOnClickListener {
             val newMode = AudioPlayerController.cycleRepeatMode()
@@ -2263,13 +2266,39 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun compactVolumeLabel(raw: String): String =
-        raw.removePrefix("Vol. DAC: ").removePrefix("Vol: ").removePrefix("DAC: ")
+    private fun compactVolumeLabel(raw: String): String {
+        if (raw.startsWith("Vol. DAC: ")) {
+            // "Vol. DAC: -16.7 dB (74%)" -> "-16.7 dB"
+            return raw.removePrefix("Vol. DAC: ").substringBefore(" (")
+        }
+        return raw.removePrefix("Vol: ").removePrefix("DAC: ")
+    }
 
     /* ---------------- Diapasón: letra en vivo, colores de la portada y brillo ---------------- */
     private var currentCoverAccent: Int? = null
     private var coverAccentAnimator: android.animation.ValueAnimator? = null
     private var glowLevel = 0f
+
+    private val auraDrawable by lazy {
+        android.graphics.drawable.GradientDrawable().apply {
+            gradientType = android.graphics.drawable.GradientDrawable.RADIAL_GRADIENT
+        }
+    }
+
+    /** Centra el aura en la portada y le da un radio que cubre casi toda la pantalla. */
+    private fun updateAuraGeometry() {
+        val aura = binding.viewNowPlayingAura
+        val card = binding.cardNowPlayingCover
+        if (aura.width <= 0 || card.width <= 0) return
+        val a = IntArray(2); val c = IntArray(2)
+        aura.getLocationInWindow(a); card.getLocationInWindow(c)
+        val cx = (c[0] - a[0] + card.width / 2f) - aura.translationX
+        val cy = (c[1] - a[1] + card.height / 2f) - aura.translationY
+        auraDrawable.setGradientCenter(cx / aura.width, cy / aura.height)
+        auraDrawable.gradientRadius = maxOf(aura.width, aura.height) * 0.6f
+        aura.pivotX = cx; aura.pivotY = cy
+        aura.background = auraDrawable
+    }
 
     private fun reduceMotion(): Boolean = try {
         android.provider.Settings.Global.getFloat(contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
@@ -2325,18 +2354,18 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateCoverGlow(vuL: Float, vuR: Float) {
-        // Diapasón: el brillo es la sombra de la portada, teñida con su color (Android 9+)
-        val card = binding.cardNowPlayingCover
-        val dp = resources.displayMetrics.density
+        // Diapasón: aura de color detrás de todo el contenido, centrada en la portada
+        val aura = binding.viewNowPlayingAura
         if (reduceMotion()) {
-            card.cardElevation = 16 * dp
+            aura.alpha = 0.55f; aura.scaleX = 1f; aura.scaleY = 1f
             return
         }
         val lvl = maxOf(vuL, vuR)
         val f = if (lvl <= 0.0001f) 0f else ((20f * kotlin.math.log10(lvl) + 30f) / 30f).coerceIn(0f, 1f)
         glowLevel = maxOf(f, glowLevel * 0.86f)
-        val target = (12f + 16f * glowLevel) * dp
-        if (kotlin.math.abs(card.cardElevation - target) > 0.5f * dp) card.cardElevation = target
+        aura.alpha = 0.35f + 0.6f * glowLevel
+        val sc = 1f + 0.10f * glowLevel
+        aura.scaleX = sc; aura.scaleY = sc
     }
 
     private fun coverEnterAnimation() {
@@ -2398,6 +2427,12 @@ class MainActivity : AppCompatActivity() {
             binding.cardNowPlayingCover.outlineAmbientShadowColor = c
         }
         binding.btnNowPlayingHeart.imageTintList = csl
+        auraDrawable.colors = intArrayOf(
+            androidx.core.graphics.ColorUtils.setAlphaComponent(c, 190),
+            androidx.core.graphics.ColorUtils.setAlphaComponent(c, 80),
+            androidx.core.graphics.ColorUtils.setAlphaComponent(c, 0)
+        )
+        if (binding.viewNowPlayingAura.background !== auraDrawable) binding.viewNowPlayingAura.background = auraDrawable
         binding.layoutNowPlayingLyricLine.backgroundTintList =
             ColorStateList.valueOf(androidx.core.graphics.ColorUtils.setAlphaComponent(c, 30))
         binding.klNowPlayingLyric.highlightColor = c

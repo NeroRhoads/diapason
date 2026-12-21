@@ -2230,6 +2230,14 @@
             android:layout_height="match_parent"
             android:background="@drawable/bg_now_playing_scrim" />
 
+        <!-- Diapasón: aura con el color de la portada que ilumina la pantalla y late con la música -->
+        <View
+            android:id="@+id/viewNowPlayingAura"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:alpha="0"
+            android:importantForAccessibility="no" />
+
         <!-- Now Playing Content Hierarchy -->
         <LinearLayout
             android:layout_width="match_parent"
