@@ -93,6 +93,66 @@ class MainActivity : AppCompatActivity() {
     private lateinit var homeArtistCarouselAdapter: HomeArtistCarouselAdapter
     private lateinit var liveLyricsAdapter: LiveLyricsAdapter
     private var currentLyricsTrackId: Long? = null
+    // Diapasón: ajuste de tiempo de la letra por canción (positivo = la letra va antes)
+    private var lyricOffsetMs = 0L
+
+    private fun lyricOffsetKey(t: AudioTrack) = t.rawPath.ifEmpty { t.path }
+    private fun getLyricOffset(t: AudioTrack): Long =
+        getSharedPreferences("letras_ajuste", MODE_PRIVATE).getLong(lyricOffsetKey(t), 0L)
+
+    private fun showLyricOffsetDialog(t: AudioTrack) {
+        val prefs = getSharedPreferences("letras_ajuste", MODE_PRIVATE)
+        var value = prefs.getLong(lyricOffsetKey(t), 0L)
+        val dp = resources.displayMetrics.density
+        val label = TextView(this).apply {
+            textSize = 16f
+            gravity = android.view.Gravity.CENTER
+            setPadding(0, (8 * dp).toInt(), 0, (12 * dp).toInt())
+        }
+        fun describe() {
+            label.text = when {
+                value > 0 -> "La letra sale %.1f s antes".format(value / 1000.0)
+                value < 0 -> "La letra sale %.1f s después".format(-value / 1000.0)
+                else -> "Sin ajuste"
+            }
+        }
+        fun apply(v: Long) {
+            value = v.coerceIn(-10_000L, 10_000L)
+            prefs.edit().putLong(lyricOffsetKey(t), value).apply()
+            if (AudioPlayerController.playbackState.value.currentTrack?.id == t.id) lyricOffsetMs = value
+            describe()
+        }
+        fun btn(text: String, onClick: () -> Unit) = com.google.android.material.button.MaterialButton(this).apply {
+            this.text = text
+            setOnClickListener { onClick() }
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginStart = (4 * dp).toInt(); marginEnd = (4 * dp).toInt()
+            }
+        }
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            addView(btn("Después") { apply(value - 250) })
+            addView(btn("Antes") { apply(value + 250) })
+        }
+        val hint = TextView(this).apply {
+            text = "Si la letra va atrasada respecto a la música, toca \"Antes\". Cada toque mueve 0.25 s y se guarda para esta canción."
+            textSize = 13f
+            setPadding(0, (12 * dp).toInt(), 0, 0)
+        }
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            val pad = (20 * dp).toInt()
+            setPadding(pad, (8 * dp).toInt(), pad, 0)
+            addView(label); addView(row); addView(hint)
+        }
+        describe()
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Ajustar tiempo de la letra")
+            .setView(box)
+            .setPositiveButton("Listo", null)
+            .setNeutralButton("Restablecer") { _, _ -> apply(0L) }
+            .show()
+    }
     private val selectedNewPlaylistTracks = mutableListOf<AudioTrack>()
     private var currentOpenedPlaylist: UserPlaylist? = null
     private var currentOpenedCollectionTitle: String? = null
@@ -1024,7 +1084,7 @@ class MainActivity : AppCompatActivity() {
         binding.rvSearchResults.adapter = searchAdapter
 
         liveLyricsAdapter = LiveLyricsAdapter { lyric ->
-            AudioPlayerController.seekTo(lyric.timeMs)
+            AudioPlayerController.seekTo((lyric.timeMs - lyricOffsetMs).coerceAtLeast(0L))
         }
         binding.rvLiveLyrics.layoutManager = LinearLayoutManager(this)
         binding.rvLiveLyrics.adapter = liveLyricsAdapter
@@ -1821,7 +1881,7 @@ class MainActivity : AppCompatActivity() {
             // Al abrir la letra se vuelve a pedir; ahora sí puede descargarla si no está guardada.
             currentLyricsTrackId = null
             val lyrics = liveLyricsAdapter.getLyrics()
-            val pos = AudioPlayerController.playbackState.value.currentPositionMs
+            val pos = AudioPlayerController.playbackState.value.currentPositionMs + lyricOffsetMs
             val activeIdx = lyrics.indexOfLast { it.timeMs <= pos }
             if (activeIdx >= 0) {
                 liveLyricsAdapter.setActiveIndex(activeIdx)
@@ -2166,6 +2226,7 @@ class MainActivity : AppCompatActivity() {
         // 7. Spotify Live Lyrics Syncing
         if (currentLyricsTrackId != track.id) {
             currentLyricsTrackId = track.id
+            lyricOffsetMs = getLyricOffset(track)
             // Diapasón: solo se usa Internet con la pantalla de reproducción abierta.
             val lyricsAllowed = sheetVisible
             val immediateLyrics = LiveLyricsManager.loadLyrics(this@MainActivity, track, lyricsAllowed) { loadedTrackId, newLyrics ->
@@ -2173,7 +2234,7 @@ class MainActivity : AppCompatActivity() {
                     if (currentLyricsTrackId == loadedTrackId) {
                         liveLyricsAdapter.setLyrics(newLyrics)
                         val curPos = AudioPlayerController.playbackState.value.currentPositionMs
-                        val active = newLyrics.indexOfLast { it.timeMs <= curPos }
+                        val active = newLyrics.indexOfLast { it.timeMs <= curPos + lyricOffsetMs }
                         if (active >= 0) {
                             liveLyricsAdapter.setActiveIndex(active)
                             val layoutMgr = binding.rvLiveLyrics.layoutManager as? LinearLayoutManager
@@ -2193,7 +2254,7 @@ class MainActivity : AppCompatActivity() {
         if (sheetVisible && binding.layoutLiveLyricsContainer.visibility == View.VISIBLE) {
             val lyrics = liveLyricsAdapter.getLyrics()
             if (lyrics.isNotEmpty()) {
-                val activeIdx = lyrics.indexOfLast { it.timeMs <= state.currentPositionMs }
+                val activeIdx = lyrics.indexOfLast { it.timeMs <= state.currentPositionMs + lyricOffsetMs }
                 if (activeIdx >= 0 && liveLyricsAdapter.setActiveIndex(activeIdx)) {
                     val layoutMgr = binding.rvLiveLyrics.layoutManager as? LinearLayoutManager
                     val rvH = binding.rvLiveLyrics.height
@@ -2340,7 +2401,8 @@ class MainActivity : AppCompatActivity() {
         if (androidx.core.graphics.ColorUtils.calculateLuminance(color) > 0.45) android.graphics.Color.parseColor("#0B1A2B")
         else android.graphics.Color.WHITE
 
-    private fun updateLiveLyricLine(pos: Long, total: Long) {
+    private fun updateLiveLyricLine(rawPos: Long, total: Long) {
+        val pos = rawPos + lyricOffsetMs
         val card = binding.layoutNowPlayingLyricLine
         val lyrics = liveLyricsAdapter.getLyrics()
         val usable = lyrics.isNotEmpty() && lyrics.all { it.synced } &&
@@ -3298,7 +3360,8 @@ class MainActivity : AppCompatActivity() {
             tr("Output Pipeline & Bit-Perfect", "Salida y Bit-Perfect"),
             tr("Detail Format Audio", "Detalles del formato"),
             "Corregir datos de la canción",
-            "Volver a descargar la letra"
+            "Volver a descargar la letra",
+            "Ajustar tiempo de la letra"
         )
         MaterialAlertDialogBuilder(this)
             .setTitle(cur?.title ?: tr("Sedang Diputar", "Reproduciendo"))
@@ -3314,6 +3377,7 @@ class MainActivity : AppCompatActivity() {
                         currentLyricsTrackId = null
                         Toast.makeText(this, "Buscando la letra de nuevo…", Toast.LENGTH_SHORT).show()
                     }
+                    6 -> cur?.let { showLyricOffsetDialog(it) }
                 }
             }
             .show()
