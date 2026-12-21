@@ -6,6 +6,7 @@
 #include <cstring>
 #include <chrono>
 #include <unistd.h>
+#include <sys/resource.h>
 
 #define LOG_TAG "AudioEngine"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
@@ -506,6 +507,11 @@ bool AudioEngine::renderAudioBlockInt32(int32_t* outBuffer, int numFrames) {
 
 void AudioEngine::audioThreadLoop() {
     LOGI("Audio worker thread entered running state.");
+    // Diapasón: prioridad de audio urgente (equivale a THREAD_PRIORITY_URGENT_AUDIO)
+    // para que el sistema no pause este hilo y el DAC no se quede sin datos.
+    if (setpriority(PRIO_PROCESS, static_cast<id_t>(gettid()), -19) != 0) {
+        LOGI("No se pudo subir la prioridad del hilo de audio; se sigue con la normal.");
+    }
     constexpr int BLOCK_FRAMES = 512;
     std::vector<int32_t> intBlock(BLOCK_FRAMES * 2, 0);
     std::vector<float> audioBlock(BLOCK_FRAMES * 2, 0.0f);

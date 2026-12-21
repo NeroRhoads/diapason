@@ -936,7 +936,10 @@ bool UsbAudioDriver::startStreaming() {
     consecutiveSubmitErrors = 0;
 
     // Allocate persistent URB ring
-    constexpr int NUM_URBS = 8;
+    // Diapasón: cola más profunda hacia el DAC. Con 8 URBs de 1 ms (UAC2 High-Speed)
+    // solo había ~8 ms de margen y cualquier pausa del sistema causaba chasquidos.
+    // 32 URBs = ~32 ms en High-Speed (~128 ms en Full-Speed). No altera los datos.
+    constexpr int NUM_URBS = 32;
     constexpr int MAX_PACKETS_PER_URB = 128;
     constexpr size_t URB_DATA_CAPACITY = 65536; // 64 KB per URB
 
