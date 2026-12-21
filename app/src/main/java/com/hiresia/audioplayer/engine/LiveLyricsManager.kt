@@ -3,6 +3,7 @@ package com.hiresia.audioplayer.engine
 import android.content.Context
 import com.hiresia.audioplayer.model.AudioTrack
 import com.hiresia.audioplayer.ui.LyricLine
+import com.hiresia.audioplayer.ui.LyricWord
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
