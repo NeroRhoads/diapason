@@ -135,7 +135,7 @@ class MainActivity : AppCompatActivity() {
             currentOpenedPlaylist = db.getPlaylistById(pl.id)
             currentOpenedPlaylist?.let { refreshPlaylistDetailUi(it) }
             loadPlaylists()
-            Toast.makeText(this, "Sampul playlist berhasil diperbarui", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Portada de la lista actualizada", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -146,7 +146,7 @@ class MainActivity : AppCompatActivity() {
         if (granted) {
             loadMediaLibrary()
         } else {
-            Toast.makeText(this, "Izin penyimpanan dibutuhkan untuk membaca file audio", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Se necesita permiso de almacenamiento para leer tus canciones", Toast.LENGTH_LONG).show()
             loadMediaLibrary()
         }
     }
@@ -204,7 +204,7 @@ class MainActivity : AppCompatActivity() {
 
         val title = tr(
             "Selamat Datang di Hiresia v$versionName",
-            "Welcome to Hiresia v$versionName"
+            "Bienvenido a Diapasón v$versionName"
         )
         val message = tr(
             "Mesin Audio Native Hi-Res Bit-Perfect\n" +
@@ -213,25 +213,19 @@ class MainActivity : AppCompatActivity() {
                 "• 64-Bit Parametric EQ, Crossfeed & ReplayGain\n" +
                 "• 100% gratis, offline, dan bebas iklan\n\n" +
                 "Suka dengan Hiresia? Anda bisa mendukung pengembangan aplikasi ini kapan saja!",
-            "Bit-Perfect Native Hi-Res Audio Engine\n" +
-                "Developed by RyntDev · MIT License\n\n" +
-                "• Direct USB DAC (UAC1/UAC2), DSD & DoP 1.1\n" +
-                "• 64-Bit Parametric EQ, Crossfeed & ReplayGain\n" +
-                "• 100% free, offline, and ad-free\n\n" +
-                "Enjoying Hiresia? You can support ongoing development anytime!"
+            "Reproductor Hi-Res con salida Bit-Perfect a tu DAC USB.\n\n" +
+                "• DAC USB directo (UAC1/UAC2), DSD y DoP 1.1\n" +
+                "• Ecualizador paramétrico de 64 bits, Crossfeed y ReplayGain\n" +
+                "• Sin anuncios ni cuentas\n\n" +
+                "Para empezar, elige la carpeta donde guardas tu música."
         )
 
         MaterialAlertDialogBuilder(this)
             .setTitle(title)
             .setMessage(message)
-            .setPositiveButton(tr("Pindai Folder", "Scan Folder")) { _, _ ->
+            .setPositiveButton(tr("Pindai Folder", "Escanear carpeta")) { _, _ ->
                 try {
                     openAudioFolderLauncher.launch(null)
-                } catch (_: Exception) {}
-            }
-            .setNeutralButton(tr("Dukung Pengembang 😄", "Support Developer 😄")) { _, _ ->
-                try {
-                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://sociabuzz.com/rynodev/tribe")))
                 } catch (_: Exception) {}
             }
             .show()
@@ -259,7 +253,7 @@ class MainActivity : AppCompatActivity() {
             binding.tvNowPlayingEqText.text = if (AudioSettingsRepository.isGraphicEqEnabled) {
                 "EQ · ${AppLanguageManager.translateString(AudioSettingsRepository.activeEqPresetName)}"
             } else {
-                tr("EQ · Mati", "EQ · Off")
+                tr("EQ · Mati", "EQ · Apagado")
             }
         }
         startHeroAutoSlideTimer()
@@ -355,17 +349,17 @@ class MainActivity : AppCompatActivity() {
         val isObsidian = AudioSettingsRepository.isObsidianGold
         val isAegean = AudioSettingsRepository.paletteIndex == AudioSettingsRepository.PALETTE_C_AEGEAN
         val navBarBg = when {
-            isObsidian -> android.graphics.Color.parseColor("#1E1E20")
+            isObsidian -> android.graphics.Color.parseColor("#1C2023")
             isAegean -> android.graphics.Color.parseColor("#14263B")
             else -> android.graphics.Color.parseColor("#182E20")
         }
         val activePillBg = when {
-            isObsidian -> android.graphics.Color.parseColor("#F3EAC3")
+            isObsidian -> android.graphics.Color.parseColor("#6DB3FF")
             isAegean -> android.graphics.Color.parseColor("#82C4FF")
             else -> android.graphics.Color.parseColor("#C8EE6B")
         }
         val activeFg = when {
-            isObsidian -> android.graphics.Color.parseColor("#14130F")
+            isObsidian -> android.graphics.Color.parseColor("#0B1A2B")
             isAegean -> android.graphics.Color.parseColor("#102033")
             else -> android.graphics.Color.parseColor("#142318")
         }
@@ -487,7 +481,7 @@ class MainActivity : AppCompatActivity() {
         binding.tvNowPlayingEqText.text = if (AudioSettingsRepository.isGraphicEqEnabled) {
             "EQ · ${AppLanguageManager.translateString(AudioSettingsRepository.activeEqPresetName)}"
         } else {
-            tr("EQ · Mati", "EQ · Off")
+            tr("EQ · Mati", "EQ · Apagado")
         }
 
         // Apply selected language (Bahasa Indonesia / English) to all UI elements
@@ -500,7 +494,7 @@ class MainActivity : AppCompatActivity() {
         binding.tvPlaylistDetailStats.text = AppLanguageManager.translateString(binding.tvPlaylistDetailStats.text.toString())
         binding.tvDisukaiCount.text = AppLanguageManager.translateString(binding.tvDisukaiCount.text.toString())
         binding.tvNewPlaylistTracksSubtitle.text = AppLanguageManager.translateString(binding.tvNewPlaylistTracksSubtitle.text.toString())
-        binding.tvNowPlayingSubHeader.text = tr("Sedang diputar dari", "Playing from")
+        binding.tvNowPlayingSubHeader.text = tr("Sedang diputar dari", "Reproduciendo desde")
         binding.tvNowPlayingPlaylistOrigin.text = AppLanguageManager.translateString(binding.tvNowPlayingPlaylistOrigin.text.toString())
         AppLanguageManager.applyLanguageToViewTree(binding.root)
 
@@ -519,12 +513,12 @@ class MainActivity : AppCompatActivity() {
             else -> android.graphics.Color.parseColor("#1A3222")
         }
         val heroHighlight = when {
-            isObsidian -> android.graphics.Color.parseColor("#F3EAC3")
+            isObsidian -> android.graphics.Color.parseColor("#6DB3FF")
             isAegean -> android.graphics.Color.parseColor("#82C4FF")
             else -> android.graphics.Color.parseColor("#C8EE6B")
         }
         val heroHighlightFg = when {
-            isObsidian -> android.graphics.Color.parseColor("#14130F")
+            isObsidian -> android.graphics.Color.parseColor("#0B1A2B")
             isAegean -> android.graphics.Color.parseColor("#102033")
             else -> android.graphics.Color.parseColor("#142318")
         }
@@ -547,7 +541,7 @@ class MainActivity : AppCompatActivity() {
         binding.tvHeroMixPlayText.setTextColor(heroHighlightFg)
         binding.btnHeroMixShuffle.backgroundTintList = ColorStateList.valueOf(heroSubCircle)
         binding.ivHeroMixShuffleIcon.imageTintList = ColorStateList.valueOf(
-            if (isObsidian) android.graphics.Color.parseColor("#F3EAC3") else android.graphics.Color.parseColor("#F6F7E8")
+            if (isObsidian) android.graphics.Color.parseColor("#6DB3FF") else android.graphics.Color.parseColor("#F6F7E8")
         )
         bindHeroMixTrackUi(currentHeroTrack, animateDirection = 0)
 
@@ -559,8 +553,8 @@ class MainActivity : AppCompatActivity() {
             binding.layoutQuickDisukaiIcon.backgroundTintList = ColorStateList.valueOf(android.graphics.Color.parseColor("#F6F4EF"))
             binding.ivQuickDisukaiIcon.setColorFilter(android.graphics.Color.parseColor("#FF2E7E"))
             binding.ivQuickDisukaiIcon.imageTintList = ColorStateList.valueOf(android.graphics.Color.parseColor("#FF2E7E"))
-            binding.btnQuickDisukaiPlay.backgroundTintList = ColorStateList.valueOf(android.graphics.Color.parseColor("#14130F"))
-            binding.ivQuickDisukaiPlayIcon.imageTintList = ColorStateList.valueOf(android.graphics.Color.parseColor("#F3EAC3"))
+            binding.btnQuickDisukaiPlay.backgroundTintList = ColorStateList.valueOf(android.graphics.Color.parseColor("#0B1A2B"))
+            binding.ivQuickDisukaiPlayIcon.imageTintList = ColorStateList.valueOf(android.graphics.Color.parseColor("#6DB3FF"))
         } else {
             val disukaiBase = android.graphics.Color.parseColor("#DF6E46")
             val disukaiArc = android.graphics.Color.parseColor("#C95B34")
@@ -703,9 +697,9 @@ class MainActivity : AppCompatActivity() {
                     add(featured)
                     addAll(others)
                 }
-                AudioPlayerController.setPlaylist(queue, 0, autoPlay = true, groupName = tr("Campuran", "Mix"))
+                AudioPlayerController.setPlaylist(queue, 0, autoPlay = true, groupName = tr("Campuran", "Mezcla"))
             } else {
-                Toast.makeText(this, tr("Pindai folder musik terlebih dahulu di Pustaka", "Scan a music folder in Library first"), Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, tr("Pindai folder musik terlebih dahulu di Pustaka", "Primero escanea una carpeta de música en Biblioteca"), Toast.LENGTH_SHORT).show()
             }
         }
         binding.btnHeroMixShuffle.setOnClickListener {
@@ -717,9 +711,9 @@ class MainActivity : AppCompatActivity() {
                     add(featured)
                     addAll(others)
                 }
-                AudioPlayerController.setPlaylist(queue, 0, autoPlay = true, groupName = tr("Campuran Acak", "Shuffle Mix"))
+                AudioPlayerController.setPlaylist(queue, 0, autoPlay = true, groupName = tr("Campuran Acak", "Mezcla aleatoria"))
             } else {
-                Toast.makeText(this, tr("Pindai folder musik terlebih dahulu di Pustaka", "Scan a music folder in Library first"), Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, tr("Pindai folder musik terlebih dahulu di Pustaka", "Primero escanea una carpeta de música en Biblioteca"), Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -732,7 +726,7 @@ class MainActivity : AppCompatActivity() {
                 val liked = HiresiaLibraryDatabase.getInstance(this@MainActivity).getLikedTracks()
                 withContext(Dispatchers.Main) {
                     if (liked.isNotEmpty()) {
-                        AudioPlayerController.setPlaylist(liked, 0, autoPlay = true, groupName = tr("Disukai", "Liked Songs"))
+                        AudioPlayerController.setPlaylist(liked, 0, autoPlay = true, groupName = tr("Disukai", "Favoritas"))
                     } else {
                         openDisukaiScreen()
                     }
@@ -775,18 +769,18 @@ class MainActivity : AppCompatActivity() {
         binding.btnDisukaiPlay.setOnClickListener {
             val list = likedAdapter.getTracks()
             if (list.isNotEmpty()) {
-                AudioPlayerController.setPlaylist(list, 0, groupName = tr("Disukai", "Liked Songs"))
+                AudioPlayerController.setPlaylist(list, 0, groupName = tr("Disukai", "Favoritas"))
             } else {
-                Toast.makeText(this, tr("Belum ada lagu disukai", "No liked songs yet"), Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, tr("Belum ada lagu disukai", "Aún no hay favoritas"), Toast.LENGTH_SHORT).show()
             }
         }
         binding.btnDisukaiAddQueue.setOnClickListener {
             val list = likedAdapter.getTracks()
             if (list.isNotEmpty()) {
                 QueueManager.addCustomTracks(list)
-                Toast.makeText(this, tr("${list.size} lagu ditambahkan ke antrean", "${list.size} songs added to queue"), Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, tr("${list.size} lagu ditambahkan ke antrean", "${list.size} canciones agregadas a la cola"), Toast.LENGTH_SHORT).show()
             } else {
-                Toast.makeText(this, tr("Belum ada lagu disukai", "No liked songs yet"), Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, tr("Belum ada lagu disukai", "Aún no hay favoritas"), Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -796,19 +790,19 @@ class MainActivity : AppCompatActivity() {
         }
         binding.btnClearTerakhirHistory.setOnClickListener {
             MaterialAlertDialogBuilder(this)
-                .setTitle(tr("Hapus Riwayat Putar?", "Clear Playback History?"))
-                .setMessage(tr("Daftar lagu yang terakhir diputar akan dibersihkan.", "Recently played track history will be cleared."))
-                .setPositiveButton(tr("Hapus", "Clear")) { _, _ ->
+                .setTitle(tr("Hapus Riwayat Putar?", "¿Borrar el historial?"))
+                .setMessage(tr("Daftar lagu yang terakhir diputar akan dibersihkan.", "Se borrará el historial de canciones recientes."))
+                .setPositiveButton(tr("Hapus", "Borrar")) { _, _ ->
                     lifecycleScope.launch(Dispatchers.IO) {
                         val db = HiresiaLibraryDatabase.getInstance(this@MainActivity)
                         db.clearRecentlyPlayedHistory()
                         withContext(Dispatchers.Main) {
                             loadRecentlyPlayedTracks()
-                            Toast.makeText(this@MainActivity, tr("Riwayat berhasil dihapus", "History cleared"), Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this@MainActivity, tr("Riwayat berhasil dihapus", "Historial borrado"), Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
-                .setNegativeButton(tr("Batal", "Cancel"), null)
+                .setNegativeButton(tr("Cancelar", "Cancelar"), null)
                 .show()
         }
 
@@ -820,13 +814,13 @@ class MainActivity : AppCompatActivity() {
             showSelectTracksDialog { selected ->
                 selectedNewPlaylistTracks.clear()
                 selectedNewPlaylistTracks.addAll(selected)
-                binding.tvNewPlaylistTracksSubtitle.text = tr("${selected.size} lagu dipilih", "${selected.size} songs selected")
+                binding.tvNewPlaylistTracksSubtitle.text = tr("${selected.size} lagu dipilih", "${selected.size} canciones seleccionadas")
             }
         }
         binding.btnCreatePlaylistConfirm.setOnClickListener {
             val name = binding.etNewPlaylistName.text.toString().trim()
             if (name.isEmpty()) {
-                Toast.makeText(this, tr("Nama playlist tidak boleh kosong", "Playlist name cannot be empty"), Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, tr("Nama playlist tidak boleh kosong", "La lista necesita un nombre"), Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
             lifecycleScope.launch(Dispatchers.IO) {
@@ -836,7 +830,7 @@ class MainActivity : AppCompatActivity() {
                     db.addTrackToPlaylist(plId, trItem.id)
                 }
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(this@MainActivity, tr("Playlist '$name' berhasil dibuat", "Playlist '$name' created"), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@MainActivity, tr("Playlist '$name' berhasil dibuat", "Lista '$name' creada"), Toast.LENGTH_SHORT).show()
                     closeNewPlaylistScreen()
                     loadPlaylists()
                 }
@@ -1100,7 +1094,7 @@ class MainActivity : AppCompatActivity() {
             tracks = emptyList(),
             onTrackClick = { index, track ->
                 val list = likedAdapter.getTracks()
-                AudioPlayerController.setPlaylist(list, index, groupName = tr("Disukai", "Liked Songs"))
+                AudioPlayerController.setPlaylist(list, index, groupName = tr("Disukai", "Favoritas"))
             },
             onLikeClick = { track ->
                 val newLiked = !track.isLiked
@@ -1129,7 +1123,7 @@ class MainActivity : AppCompatActivity() {
             tracks = emptyList(),
             onTrackClick = { index, track ->
                 val list = recentTrackAdapter.getTracks()
-                AudioPlayerController.setPlaylist(list, index, groupName = tr("Terakhir", "Recent"))
+                AudioPlayerController.setPlaylist(list, index, groupName = tr("Terakhir", "Recientes"))
             },
             onTrackLongClick = { index, track ->
                 showTrackOptionsDialog(index, track)
@@ -1146,7 +1140,7 @@ class MainActivity : AppCompatActivity() {
                 add(track)
                 addAll(remaining)
             }
-            AudioPlayerController.setPlaylist(queue, 0, autoPlay = true, groupName = tr("Terakhir diputar", "Recently Played"))
+            AudioPlayerController.setPlaylist(queue, 0, autoPlay = true, groupName = tr("Terakhir diputar", "Escuchadas recientemente"))
         }
         binding.rvHomeRecent.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
         binding.rvHomeRecent.adapter = homeRecentCarouselAdapter
@@ -1155,7 +1149,7 @@ class MainActivity : AppCompatActivity() {
             val albumTracks = allTracks.filter { it.album.equals(album.title, ignoreCase = true) }
             openCollectionDetail(
                 title = album.title,
-                subtitlePrefix = album.artist.ifBlank { tr("Album", "Album") },
+                subtitlePrefix = album.artist.ifBlank { tr("Album", "Álbum") },
                 coverUri = album.albumArtUri,
                 tracks = albumTracks
             )
@@ -1165,7 +1159,7 @@ class MainActivity : AppCompatActivity() {
 
         homeArtistCarouselAdapter = HomeArtistCarouselAdapter(emptyList()) { artist ->
             val artistTracks = allTracks.filter { it.artist.equals(artist.name, ignoreCase = true) }
-            val dispName = if (artist.name.equals("Unknown Artist", true)) tr("Tidak diketahui", "Unknown") else artist.name
+            val dispName = if (artist.name.equals("Unknown Artist", true)) tr("Tidak diketahui", "Desconocido") else artist.name
             openCollectionDetail(
                 title = dispName,
                 subtitlePrefix = AppLanguageManager.formatAlbumsCount(artist.albumCount),
@@ -1197,10 +1191,10 @@ class MainActivity : AppCompatActivity() {
     private fun updateHomeGreeting() {
         val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
         val greeting = when (hour) {
-            in 4..10 -> tr("Selamat pagi", "Good morning")
-            in 11..14 -> tr("Selamat siang", "Good afternoon")
-            in 15..17 -> tr("Selamat sore", "Good evening")
-            else -> tr("Selamat malam", "Good evening")
+            in 4..10 -> tr("Selamat pagi", "Buenos días")
+            in 11..14 -> tr("Selamat siang", "Buenas tardes")
+            in 15..17 -> tr("Selamat sore", "Buenas noches")
+            else -> tr("Selamat malam", "Buenas noches")
         }
         binding.tvHomeGreeting.text = greeting
     }
@@ -1238,7 +1232,7 @@ class MainActivity : AppCompatActivity() {
         val applyContent = {
             if (track != null) {
                 binding.tvHeroMixTitle.text = track.title
-                val artistClean = if (track.artist.equals("Unknown Artist", true) || track.artist.isBlank()) tr("Tidak diketahui", "Unknown") else track.artist
+                val artistClean = if (track.artist.equals("Unknown Artist", true) || track.artist.isBlank()) tr("Tidak diketahui", "Desconocido") else track.artist
                 val albumClean = if (track.album.equals("Unknown Album", true) || track.album.isBlank()) "" else " · ${track.album}"
                 binding.tvHeroMixArtists.text = "$artistClean$albumClean"
 
@@ -1256,8 +1250,8 @@ class MainActivity : AppCompatActivity() {
                         .into(binding.ivHeroMixBgCover)
                 }
             } else {
-                binding.tvHeroMixTitle.text = tr("Belum Ada Lagu", "No Songs Yet")
-                binding.tvHeroMixArtists.text = tr("Pindai folder musik di Pustaka untuk memulai", "Scan a music folder in Library to get started")
+                binding.tvHeroMixTitle.text = tr("Belum Ada Lagu", "Aún no hay canciones")
+                binding.tvHeroMixArtists.text = tr("Pindai folder musik di Pustaka untuk memulai", "Escanea una carpeta de música en Biblioteca para empezar")
                 Glide.with(this)
                     .load(placeholderRes)
                     .centerCrop()
@@ -1349,7 +1343,7 @@ class MainActivity : AppCompatActivity() {
     private fun setupFolderControls() {
         val backAction: (View) -> Unit = {
             if (!navigateFolderUp()) {
-                Toast.makeText(this, "Sudah berada di folder teratas", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Ya estás en la carpeta principal", Toast.LENGTH_SHORT).show()
             }
         }
         binding.btnFolderUp.setOnClickListener(backAction)
@@ -1389,12 +1383,12 @@ class MainActivity : AppCompatActivity() {
             },
             onGroupMenuClick = { group, anchor ->
                 val popup = PopupMenu(this, anchor)
-                val removeLabel = tr("Hapus grup", "Remove group")
+                val removeLabel = tr("Hapus grup", "Quitar grupo")
                 popup.menu.add(removeLabel)
                 popup.setOnMenuItemClickListener { item ->
                     if (item.title == removeLabel) {
                         QueueManager.removeGroup(group.id)
-                        Toast.makeText(this, tr("Grup '${group.name}' dihapus dari antrean", "Group '${group.name}' removed from queue"), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, tr("Grup '${group.name}' dihapus dari antrean", "Grupo '${group.name}' quitado de la cola"), Toast.LENGTH_SHORT).show()
                         true
                     } else false
                 }
@@ -1404,7 +1398,7 @@ class MainActivity : AppCompatActivity() {
                 showSelectTracksDialog { selectedTracks ->
                     QueueManager.addCustomTracks(selectedTracks)
                     refreshQueueView()
-                    Toast.makeText(this, tr("${selectedTracks.size} lagu ditambahkan ke antrean", "${selectedTracks.size} songs added to queue"), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, tr("${selectedTracks.size} lagu ditambahkan ke antrean", "${selectedTracks.size} canciones agregadas a la cola"), Toast.LENGTH_SHORT).show()
                 }
             },
             onToggleExpand = { group ->
@@ -1424,10 +1418,10 @@ class MainActivity : AppCompatActivity() {
 
         binding.btnClearAllQueue.setOnClickListener {
             if (QueueManager.groups.value.isEmpty()) {
-                Toast.makeText(this, "Antrean sudah kosong", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "La cola ya está vacía", Toast.LENGTH_SHORT).show()
             } else {
                 QueueManager.clearQueue()
-                Toast.makeText(this, "Antrean telah dikosongkan", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Cola vaciada", Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -1484,7 +1478,7 @@ class MainActivity : AppCompatActivity() {
                     binding.tvQueueNowPlayingTitle.restartMarquee()
                     val originStr = if (currentTrack.originGroupName.isNotEmpty()) {
                         val dispOrigin = AppLanguageManager.translateString(currentTrack.originGroupName)
-                        tr(" · dari $dispOrigin", " · from $dispOrigin")
+                        tr(" · dari $dispOrigin", " · de $dispOrigin")
                     } else ""
                     binding.tvQueueNowPlayingSubtitle.text = "${currentTrack.artist}$originStr"
 
@@ -1554,7 +1548,7 @@ class MainActivity : AppCompatActivity() {
                 binding.scrollQueueContent.post {
                     binding.scrollQueueContent.fullScroll(View.FOCUS_DOWN)
                 }
-                Toast.makeText(this, tr("${selectedTracks.size} lagu ditambahkan ke antrean", "${selectedTracks.size} songs added to queue"), Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, tr("${selectedTracks.size} lagu ditambahkan ke antrean", "${selectedTracks.size} canciones agregadas a la cola"), Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -1566,7 +1560,7 @@ class MainActivity : AppCompatActivity() {
                 binding.scrollQueueContent.post {
                     binding.scrollQueueContent.fullScroll(View.FOCUS_DOWN)
                 }
-                Toast.makeText(this, tr("Playlist '${playlist.name}' ditambahkan ke antrean", "Playlist '${playlist.name}' added to queue"), Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, tr("Playlist '${playlist.name}' ditambahkan ke antrean", "Lista '${playlist.name}' agregada a la cola"), Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -1576,7 +1570,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun showSelectTracksDialog(onSelected: (List<AudioTrack>) -> Unit) {
         if (allTracks.isEmpty()) {
-            Toast.makeText(this, tr("Tidak ada lagu di pustaka", "No songs in library"), Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, tr("Tidak ada lagu di pustaka", "No hay canciones en la biblioteca"), Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -1584,17 +1578,17 @@ class MainActivity : AppCompatActivity() {
         val checkedItems = BooleanArray(titles.size) { false }
 
         MaterialAlertDialogBuilder(this)
-            .setTitle(tr("Pilih Lagu untuk Antrean", "Select Songs for Queue"))
+            .setTitle(tr("Pilih Lagu untuk Antrean", "Elegir canciones para la cola"))
             .setMultiChoiceItems(titles, checkedItems) { _, which, isChecked ->
                 checkedItems[which] = isChecked
             }
-            .setPositiveButton(tr("Tambahkan", "Add")) { _, _ ->
+            .setPositiveButton(tr("Tambahkan", "Agregar")) { _, _ ->
                 val chosen = allTracks.filterIndexed { idx, _ -> checkedItems[idx] }
                 if (chosen.isNotEmpty()) {
                     onSelected(chosen)
                 }
             }
-            .setNegativeButton(tr("Batal", "Cancel"), null)
+            .setNegativeButton(tr("Cancelar", "Cancelar"), null)
             .show()
     }
 
@@ -1602,23 +1596,23 @@ class MainActivity : AppCompatActivity() {
         val db = HiresiaLibraryDatabase.getInstance(this)
         val playlists = db.getAllPlaylists()
         if (playlists.isEmpty()) {
-            Toast.makeText(this, tr("Belum ada playlist yang dibuat", "No playlists created yet"), Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, tr("Belum ada playlist yang dibuat", "Aún no has creado listas"), Toast.LENGTH_SHORT).show()
             return
         }
 
         val names = playlists.map { "${it.name} (${AppLanguageManager.formatSongsCount(it.trackCount)})" }.toTypedArray()
         MaterialAlertDialogBuilder(this)
-            .setTitle(tr("Pilih Grup Playlist", "Select Playlist Group"))
+            .setTitle(tr("Pilih Grup Playlist", "Elegir lista"))
             .setItems(names) { _, which ->
                 val chosenPlaylist = playlists[which]
                 val tracks = db.getPlaylistTracks(chosenPlaylist.id)
                 if (tracks.isEmpty()) {
-                    Toast.makeText(this, tr("Playlist '${chosenPlaylist.name}' masih kosong", "Playlist '${chosenPlaylist.name}' is empty"), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, tr("Playlist '${chosenPlaylist.name}' masih kosong", "La lista '${chosenPlaylist.name}' está vacía"), Toast.LENGTH_SHORT).show()
                 } else {
                     onSelected(chosenPlaylist, tracks)
                 }
             }
-            .setNegativeButton(tr("Batal", "Cancel"), null)
+            .setNegativeButton(tr("Cancelar", "Cancelar"), null)
             .show()
     }
 
@@ -1674,7 +1668,7 @@ class MainActivity : AppCompatActivity() {
     private fun syncSystemBarColors() {
         val scheme = AudioSettingsRepository.getCurrentScheme()
         val topIdleBar = if (AudioSettingsRepository.isObsidianGold) {
-            android.graphics.Color.parseColor("#2E2E30")
+            android.graphics.Color.parseColor("#2A2F34")
         } else {
             scheme.page
         }
@@ -1788,6 +1782,8 @@ class MainActivity : AppCompatActivity() {
 
         binding.ivNowPlayingCover.setOnClickListener {
             binding.layoutLiveLyricsContainer.visibility = View.VISIBLE
+            // Al abrir la letra se vuelve a pedir; ahora sí puede descargarla si no está guardada.
+            currentLyricsTrackId = null
             val lyrics = liveLyricsAdapter.getLyrics()
             val pos = AudioPlayerController.playbackState.value.currentPositionMs
             val activeIdx = lyrics.indexOfLast { it.timeMs <= pos }
@@ -1835,7 +1831,7 @@ class MainActivity : AppCompatActivity() {
                         if (newLiked) R.drawable.ic_card_heart else R.drawable.ic_heart_outline
                     )
                     refreshLibraryView()
-                    val msg = if (newLiked) "Ditambahkan ke Disukai" else "Dihapus dari Disukai"
+                    val msg = if (newLiked) "Agregada a Favoritas" else "Quitada de Favoritas"
                     Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
                 }
             }
@@ -1985,8 +1981,8 @@ class MainActivity : AppCompatActivity() {
             binding.tvNowPlayingArtist.text = track.artist
             binding.tvNowPlayingDuration.text = formatDuration(state.totalDurationMs)
 
-            binding.tvNowPlayingSubHeader.text = tr("Sedang diputar dari", "Playing from")
-            val rawOrigin = if (track.originGroupName.isNotBlank()) track.originGroupName else (currentOpenedPlaylist?.name ?: tr("Pustaka", "Library"))
+            binding.tvNowPlayingSubHeader.text = tr("Sedang diputar dari", "Reproduciendo desde")
+            val rawOrigin = if (track.originGroupName.isNotBlank()) track.originGroupName else (currentOpenedPlaylist?.name ?: tr("Pustaka", "Biblioteca"))
             binding.tvNowPlayingPlaylistOrigin.text = AppLanguageManager.translateString(rawOrigin)
             binding.tvAudioSourceInfo.text = track.technicalFormatString
 
@@ -2070,11 +2066,11 @@ class MainActivity : AppCompatActivity() {
         if (displayedOutputDevice != state.outputDeviceName || displayedBitPerfect != state.isBitPerfect) {
             displayedOutputDevice = state.outputDeviceName
             displayedBitPerfect = state.isBitPerfect
-            binding.tvAudioOutputInfo.text = "Output: ${state.outputDeviceName}"
+            binding.tvAudioOutputInfo.text = "Salida: ${state.outputDeviceName}"
             val bitPerfectLabel = when {
                 state.isBitPerfect -> "✓ Bit-perfect"
-                state.isHiResDriver -> "✓ Hi-Res Direct"
-                state.isUsbExclusive -> "✓ USB Direct"
+                state.isHiResDriver -> "✓ Hi-Res directo"
+                state.isUsbExclusive -> "✓ USB directo"
                 else -> "Mixer"
             }
             binding.tvBitPerfectStatus.text = bitPerfectLabel
@@ -2102,7 +2098,9 @@ class MainActivity : AppCompatActivity() {
         // 7. Spotify Live Lyrics Syncing
         if (currentLyricsTrackId != track.id) {
             currentLyricsTrackId = track.id
-            val immediateLyrics = LiveLyricsManager.loadLyrics(this@MainActivity, track) { loadedTrackId, newLyrics ->
+            // Diapasón: solo se usa Internet si el panel de letras está abierto.
+            val lyricsPanelOpen = sheetVisible && binding.layoutLiveLyricsContainer.visibility == View.VISIBLE
+            val immediateLyrics = LiveLyricsManager.loadLyrics(this@MainActivity, track, lyricsPanelOpen) { loadedTrackId, newLyrics ->
                 runOnUiThread {
                     if (currentLyricsTrackId == loadedTrackId) {
                         liveLyricsAdapter.setLyrics(newLyrics)
@@ -2138,7 +2136,7 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             UsbAudioDeviceManager.connectedDac.collectLatest { dac ->
                 if (dac != null) {
-                    Toast.makeText(this@MainActivity, "USB DAC Terhubung: ${dac.name}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@MainActivity, "DAC USB conectado: ${dac.name}", Toast.LENGTH_SHORT).show()
                 }
                 AudioPlayerController.syncVolumeToNative()
                 binding.tvNowPlayingVolumeLabel.text = AudioPlayerController.getNowPlayingVolumeLabel()
@@ -2245,16 +2243,16 @@ class MainActivity : AppCompatActivity() {
         val dlgBinding = DialogScanLoadingBinding.inflate(layoutInflater)
         dlgBinding.rootScanLoadingDialog.setBackgroundColor(scheme.surface)
         dlgBinding.tvScanLoadingTitle.setTextColor(scheme.text)
-        dlgBinding.tvScanLoadingTitle.text = tr("Memindai Folder Musik...", "Scanning Music Folder...")
+        dlgBinding.tvScanLoadingTitle.text = tr("Memindai Folder Musik...", "Escaneando carpeta de música...")
         dlgBinding.tvScanLoadingCount.setTextColor(scheme.accent)
-        dlgBinding.tvScanLoadingCount.text = tr("0 lagu ditemukan", "0 songs found")
+        dlgBinding.tvScanLoadingCount.text = tr("0 lagu ditemukan", "0 canciones encontradas")
         dlgBinding.tvScanLoadingFile.setTextColor(scheme.muted)
-        dlgBinding.tvScanLoadingFile.text = tr("Menyiapkan akses folder...", "Preparing folder access...")
+        dlgBinding.tvScanLoadingFile.text = tr("Menyiapkan akses folder...", "Preparando acceso a la carpeta...")
         dlgBinding.pbScanSpinner.indeterminateTintList = ColorStateList.valueOf(scheme.accent)
         dlgBinding.pbScanBar.indeterminateTintList = ColorStateList.valueOf(scheme.accent)
         dlgBinding.btnCancelScanLoading.backgroundTintList = ColorStateList.valueOf(scheme.surface2)
         dlgBinding.btnCancelScanLoading.setTextColor(scheme.text)
-        dlgBinding.btnCancelScanLoading.text = tr("Batalkan", "Cancel")
+        dlgBinding.btnCancelScanLoading.text = tr("Batalkan", "Cancelar")
 
         val dialog = MaterialAlertDialogBuilder(this)
             .setView(dlgBinding.root)
@@ -2264,7 +2262,7 @@ class MainActivity : AppCompatActivity() {
         dlgBinding.btnCancelScanLoading.setOnClickListener {
             MediaRepository.abortScan()
             dlgBinding.btnCancelScanLoading.isEnabled = false
-            dlgBinding.tvScanLoadingFile.text = tr("Menghentikan pemindaian...", "Stopping scan...")
+            dlgBinding.tvScanLoadingFile.text = tr("Menghentikan pemindaian...", "Deteniendo escaneo...")
         }
         dialog.show()
 
@@ -2278,8 +2276,8 @@ class MainActivity : AppCompatActivity() {
                         lastUiUpdate = now
                         runOnUiThread {
                             if (!isFinishing && !isDestroyed && dialog.isShowing) {
-                                dlgBinding.tvScanLoadingTitle.text = tr("Memindai: $folderName", "Scanning: $folderName")
-                                dlgBinding.tvScanLoadingCount.text = tr("$count lagu ditemukan", "$count songs found")
+                                dlgBinding.tvScanLoadingTitle.text = tr("Memindai: $folderName", "Escaneando: $folderName")
+                                dlgBinding.tvScanLoadingCount.text = tr("$count lagu ditemukan", "$count canciones encontradas")
                                 dlgBinding.tvScanLoadingFile.text = curFile
                             }
                         }
@@ -2293,9 +2291,9 @@ class MainActivity : AppCompatActivity() {
                         dialog.dismiss()
                     }
                     val msg = if (MediaRepository.isScanAborted) {
-                        tr("Pemindaian folder dibatalkan", "Folder scan cancelled")
+                        tr("Pemindaian folder dibatalkan", "Escaneo de carpeta cancelado")
                     } else {
-                        tr("Berhasil memindai $importedCount lagu dari folder", "Scanned $importedCount songs from folder")
+                        tr("Berhasil memindai $importedCount lagu dari folder", "Se escanearon $importedCount canciones de la carpeta")
                     }
                     Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
                     loadMediaLibrary()
@@ -2334,14 +2332,14 @@ class MainActivity : AppCompatActivity() {
 
     private fun showCreatePlaylistDialog(trackToAdd: AudioTrack? = null) {
         val input = EditText(this).apply {
-            hint = "Nama Playlist"
+            hint = "Nombre de la lista"
             setSingleLine()
             setPadding(48, 36, 48, 36)
         }
         MaterialAlertDialogBuilder(this)
-            .setTitle("Tambah Playlist")
+            .setTitle("Nueva lista")
             .setView(input)
-            .setPositiveButton("Buat") { _, _ ->
+            .setPositiveButton("Crear") { _, _ ->
                 val name = input.text.toString().trim()
                 if (name.isNotEmpty()) {
                     lifecycleScope.launch(Dispatchers.IO) {
@@ -2352,7 +2350,7 @@ class MainActivity : AppCompatActivity() {
                         }
                         val created = db.getPlaylistById(id)
                         withContext(Dispatchers.Main) {
-                            Toast.makeText(this@MainActivity, "Playlist '$name' dibuat", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this@MainActivity, "Lista '$name' creada", Toast.LENGTH_SHORT).show()
                             loadPlaylists()
                             if (created != null && trackToAdd == null) {
                                 openPlaylistDetail(created)
@@ -2361,7 +2359,7 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
             }
-            .setNegativeButton("Batal", null)
+            .setNegativeButton("Cancelar", null)
             .show()
     }
 
@@ -2520,9 +2518,9 @@ class MainActivity : AppCompatActivity() {
             setPadding(48, 36, 48, 36)
         }
         MaterialAlertDialogBuilder(this)
-            .setTitle(tr("Ubah Nama Playlist", "Rename Playlist"))
+            .setTitle(tr("Ubah Nama Playlist", "Renombrar lista"))
             .setView(input)
-            .setPositiveButton(tr("Simpan", "Save")) { _, _ ->
+            .setPositiveButton(tr("Simpan", "Guardar")) { _, _ ->
                 val newName = input.text.toString().trim()
                 if (newName.isNotEmpty()) {
                     lifecycleScope.launch(Dispatchers.IO) {
@@ -2537,16 +2535,16 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
             }
-            .setNegativeButton(tr("Batal", "Cancel"), null)
+            .setNegativeButton(tr("Cancelar", "Cancelar"), null)
             .show()
     }
 
     private fun showPlaylistOptionsMenu(playlist: UserPlaylist) {
         val options = arrayOf(
-            tr("Ubah Nama Playlist", "Rename Playlist"),
-            tr("Ganti Foto Sampul / Logo", "Change Cover Image"),
-            tr("Tambah Lagu ke Playlist", "Add Songs to Playlist"),
-            tr("Hapus Playlist", "Delete Playlist")
+            tr("Ubah Nama Playlist", "Renombrar lista"),
+            tr("Ganti Foto Sampul / Logo", "Cambiar portada"),
+            tr("Tambah Lagu ke Playlist", "Agregar canciones a la lista"),
+            tr("Hapus Playlist", "Borrar lista")
         )
         MaterialAlertDialogBuilder(this)
             .setTitle(playlist.name)
@@ -2560,9 +2558,9 @@ class MainActivity : AppCompatActivity() {
                     2 -> showAddTracksToPlaylistDialog(playlist)
                     3 -> {
                         MaterialAlertDialogBuilder(this)
-                            .setTitle(tr("Hapus Playlist?", "Delete Playlist?"))
-                            .setMessage(tr("Apakah kamu yakin ingin menghapus playlist '${playlist.name}'?", "Are you sure you want to delete playlist '${playlist.name}'?"))
-                            .setPositiveButton(tr("Hapus", "Delete")) { _, _ ->
+                            .setTitle(tr("Hapus Playlist?", "¿Borrar lista?"))
+                            .setMessage(tr("Apakah kamu yakin ingin menghapus playlist '${playlist.name}'?", "¿Seguro que quieres borrar la lista '${playlist.name}'?"))
+                            .setPositiveButton(tr("Hapus", "Borrar")) { _, _ ->
                                 lifecycleScope.launch(Dispatchers.IO) {
                                     val db = HiresiaLibraryDatabase.getInstance(this@MainActivity)
                                     db.deletePlaylist(playlist.id)
@@ -2571,11 +2569,11 @@ class MainActivity : AppCompatActivity() {
                                             closePlaylistDetail()
                                         }
                                         loadPlaylists()
-                                        Toast.makeText(this@MainActivity, tr("Playlist dihapus", "Playlist deleted"), Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(this@MainActivity, tr("Playlist dihapus", "Lista borrada"), Toast.LENGTH_SHORT).show()
                                     }
                                 }
                             }
-                            .setNegativeButton(tr("Batal", "Cancel"), null)
+                            .setNegativeButton(tr("Cancelar", "Cancelar"), null)
                             .show()
                     }
                 }
@@ -2585,24 +2583,24 @@ class MainActivity : AppCompatActivity() {
 
     private fun showAddTracksToPlaylistDialog(playlist: UserPlaylist) {
         if (allTracks.isEmpty()) {
-            Toast.makeText(this, tr("Tidak ada lagu di pustaka", "No songs in library"), Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, tr("Tidak ada lagu di pustaka", "No hay canciones en la biblioteca"), Toast.LENGTH_SHORT).show()
             return
         }
         val currentTrackIds = playlist.trackIds.toSet()
         val availableTracks = allTracks.filter { !currentTrackIds.contains(it.id) }
         if (availableTracks.isEmpty()) {
-            Toast.makeText(this, tr("Semua lagu sudah ada di playlist ini", "All songs are already in this playlist"), Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, tr("Semua lagu sudah ada di playlist ini", "Todas las canciones ya están en esta lista"), Toast.LENGTH_SHORT).show()
             return
         }
         val titles = availableTracks.map { "${it.title} - ${it.artist}" }.toTypedArray()
         val checked = BooleanArray(titles.size)
 
         MaterialAlertDialogBuilder(this)
-            .setTitle(tr("Tambah Lagu ke ${playlist.name}", "Add Songs to ${playlist.name}"))
+            .setTitle(tr("Tambah Lagu ke ${playlist.name}", "Agregar canciones a ${playlist.name}"))
             .setMultiChoiceItems(titles, checked) { _, which, isChecked ->
                 checked[which] = isChecked
             }
-            .setPositiveButton(tr("Tambahkan", "Add")) { _, _ ->
+            .setPositiveButton(tr("Tambahkan", "Agregar")) { _, _ ->
                 val selectedTracks = availableTracks.filterIndexed { index, _ -> checked[index] }
                 if (selectedTracks.isNotEmpty()) {
                     lifecycleScope.launch(Dispatchers.IO) {
@@ -2615,25 +2613,25 @@ class MainActivity : AppCompatActivity() {
                             currentOpenedPlaylist = updated
                             updated?.let { refreshPlaylistDetailUi(it) }
                             loadPlaylists()
-                            Toast.makeText(this@MainActivity, tr("${selectedTracks.size} lagu ditambahkan", "${selectedTracks.size} songs added"), Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this@MainActivity, tr("${selectedTracks.size} lagu ditambahkan", "${selectedTracks.size} canciones agregadas"), Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
             }
-            .setNegativeButton(tr("Batal", "Cancel"), null)
+            .setNegativeButton(tr("Cancelar", "Cancelar"), null)
             .show()
     }
 
     private fun showPlaylistTrackOptionsMenu(index: Int, track: AudioTrack) {
         val pl = currentOpenedPlaylist ?: return
         val isLiked = track.isLiked
-        val likeOption = if (isLiked) tr("Hapus dari Disukai", "Remove from Liked Songs") else tr("Sukai Lagu", "Like Song")
+        val likeOption = if (isLiked) tr("Hapus dari Disukai", "Quitar de Favoritas") else tr("Sukai Lagu", "Favorita")
         val options = arrayOf(
-            tr("Hapus dari Playlist", "Remove from Playlist"),
+            tr("Hapus dari Playlist", "Quitar de la lista"),
             likeOption,
-            tr("Tambahkan ke Antrean", "Add to Queue"),
-            tr("Putar Berikutnya", "Play Next"),
-            tr("Detail Format Audio", "Audio Format Details")
+            tr("Tambahkan ke Antrean", "Agregar a la cola"),
+            tr("Putar Berikutnya", "Reproducir después"),
+            tr("Detail Format Audio", "Detalles del formato")
         )
         MaterialAlertDialogBuilder(this)
             .setTitle(track.title)
@@ -2648,7 +2646,7 @@ class MainActivity : AppCompatActivity() {
                                 currentOpenedPlaylist = updated
                                 updated?.let { refreshPlaylistDetailUi(it) }
                                 loadPlaylists()
-                                Toast.makeText(this@MainActivity, tr("Dihapus dari playlist", "Removed from playlist"), Toast.LENGTH_SHORT).show()
+                                Toast.makeText(this@MainActivity, tr("Dihapus dari playlist", "Quitada de la lista"), Toast.LENGTH_SHORT).show()
                             }
                         }
                     }
@@ -2660,18 +2658,18 @@ class MainActivity : AppCompatActivity() {
                             allTracks = MediaRepository.loadLocalTracks(this@MainActivity)
                             withContext(Dispatchers.Main) {
                                 refreshLibraryView()
-                                val msg = if (newLiked) tr("Ditambahkan ke Disukai", "Added to Liked Songs") else tr("Dihapus dari Disukai", "Removed from Liked Songs")
+                                val msg = if (newLiked) tr("Agregada a Favoritas", "Agregada a Favoritas") else tr("Quitada de Favoritas", "Quitada de Favoritas")
                                 Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
                             }
                         }
                     }
                     2 -> {
                         AudioPlayerController.addToQueue(track)
-                        Toast.makeText(this, tr("Ditambahkan ke antrean", "Added to queue"), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, tr("Ditambahkan ke antrean", "Agregada a la cola"), Toast.LENGTH_SHORT).show()
                     }
                     3 -> {
                         AudioPlayerController.playNext(track)
-                        Toast.makeText(this, tr("Akan diputar berikutnya", "Playing next"), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, tr("Akan diputar berikutnya", "A continuación"), Toast.LENGTH_SHORT).show()
                     }
                     4 -> showTechnicalDetailsDialog(track)
                 }
@@ -2686,9 +2684,9 @@ class MainActivity : AppCompatActivity() {
             val plName = currentOpenedPlaylist?.name ?: currentOpenedCollectionTitle ?: "Playlist"
             val plId = currentOpenedPlaylist?.id
             AudioPlayerController.setPlaylist(list, 0, groupName = plName, playlistId = plId)
-            Toast.makeText(this, tr("Memutar: $plName", "Playing: $plName"), Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, tr("Memutar: $plName", "Reproduciendo: $plName"), Toast.LENGTH_SHORT).show()
         } else {
-            Toast.makeText(this, tr("Daftar lagu masih kosong", "Song list is empty"), Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, tr("Daftar lagu masih kosong", "La lista de canciones está vacía"), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -2784,7 +2782,7 @@ class MainActivity : AppCompatActivity() {
 
         binding.etNewPlaylistName.setText("")
         selectedNewPlaylistTracks.clear()
-        binding.tvNewPlaylistTracksSubtitle.text = tr("Belum ada lagu dipilih", "No songs selected")
+        binding.tvNewPlaylistTracksSubtitle.text = tr("Belum ada lagu dipilih", "No hay canciones seleccionadas")
         binding.ivNewPlaylistCover.setImageResource(AudioSettingsRepository.getDefaultCoverResId())
     }
 
@@ -2799,15 +2797,15 @@ class MainActivity : AppCompatActivity() {
     private fun showNowPlayingOptionsMenu() {
         val cur = AudioPlayerController.playbackState.value.currentTrack
         val isLiked = cur?.isLiked == true
-        val likeOption = if (isLiked) tr("Hapus dari Disukai", "Remove from Liked Songs") else tr("Sukai Lagu", "Like Song")
+        val likeOption = if (isLiked) tr("Hapus dari Disukai", "Quitar de Favoritas") else tr("Sukai Lagu", "Favorita")
         val options = arrayOf(
             likeOption,
-            tr("Pengaturan Equalizer", "Equalizer Settings"),
-            tr("Output Pipeline & Bit-Perfect", "Output Pipeline & Bit-Perfect"),
-            tr("Detail Format Audio", "Audio Format Details")
+            tr("Pengaturan Equalizer", "Ajustes del ecualizador"),
+            tr("Output Pipeline & Bit-Perfect", "Salida y Bit-Perfect"),
+            tr("Detail Format Audio", "Detalles del formato")
         )
         MaterialAlertDialogBuilder(this)
-            .setTitle(cur?.title ?: tr("Sedang Diputar", "Now Playing"))
+            .setTitle(cur?.title ?: tr("Sedang Diputar", "Reproduciendo"))
             .setItems(options) { _, which ->
                 when (which) {
                     0 -> binding.btnNowPlayingHeart.performClick()
@@ -2826,7 +2824,7 @@ class MainActivity : AppCompatActivity() {
             binding.btnNowPlayingRepeat.backgroundTintList = ColorStateList.valueOf(scheme.accent)
             binding.ivNowPlayingRepeatIcon.imageTintList = ColorStateList.valueOf(scheme.onAccent)
             binding.tvNowPlayingRepeatText.setTextColor(scheme.onAccent)
-            binding.tvNowPlayingRepeatText.text = tr("Ulangi", "Repeat")
+            binding.tvNowPlayingRepeatText.text = tr("Ulangi", "Repetir")
         } else {
             // OFF: Frosted glass surface, muted text & icon letting album backdrop shine softly through
             val glassOff = ColorStateList.valueOf(
@@ -2835,7 +2833,7 @@ class MainActivity : AppCompatActivity() {
             binding.btnNowPlayingRepeat.backgroundTintList = glassOff
             binding.ivNowPlayingRepeatIcon.imageTintList = ColorStateList.valueOf(scheme.muted)
             binding.tvNowPlayingRepeatText.setTextColor(scheme.muted)
-            binding.tvNowPlayingRepeatText.text = tr("Ulangi", "Repeat")
+            binding.tvNowPlayingRepeatText.text = tr("Ulangi", "Repetir")
         }
     }
 
@@ -2844,13 +2842,13 @@ class MainActivity : AppCompatActivity() {
      * ------------------------------------------------------------- */
     private fun showTrackOptionsDialog(index: Int, track: AudioTrack) {
         val isLiked = track.isLiked
-        val likeOption = if (isLiked) tr("Hapus dari Disukai", "Remove from Liked Songs") else tr("Sukai Lagu (Disukai)", "Like Song (Liked Songs)")
+        val likeOption = if (isLiked) tr("Hapus dari Disukai", "Quitar de Favoritas") else tr("Sukai Lagu (Disukai)", "Marcar como favorita")
         val options = arrayOf(
             likeOption,
-            tr("Tambahkan ke Playlist", "Add to Playlist"),
-            tr("Tambahkan ke Antrean", "Add to Queue"),
-            tr("Putar Berikutnya", "Play Next"),
-            tr("Detail Format Audio", "Audio Format Details")
+            tr("Tambahkan ke Playlist", "Agregar a lista"),
+            tr("Tambahkan ke Antrean", "Agregar a la cola"),
+            tr("Putar Berikutnya", "Reproducir después"),
+            tr("Detail Format Audio", "Detalles del formato")
         )
         MaterialAlertDialogBuilder(this)
             .setTitle(track.title)
@@ -2864,7 +2862,7 @@ class MainActivity : AppCompatActivity() {
                             allTracks = MediaRepository.loadLocalTracks(this@MainActivity)
                             withContext(Dispatchers.Main) {
                                 refreshLibraryView()
-                                val msg = if (newLiked) tr("Ditambahkan ke Disukai", "Added to Liked Songs") else tr("Dihapus dari Disukai", "Removed from Liked Songs")
+                                val msg = if (newLiked) tr("Agregada a Favoritas", "Agregada a Favoritas") else tr("Quitada de Favoritas", "Quitada de Favoritas")
                                 Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
                             }
                         }
@@ -2872,11 +2870,11 @@ class MainActivity : AppCompatActivity() {
                     1 -> showAddToPlaylistDialog(track)
                     2 -> {
                         AudioPlayerController.addToQueue(track)
-                        Toast.makeText(this, tr("Ditambahkan ke antrean", "Added to queue"), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, tr("Ditambahkan ke antrean", "Agregada a la cola"), Toast.LENGTH_SHORT).show()
                     }
                     3 -> {
                         AudioPlayerController.playNext(track)
-                        Toast.makeText(this, tr("Akan diputar berikutnya", "Playing next"), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, tr("Akan diputar berikutnya", "A continuación"), Toast.LENGTH_SHORT).show()
                     }
                     4 -> showTechnicalDetailsDialog(track)
                 }
@@ -2889,11 +2887,11 @@ class MainActivity : AppCompatActivity() {
             val db = HiresiaLibraryDatabase.getInstance(this@MainActivity)
             val playlists = db.getAllPlaylists()
             withContext(Dispatchers.Main) {
-                val items = mutableListOf(tr("+ Buat Playlist Baru", "+ Create New Playlist"))
+                val items = mutableListOf(tr("+ Buat Playlist Baru", "+ Crear lista nueva"))
                 items.addAll(playlists.map { it.name })
 
                 MaterialAlertDialogBuilder(this@MainActivity)
-                    .setTitle(tr("Tambahkan ke Playlist", "Add to Playlist"))
+                    .setTitle(tr("Tambahkan ke Playlist", "Agregar a lista"))
                     .setItems(items.toTypedArray()) { _, which ->
                         if (which == 0) {
                             showCreatePlaylistDialog(trackToAdd = track)
@@ -2903,7 +2901,7 @@ class MainActivity : AppCompatActivity() {
                                 db.addTrackToPlaylist(selected.id, track.id)
                                 withContext(Dispatchers.Main) {
                                     loadPlaylists()
-                                    Toast.makeText(this@MainActivity, tr("Ditambahkan ke '${selected.name}'", "Added to '${selected.name}'"), Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(this@MainActivity, tr("Ditambahkan ke '${selected.name}'", "Agregada a '${selected.name}'"), Toast.LENGTH_SHORT).show()
                                 }
                             }
                         }
@@ -2916,9 +2914,9 @@ class MainActivity : AppCompatActivity() {
     private fun showFolderItemOptionsMenu(item: FolderItem) {
         if (item.isDirectory) {
             val options = arrayOf(
-                tr("Buka Folder", "Open Folder"),
-                tr("Putar Semua Lagu di Sini", "Play All Songs Here"),
-                tr("🛑 Berhenti Scan (Hapus dari Pustaka)", "🛑 Stop Scanning (Remove from Library)")
+                tr("Buka Folder", "Abrir carpeta"),
+                tr("Putar Semua Lagu di Sini", "Reproducir todo aquí"),
+                tr("🛑 Berhenti Scan (Hapus dari Pustaka)", "Detener escaneo (quitar de la biblioteca)")
             )
             MaterialAlertDialogBuilder(this)
                 .setTitle(item.name)
@@ -2933,18 +2931,18 @@ class MainActivity : AppCompatActivity() {
                                 withContext(Dispatchers.Main) {
                                     if (folderSongs.isNotEmpty()) {
                                         AudioPlayerController.setPlaylist(folderSongs, 0)
-                                        Toast.makeText(this@MainActivity, tr("Memutar ${folderSongs.size} lagu di folder ini", "Playing ${folderSongs.size} songs in this folder"), Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(this@MainActivity, tr("Memutar ${folderSongs.size} lagu di folder ini", "Reproduciendo ${folderSongs.size} canciones de esta carpeta"), Toast.LENGTH_SHORT).show()
                                     } else {
-                                        Toast.makeText(this@MainActivity, tr("Tidak ada lagu di folder ini", "No songs in this folder"), Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(this@MainActivity, tr("Tidak ada lagu di folder ini", "No hay canciones en esta carpeta"), Toast.LENGTH_SHORT).show()
                                     }
                                 }
                             }
                         }
                         2 -> {
                             MaterialAlertDialogBuilder(this)
-                                .setTitle(tr("Berhenti Scan Folder?", "Stop Scanning Folder?"))
-                                .setMessage(tr("Folder '${item.name}' dan seluruh lagunya akan dihapus dari pustaka aplikasi.", "Folder '${item.name}' and all its songs will be removed from the app library."))
-                                .setPositiveButton(tr("Hapus & Berhenti Scan", "Remove & Stop Scan")) { _, _ ->
+                                .setTitle(tr("Berhenti Scan Folder?", "¿Detener el escaneo?"))
+                                .setMessage(tr("Folder '${item.name}' dan seluruh lagunya akan dihapus dari pustaka aplikasi.", "La carpeta '${item.name}' y sus canciones se quitarán de la biblioteca de la app."))
+                                .setPositiveButton(tr("Hapus & Berhenti Scan", "Quitar y detener escaneo")) { _, _ ->
                                     lifecycleScope.launch(Dispatchers.IO) {
                                         MediaRepository.removeFolderAndSongs(this@MainActivity, item)
                                         allTracks = MediaRepository.loadLocalTracks(this@MainActivity)
@@ -2953,13 +2951,13 @@ class MainActivity : AppCompatActivity() {
                                                 folderBackStack.clear()
                                                 currentFolderPath = "ROOT"
                                             }
-                                            Toast.makeText(this@MainActivity, tr("Folder '${item.name}' dihentikan dari scan", "Stopped scanning folder '${item.name}'"), Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(this@MainActivity, tr("Folder '${item.name}' dihentikan dari scan", "Se detuvo el escaneo de '${item.name}'"), Toast.LENGTH_SHORT).show()
                                             loadMediaLibrary()
                                             loadFolderItems()
                                         }
                                     }
                                 }
-                                .setNegativeButton(tr("Batal", "Cancel"), null)
+                                .setNegativeButton(tr("Cancelar", "Cancelar"), null)
                                 .show()
                         }
                     }
@@ -2973,7 +2971,7 @@ class MainActivity : AppCompatActivity() {
     private fun showTechnicalDetailsDialog(track: AudioTrack) {
         val dispPath = StoragePathUtils.getDisplayablePath(this, track.rawPath.ifEmpty { track.path })
         MaterialAlertDialogBuilder(this)
-            .setTitle(tr("Detail Teknis Format", "Technical Format Details"))
+            .setTitle(tr("Detail Teknis Format", "Detalles técnicos del formato"))
             .setMessage(
                 tr(
                     """
@@ -3021,7 +3019,7 @@ class MainActivity : AppCompatActivity() {
                 allTracks = MediaRepository.loadLocalTracks(this@MainActivity)
                 val idx = allTracks.indexOfFirst { it.path == track.path }
                 AudioPlayerController.setPlaylist(allTracks, if (idx != -1) idx else 0)
-                Toast.makeText(this@MainActivity, "Memutar: ${track.title}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@MainActivity, "Reproduciendo: ${track.title}", Toast.LENGTH_SHORT).show()
             }
         }
     }

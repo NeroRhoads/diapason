@@ -42,7 +42,7 @@
             android:fontFamily="sans-serif-bold"
             android:maxLines="1"
             android:ellipsize="end"
-            android:text="Artist Name" />
+            android:text="Artista" />
 
         <TextView
             android:id="@+id/tvArtistInfo"
@@ -51,7 +51,7 @@
             android:textColor="@color/text_secondary"
             android:textSize="12sp"
             android:layout_marginTop="2dp"
-            android:text="3 albums • 24 tracks" />
+            android:text="3 álbumes • 24 canciones" />
 
     </LinearLayout>
 

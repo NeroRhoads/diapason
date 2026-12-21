@@ -17,7 +17,7 @@
         android:background="@color/surface_card"
         android:padding="8dp"
         app:tint="@color/gold_accent"
-        android:contentDescription="Folder Icon" />
+        android:contentDescription="Carpeta" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -43,7 +43,7 @@
                 android:textStyle="bold"
                 android:maxLines="1"
                 android:ellipsize="end"
-                android:text="Music" />
+                android:text="Música" />
 
             <TextView
                 android:id="@+id/tvTrackBadge"
@@ -57,7 +57,7 @@
                 android:paddingEnd="6dp"
                 android:paddingTop="2dp"
                 android:paddingBottom="2dp"
-                android:text="0 lagu" />
+                android:text="0 canciones" />
 
         </LinearLayout>
 
@@ -82,7 +82,7 @@
         android:src="@android:drawable/ic_menu_rotate"
         app:tint="@color/cyan_accent"
         android:padding="6dp"
-        android:contentDescription="Pindai Ulang Folder" />
+        android:contentDescription="Volver a escanear carpeta" />
 
     <ImageButton
         android:id="@+id/btnDeleteFolder"
@@ -92,6 +92,6 @@
         android:src="@android:drawable/ic_menu_delete"
         app:tint="@color/red_accent"
         android:padding="6dp"
-        android:contentDescription="Hapus Folder dari Pustaka" />
+        android:contentDescription="Quitar carpeta de la biblioteca" />
 
 </LinearLayout>

@@ -46,7 +46,7 @@
             android:marqueeRepeatLimit="marquee_forever"
             android:scrollHorizontally="true"
             android:focusable="false"
-            android:text="Midnight Drive" />
+            android:text="Canción" />
 
         <TextView
             android:id="@+id/tvTrackArtist"
@@ -57,7 +57,7 @@
             android:singleLine="true"
             android:ellipsize="end"
             android:layout_marginTop="2dp"
-            android:text="Nara Vale" />
+            android:text="Artista" />
 
     </LinearLayout>
 

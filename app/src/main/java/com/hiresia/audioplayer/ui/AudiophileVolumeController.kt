@@ -191,9 +191,9 @@ class AudiophileVolumeController(
         fun formatHwBalanceText(bal: Float): String {
             val dbAtt = abs(bal) * 24.0f
             return when {
-                bal < -0.02f -> String.format(Locale.US, tr("Kiri (R -%.1f dB)", "Left (R -%.1f dB)"), dbAtt)
-                bal > 0.02f -> String.format(Locale.US, tr("Kanan (L -%.1f dB)", "Right (L -%.1f dB)"), dbAtt)
-                else -> tr("Tengah (0 dB)", "Center (0 dB)")
+                bal < -0.02f -> String.format(Locale.US, tr("Kiri (R -%.1f dB)", "Izquierda (D -%.1f dB)"), dbAtt)
+                bal > 0.02f -> String.format(Locale.US, tr("Kanan (L -%.1f dB)", "Derecha (I -%.1f dB)"), dbAtt)
+                else -> tr("Tengah (0 dB)", "Centro (0 dB)")
             }
         }
 
@@ -223,7 +223,7 @@ class AudiophileVolumeController(
 
             when (curEffType) {
                 EffectiveVolumeType.HARDWARE_DAC -> {
-                    tvMode.text = tr("VOLUME PERANGKAT KERAS DAC", "HARDWARE DAC VOLUME")
+                    tvMode.text = tr("VOLUME PERANGKAT KERAS DAC", "VOLUMEN DEL DAC")
                     tvMode.setTextColor(scheme.accent)
                     val db = AudioSettingsRepository.formatDecibel(
                         vol,
@@ -235,18 +235,18 @@ class AudiophileVolumeController(
                     tvDbHero.setTextColor(scheme.accent)
                     val hwCurveName = when (AudioSettingsRepository.hardwareVolumeCurve) {
                         1 -> tr("Perseptual", "Perceptual")
-                        2 -> tr("Sensitif IEM", "Sensitive IEM")
-                        else -> "Linear dB"
+                        2 -> tr("Sensitif IEM", "IEM sensible")
+                        else -> "dB lineales"
                     }
                     val capNotice = if (AudioSettingsRepository.isDacSafeLimitEnabled && pct >= 80) {
-                        tr(" (Maks. 80%)", " (Max 80%)")
+                        tr(" (Maks. 80%)", " (Máx. 80%)")
                     } else ""
-                    tvSub.text = tr("Level: $pct%$capNotice • Mixer USB ($hwCurveName)$rgTag", "Level: $pct%$capNotice • USB Mixer ($hwCurveName)$rgTag")
+                    tvSub.text = tr("Level: $pct%$capNotice • Mixer USB ($hwCurveName)$rgTag", "Nivel: $pct%$capNotice • Volumen USB ($hwCurveName)$rgTag")
                     tvSub.setTextColor(scheme.muted)
                     tvMaxLabel.text = if (AudioSettingsRepository.isDacSafeLimitEnabled) {
-                        tr("Maks. 80%", "Max 80%")
+                        tr("Maks. 80%", "Máx. 80%")
                     } else {
-                        tr("0.0 dB (Maks.)", "0.0 dB (Max)")
+                        tr("0.0 dB (Maks.)", "0.0 dB (Máx.)")
                     }
                     btnMinus.text = "-1 dB"
                     btnPlus.text = "+1 dB"
@@ -260,20 +260,20 @@ class AudiophileVolumeController(
                     tvHwBalanceValue.text = formatHwBalanceText(bal)
                 }
                 EffectiveVolumeType.SOFTWARE -> {
-                    tvMode.text = tr("VOLUME PERANGKAT LUNAK", "SOFTWARE VOLUME CONTROL")
+                    tvMode.text = tr("VOLUME PERANGKAT LUNAK", "VOLUMEN POR SOFTWARE")
                     tvMode.setTextColor(scheme.accent)
                     val db = AudioSettingsRepository.formatDecibel(vol, isHardware = false)
                     tvDbHero.text = db
                     tvDbHero.setTextColor(scheme.accent)
                     val curveName = when (AudioSettingsRepository.volumeCurve) {
-                        0 -> "Linear"
-                        1 -> tr("Kubik", "Cubic")
-                        else -> "Log -96 dB"
+                        0 -> "Lineal"
+                        1 -> tr("Kubik", "Cúbica")
+                        else -> "Logarítmica -96 dB"
                     }
                     val ditherStr = if (AudioSettingsRepository.isDitherEnabled) " • TPDF" else ""
-                    tvSub.text = "Level: $pct% • $curveName$ditherStr$rgTag"
+                    tvSub.text = "Nivel: $pct% • $curveName$ditherStr$rgTag"
                     tvSub.setTextColor(scheme.muted)
-                    tvMaxLabel.text = tr("0.0 dB (Maks.)", "0.0 dB (Max)")
+                    tvMaxLabel.text = tr("0.0 dB (Maks.)", "0.0 dB (Máx.)")
                     btnMinus.text = "-1 dB"
                     btnPlus.text = "+1 dB"
                     sb.isEnabled = true
@@ -283,33 +283,33 @@ class AudiophileVolumeController(
                     layoutHwBalanceRow.visibility = View.GONE
                 }
                 EffectiveVolumeType.INTERNAL_SYSTEM -> {
-                    tvMode.text = tr("VOLUME SISTEM INTERNAL (BIT-PERFECT)", "INTERNAL SYSTEM VOLUME (BIT-PERFECT)")
+                    tvMode.text = tr("VOLUME SISTEM INTERNAL (BIT-PERFECT)", "VOLUMEN INTERNO (BIT-PERFECT)")
                     tvMode.setTextColor(scheme.accent)
                     tvDbHero.text = "$pct%"
                     tvDbHero.setTextColor(scheme.accent)
-                    tvSub.text = tr("Level: $pct% • Penguatan Sistem (C++ 0.0 dB)$rgTag", "Level: $pct% • System Gain (C++ 0.0 dB)$rgTag")
+                    tvSub.text = tr("Level: $pct% • Penguatan Sistem (C++ 0.0 dB)$rgTag", "Nivel: $pct% • Ganancia del sistema (0.0 dB)$rgTag")
                     tvSub.setTextColor(scheme.muted)
-                    tvMaxLabel.text = tr("100% (Maks.)", "100% (Max)")
-                    btnMinus.text = tr("- Langkah", "- Step")
-                    btnPlus.text = tr("+ Langkah", "+ Step")
+                    tvMaxLabel.text = tr("100% (Maks.)", "100% (Máx.)")
+                    btnMinus.text = tr("- Langkah", "- Paso")
+                    btnPlus.text = tr("+ Langkah", "+ Paso")
                     sb.isEnabled = true
                     sb.alpha = 1.0f
                     layoutNotice.visibility = View.VISIBLE
                     tvNoticeText.text = tr(
                         "Mode Bit-Perfect Aktif: Penguatan DSP C++ tetap murni 0.0 dB. Penggeser dan tombol fisik mengatur penguat internal perangkat secara langsung.",
-                        "Bit-Perfect Mode Active: C++ DSP gain stays at 0.0 dB. Slider & physical keys control the device internal amplifier directly."
+                        "Modo Bit-Perfect activo: la ganancia del DSP queda en 0.0 dB. El deslizador y los botones controlan directamente el amplificador del dispositivo."
                     )
                     btnToggleHwBalance.visibility = View.GONE
                     layoutHwBalanceRow.visibility = View.GONE
                 }
                 EffectiveVolumeType.BIT_PERFECT_LOCKED -> {
-                    tvMode.text = tr("TERKUNCI BIT-PERFECT (0 dB)", "BIT-PERFECT LOCKED (0 dB)")
+                    tvMode.text = tr("TERKUNCI BIT-PERFECT (0 dB)", "BIT-PERFECT FIJO (0 dB)")
                     tvMode.setTextColor(scheme.accent)
                     tvDbHero.text = "0.0 dB"
                     tvDbHero.setTextColor(scheme.accent)
-                    tvSub.text = tr("Level: 100% • Transmisi Bit-Exact Murni", "Level: 100% • Pure Bit-Exact Transmission")
+                    tvSub.text = tr("Level: 100% • Transmisi Bit-Exact Murni", "Nivel: 100% • Transmisión sin cambios")
                     tvSub.setTextColor(scheme.muted)
-                    tvMaxLabel.text = tr("0.0 dB (Terkunci)", "0.0 dB (Locked)")
+                    tvMaxLabel.text = tr("0.0 dB (Terkunci)", "0.0 dB (Fijo)")
                     btnMinus.text = "-1 dB"
                     btnPlus.text = "+1 dB"
                     sb.isEnabled = false
@@ -319,17 +319,17 @@ class AudiophileVolumeController(
                         AudioSettingsRepository.volumeModePref == VolumeControlMode.NO_CONTROL.id ->
                             tr(
                                 "Mode 'Tanpa Kontrol Volume (0 dB)' dipilih di Pengaturan. Sinyal dikunci pada 0.0 dB untuk kemurnian penuh.",
-                                "'No Volume Control (0 dB)' is selected in Settings. Gain is locked at 0.0 dB for full signal purity."
+                                "En Ajustes está seleccionado 'Sin control de volumen (0 dB)'. La ganancia queda fija en 0.0 dB para no alterar la señal."
                             )
                         curIsUsb ->
                             tr(
                                 "Mode Bit-Perfect / DSD Murni Aktif: USB DAC ini tidak memiliki mixer perangkat keras internal. Atur volume melalui kenop fisik pada DAC atau penguat Anda.",
-                                "Bit-Perfect / Native DSD Active: This USB DAC has no internal hardware mixer. Adjust volume using the physical knob on your DAC or amplifier."
+                                "Bit-Perfect / DSD nativo activo: este DAC USB no tiene control de volumen interno. Ajusta el volumen con la perilla o los botones de tu DAC o amplificador."
                             )
                         else ->
                             tr(
                                 "Mode Bit-Perfect Aktif: Penguatan DSP C++ dikunci pada 0.0 dB.",
-                                "Bit-Perfect Mode Active: C++ DSP gain is locked at 0.0 dB."
+                                "Modo Bit-Perfect activo: la ganancia del DSP queda fija en 0.0 dB."
                             )
                     }
                     btnToggleHwBalance.visibility = View.GONE

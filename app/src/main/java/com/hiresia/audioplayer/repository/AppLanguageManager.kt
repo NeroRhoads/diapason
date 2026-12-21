@@ -6,7 +6,8 @@ import android.widget.EditText
 import android.widget.TextView
 
 /**
- * Bilingual UI Localization Engine (Bahasa Indonesia <-> English) for Hiresia.
+ * Traductor de la interfaz: los textos base (indonesio) se muestran en español.
+ * Diapasón usa siempre español (ver AudioSettingsRepository.isEnglish).
  * Translates both XML-inflated view hierarchies and dynamic runtime strings instantaneously.
  */
 object AppLanguageManager {
@@ -20,7 +21,7 @@ object AppLanguageManager {
 
     fun formatSongsCount(count: Int): String {
         return if (isEnglish) {
-            if (count == 1) "1 song" else "$count songs"
+            if (count == 1) "1 canción" else "$count canciones"
         } else {
             "$count lagu"
         }
@@ -28,8 +29,8 @@ object AppLanguageManager {
 
     fun formatSongsMinutes(songs: Int, mins: Long): String {
         return if (isEnglish) {
-            val s = if (songs == 1) "1 song" else "$songs songs"
-            val m = if (mins == 1L) "1 min" else "$mins mins"
+            val s = if (songs == 1) "1 canción" else "$songs canciones"
+            val m = "$mins min"
             "$s · $m"
         } else {
             "$songs lagu · $mins menit"
@@ -38,8 +39,8 @@ object AppLanguageManager {
 
     fun formatSongsHours(songs: Int, hours: Long): String {
         return if (isEnglish) {
-            val s = if (songs == 1) "1 song" else "$songs songs"
-            val h = if (hours == 1L) "1 hr" else "$hours hrs"
+            val s = if (songs == 1) "1 canción" else "$songs canciones"
+            val h = if (hours == 1L) "1 h" else "$hours h"
             "$s · $h"
         } else {
             "$songs lagu · $hours jam"
@@ -48,7 +49,7 @@ object AppLanguageManager {
 
     fun formatAlbumsCount(albums: Int): String {
         return if (isEnglish) {
-            if (albums == 1) "1 album" else "$albums albums"
+            if (albums == 1) "1 álbum" else "$albums álbumes"
         } else {
             "$albums album"
         }
@@ -56,7 +57,7 @@ object AppLanguageManager {
 
     fun formatItemsCount(items: Int): String {
         return if (isEnglish) {
-            if (items == 1) "1 item" else "$items items"
+            if (items == 1) "1 elemento" else "$items elementos"
         } else {
             "$items item"
         }
@@ -64,209 +65,209 @@ object AppLanguageManager {
 
     private val ID_TO_EN: Map<String, String> = mapOf(
         // Main Navigation & Home (Beranda)
-        "Beranda" to "Home",
-        "Antrean" to "Queue",
-        "Cari" to "Search",
-        "Pustaka" to "Library",
-        "Selamat pagi" to "Good morning",
-        "Selamat siang" to "Good afternoon",
-        "Selamat sore" to "Good evening",
-        "Selamat malam" to "Good evening",
-        "Putar" to "Play",
-        "Acak" to "Shuffle",
-        "Lagu Disukai" to "Liked Songs",
-        "Semua favoritmu di satu tempat" to "All your favorites in one place",
-        "Terakhir diputar" to "Recently Played",
-        "Terakhir" to "Recent",
-        "Lihat semua" to "See all",
-        "Album" to "Albums",
-        "Artis" to "Artists",
-        "Playlist" to "Playlists",
-        "+ Baru" to "+ New",
-        "Belum ada playlist" to "No playlists yet",
-        "Buat playlist pertamamu dari lagu di pustaka." to "Create your first playlist from tracks in your library.",
-        "Belum Ada Lagu" to "No Songs Yet",
-        "Pilih Lagu" to "Select a Song",
-        "Pindai folder musik di Pustaka untuk memulai" to "Scan a music folder in Library to get started",
-        "Tidak diketahui" to "Unknown",
-        "Tambah lagu" to "Add songs",
-        "Buat playlist" to "Create playlist",
-        "Playlist Baru" to "New Playlist",
-        "Playlist baru" to "New playlist",
-        "Nama playlist" to "Playlist name",
-        "Contoh: Lagu malam" to "Example: Late night songs",
-        "Belum ada lagu dipilih" to "No songs selected",
-        "Campuran" to "Mix",
-        "Campuran Acak" to "Shuffle Mix",
-        "Pencarian" to "Search",
-        "Daftar Putar" to "Playlist",
+        "Beranda" to "Inicio",
+        "Antrean" to "Cola",
+        "Cari" to "Buscar",
+        "Pustaka" to "Biblioteca",
+        "Selamat pagi" to "Buenos días",
+        "Selamat siang" to "Buenas tardes",
+        "Selamat sore" to "Buenas noches",
+        "Selamat malam" to "Buenas noches",
+        "Putar" to "Reproducir",
+        "Acak" to "Aleatorio",
+        "Lagu Disukai" to "Favoritas",
+        "Semua favoritmu di satu tempat" to "Todas tus favoritas en un solo lugar",
+        "Terakhir diputar" to "Escuchadas recientemente",
+        "Terakhir" to "Recientes",
+        "Lihat semua" to "Ver todo",
+        "Album" to "Álbumes",
+        "Artis" to "Artistas",
+        "Playlist" to "Listas",
+        "+ Baru" to "+ Nueva",
+        "Belum ada playlist" to "Aún no hay listas",
+        "Buat playlist pertamamu dari lagu di pustaka." to "Crea tu primera lista con canciones de tu biblioteca.",
+        "Belum Ada Lagu" to "Aún no hay canciones",
+        "Pilih Lagu" to "Elige una canción",
+        "Pindai folder musik di Pustaka untuk memulai" to "Escanea una carpeta de música en Biblioteca para empezar",
+        "Tidak diketahui" to "Desconocido",
+        "Tambah lagu" to "Agregar canciones",
+        "Buat playlist" to "Crear lista",
+        "Playlist Baru" to "Lista nueva",
+        "Playlist baru" to "Lista nueva",
+        "Nama playlist" to "Nombre de la lista",
+        "Contoh: Lagu malam" to "Ejemplo: Para la noche",
+        "Belum ada lagu dipilih" to "No hay canciones seleccionadas",
+        "Campuran" to "Mezcla",
+        "Campuran Acak" to "Mezcla aleatoria",
+        "Pencarian" to "Buscar",
+        "Daftar Putar" to "Lista",
 
         // Library & Search & Queue
-        "Pindai folder" to "Scan folder",
-        "Lagu" to "Songs",
-        "Folder" to "Folders",
-        "Kembali" to "Back",
-        "Cari judul atau artis" to "Search title or artist",
-        "Cari lagu, artis, atau album..." to "Search songs, artists, or albums...",
-        "Hapus semua" to "Clear all",
-        "Antrean kosong" to "Queue is empty",
-        "Tambahkan lagu atau grup playlist untuk diputar berikutnya." to "Add songs or playlist groups to play next.",
-        "+ Tambah ke antrean" to "+ Add to queue",
-        "+ Tambah antrean" to "+ Add to queue",
-        "Tambah ke antrean" to "Add to queue",
-        "Pilih satu atau beberapa lagu dari pustaka" to "Select one or multiple songs from your library",
-        "Grup playlist" to "Playlist group",
-        "Tambahkan seluruh isi playlist sebagai satu grup" to "Add an entire playlist as a single queue group",
-        "SEDANG DIPUTAR" to "NOW PLAYING",
-        "BERIKUTNYA" to "UP NEXT",
-        "Disukai" to "Liked Songs",
-        "Terakhir Diputar" to "Recently Played",
-        "Hapus riwayat" to "Clear history",
-        "Belum ada lagu disukai" to "No liked songs yet",
-        "Ketuk ikon hati pada lagu untuk menyimpannya di sini." to "Tap the heart icon on any song to save it here.",
-        "Sentuh ikon hati pada pemutar lagu untuk menambahkan ke daftar ini." to "Tap the heart icon on the player to add songs to this list.",
-        "Belum ada riwayat putar" to "No playback history yet",
-        "Belum ada riwayat" to "No playback history yet",
-        "Lagu yang kamu putar akan muncul di sini." to "Songs you play will appear here.",
-        "Lagu yang kamu putar akan tercatat di sini." to "Songs you play will be recorded here.",
+        "Pindai folder" to "Escanear carpeta",
+        "Lagu" to "Canciones",
+        "Folder" to "Carpetas",
+        "Kembali" to "Atrás",
+        "Cari judul atau artis" to "Buscar título o artista",
+        "Cari lagu, artis, atau album..." to "Busca canciones, artistas o álbumes...",
+        "Hapus semua" to "Borrar todo",
+        "Antrean kosong" to "La cola está vacía",
+        "Tambahkan lagu atau grup playlist untuk diputar berikutnya." to "Agrega canciones o listas para reproducir después.",
+        "+ Tambah ke antrean" to "+ Agregar a la cola",
+        "+ Tambah antrean" to "+ Agregar a la cola",
+        "Tambah ke antrean" to "Agregar a la cola",
+        "Pilih satu atau beberapa lagu dari pustaka" to "Elige una o varias canciones de tu biblioteca",
+        "Grup playlist" to "Grupo de lista",
+        "Tambahkan seluruh isi playlist sebagai satu grup" to "Agrega una lista completa como un solo grupo en la cola",
+        "SEDANG DIPUTAR" to "REPRODUCIENDO",
+        "BERIKUTNYA" to "A CONTINUACIÓN",
+        "Disukai" to "Favoritas",
+        "Terakhir Diputar" to "Escuchadas recientemente",
+        "Hapus riwayat" to "Borrar historial",
+        "Belum ada lagu disukai" to "Aún no hay favoritas",
+        "Ketuk ikon hati pada lagu untuk menyimpannya di sini." to "Toca el corazón de cualquier canción para guardarla aquí.",
+        "Sentuh ikon hati pada pemutar lagu untuk menambahkan ke daftar ini." to "Toca el corazón en el reproductor para agregar canciones aquí.",
+        "Belum ada riwayat putar" to "Aún no hay historial",
+        "Belum ada riwayat" to "Aún no hay historial",
+        "Lagu yang kamu putar akan muncul di sini." to "Aquí aparecerán las canciones que escuches.",
+        "Lagu yang kamu putar akan tercatat di sini." to "Aquí se guardarán las canciones que escuches.",
 
         // Mini Player & Now Playing
-        "Pilih Lagu untuk Diputar" to "Select a Song to Play",
-        "Sedang diputar dari" to "Playing from",
-        "LIRIK" to "LYRICS",
-        "✕ Tutup" to "✕ Close",
-        "Ulangi" to "Repeat",
+        "Pilih Lagu untuk Diputar" to "Elige una canción para reproducir",
+        "Sedang diputar dari" to "Reproduciendo desde",
+        "LIRIK" to "LETRA",
+        "✕ Tutup" to "✕ Cerrar",
+        "Ulangi" to "Repetir",
 
         // Volume Dialog
-        "Kontrol Volume" to "Volume Control",
-        "Trim L/R" to "L/R Trim",
-        "Trim L/R Hardware DAC" to "Hardware DAC L/R Trim",
-        "Tengah (0 dB)" to "Center (0 dB)",
-        "-∞ dB (Bisu)" to "-∞ dB (Mute)",
-        "0.0 dB (Maks.)" to "0.0 dB (Max)",
-        "100% (Maks.)" to "100% (Max)",
-        "0.0 dB (Terkunci)" to "0.0 dB (Locked)",
-        "BISU" to "MUTE",
-        "- Langkah" to "- Step",
-        "+ Langkah" to "+ Step",
-        "VOLUME PERANGKAT KERAS DAC" to "HARDWARE DAC VOLUME",
-        "VOLUME PERANGKAT LUNAK" to "SOFTWARE VOLUME CONTROL",
-        "VOLUME SISTEM INTERNAL (BIT-PERFECT)" to "INTERNAL SYSTEM VOLUME (BIT-PERFECT)",
-        "TERKUNCI BIT-PERFECT (0 dB)" to "BIT-PERFECT LOCKED (0 dB)",
+        "Kontrol Volume" to "Control de volumen",
+        "Trim L/R" to "Ajuste I/D",
+        "Trim L/R Hardware DAC" to "Ajuste I/D del DAC",
+        "Tengah (0 dB)" to "Centro (0 dB)",
+        "-∞ dB (Bisu)" to "-∞ dB (Silencio)",
+        "0.0 dB (Maks.)" to "0.0 dB (Máx.)",
+        "100% (Maks.)" to "100% (Máx.)",
+        "0.0 dB (Terkunci)" to "0.0 dB (Fijo)",
+        "BISU" to "SILENCIO",
+        "- Langkah" to "- Paso",
+        "+ Langkah" to "+ Paso",
+        "VOLUME PERANGKAT KERAS DAC" to "VOLUMEN DEL DAC",
+        "VOLUME PERANGKAT LUNAK" to "VOLUMEN POR SOFTWARE",
+        "VOLUME SISTEM INTERNAL (BIT-PERFECT)" to "VOLUMEN INTERNO (BIT-PERFECT)",
+        "TERKUNCI BIT-PERFECT (0 dB)" to "BIT-PERFECT FIJO (0 dB)",
 
         // Settings Screen (Pengaturan)
-        "Pengaturan" to "Settings",
-        "PUSTAKA MUSIK" to "MUSIC LIBRARY",
-        "Folder Musik Terdaftar" to "Registered Music Folders",
-        "Pindai Ulang Pustaka" to "Rescan Library",
-        "Sembunyikan Audio Berdurasi Pendek" to "Hide Short Audio Files",
-        "Abaikan rekaman singkat seperti nada dering atau suara notifikasi" to "Ignore short clips such as ringtones or notification sounds",
-        "PEMUTARAN & EFEK AUDIO" to "PLAYBACK & AUDIO EFFECTS",
-        "Putar Tanpa Jeda (Gapless)" to "Gapless Playback",
-        "Sambung pergantian antarlagu secara mulus tanpa jeda hening" to "Transition seamlessly between tracks without silence gaps",
-        "Ekualiser & Pemrosesan DSP" to "Equalizer & DSP Processing",
-        "Pengatur Waktu Tidur" to "Sleep Timer",
-        "Mati" to "Off",
-        "DRIVER & KELUARAN AUDIO HI-RES" to "HI-RES AUDIO DRIVER & OUTPUT",
-        "Mode Bit-Perfect (Jalur Murni)" to "Bit-Perfect Mode (Direct Path)",
-        "Kirim data audio 100% murni tanpa perubahan (lewati DSP, EQ, dan volume perangkat lunak)" to "Transmit 100% bit-exact audio data (bypass DSP, EQ, and software volume)",
-        "Driver Hi-Res Langsung (Lewati Sistem)" to "Direct Hi-Res Driver (OS Bypass)",
-        "Lewati pencampur AudioFlinger Android 48 kHz melalui jalur AAudio HAL eksklusif" to "Bypass Android 48 kHz AudioFlinger mixer via exclusive AAudio HAL path",
-        "Gunakan DoP / DSD Murni Bila Didukung" to "Use DoP / Native DSD When Supported",
-        "Gunakan keluaran DoP atau DSD murni jika audio internal mendukung. Jika dimatikan, DSD diubah ke PCM agar ekualiser dan DSP dapat digunakan." to "Use DoP or Native DSD output when supported. When off, DSD converts to PCM so EQ and DSP can be used.",
-        "Mode Eksklusif USB DAC" to "USB DAC Exclusive Mode",
-        "Kirim aliran audio langsung ke perangkat keras USB DAC dan bisukan suara notifikasi ponsel" to "Stream audio directly to USB DAC hardware and mute phone notification sounds",
-        "Mode Pemutaran DSD (USB DAC)" to "DSD Playback Mode (USB DAC)",
-        "Pilih metode pengiriman DSD sesuai dukungan perangkat keras USB DAC (Konversi ke PCM, DoP, atau DSD Murni)" to "Select DSD transport method supported by your USB DAC (DSD to PCM, DoP, or Native DSD)",
-        "Blokir USB HID" to "Block USB HID",
-        "Putus jalur sinyal kontrol USB HID agar pemicu palsu tidak membuka asisten suara secara tiba-tiba" to "Block USB HID control signals to prevent phantom triggers from launching voice assistants",
-        "JALUR PEMROSESAN AUDIO AKTIF" to "ACTIVE AUDIO PROCESSING PIPELINE",
-        "SISTEM VOLUME AUDIOPHILE" to "AUDIOPHILE VOLUME SYSTEM",
-        "TAMPILAN ANTARMUKA" to "INTERFACE APPEARANCE",
-        "Palet Warna" to "Color Palette",
-        "Bahasa Aplikasi" to "App Language",
-        "DUKUNGAN & MASUKAN" to "SUPPORT & FEEDBACK",
-        "Laporkan Bug & Saran" to "Report Bug & Feedback",
-        "Kirim Masukan" to "Send Feedback",
-        "Dukung Pengembang 😄" to "Support Developer 😄",
-        "TENTANG APLIKASI" to "ABOUT APPLICATION",
-        "GitHub & Pembaruan" to "GitHub & Updates",
-        "Rilis" to "Releases",
-        "Lisensi Open-Source" to "Open-Source Licenses",
+        "Pengaturan" to "Ajustes",
+        "PUSTAKA MUSIK" to "BIBLIOTECA",
+        "Folder Musik Terdaftar" to "Carpetas de música registradas",
+        "Pindai Ulang Pustaka" to "Volver a escanear biblioteca",
+        "Sembunyikan Audio Berdurasi Pendek" to "Ocultar audios cortos",
+        "Abaikan rekaman singkat seperti nada dering atau suara notifikasi" to "Ignora clips cortos como tonos de llamada o de notificación",
+        "PEMUTARAN & EFEK AUDIO" to "REPRODUCCIÓN Y EFECTOS",
+        "Putar Tanpa Jeda (Gapless)" to "Reproducción sin pausas",
+        "Sambung pergantian antarlagu secara mulus tanpa jeda hening" to "Pasa de una canción a otra sin silencios",
+        "Ekualiser & Pemrosesan DSP" to "Ecualizador y DSP",
+        "Pengatur Waktu Tidur" to "Temporizador",
+        "Mati" to "Apagado",
+        "DRIVER & KELUARAN AUDIO HI-RES" to "CONTROLADOR Y SALIDA HI-RES",
+        "Mode Bit-Perfect (Jalur Murni)" to "Modo Bit-Perfect (ruta directa)",
+        "Kirim data audio 100% murni tanpa perubahan (lewati DSP, EQ, dan volume perangkat lunak)" to "Envía el audio sin ningún cambio (sin DSP, EQ ni volumen por software)",
+        "Driver Hi-Res Langsung (Lewati Sistem)" to "Controlador Hi-Res directo (sin pasar por Android)",
+        "Lewati pencampur AudioFlinger Android 48 kHz melalui jalur AAudio HAL eksklusif" to "Evita el mezclador de 48 kHz de Android usando la ruta exclusiva de AAudio",
+        "Gunakan DoP / DSD Murni Bila Didukung" to "Usar DoP / DSD nativo si el DAC lo admite",
+        "Gunakan keluaran DoP atau DSD murni jika audio internal mendukung. Jika dimatikan, DSD diubah ke PCM agar ekualiser dan DSP dapat digunakan." to "Usa DoP o DSD nativo si el DAC lo admite. Apagado, el DSD se convierte a PCM para poder usar EQ y DSP.",
+        "Mode Eksklusif USB DAC" to "Modo exclusivo del DAC USB",
+        "Kirim aliran audio langsung ke perangkat keras USB DAC dan bisukan suara notifikasi ponsel" to "Envía el audio directo al DAC USB y silencia las notificaciones del teléfono",
+        "Mode Pemutaran DSD (USB DAC)" to "Modo de reproducción DSD (DAC USB)",
+        "Pilih metode pengiriman DSD sesuai dukungan perangkat keras USB DAC (Konversi ke PCM, DoP, atau DSD Murni)" to "Elige cómo enviar DSD a tu DAC USB (DSD a PCM, DoP o DSD nativo)",
+        "Blokir USB HID" to "Bloquear USB HID",
+        "Putus jalur sinyal kontrol USB HID agar pemicu palsu tidak membuka asisten suara secara tiba-tiba" to "Bloquea las señales de control USB HID para que el DAC no abra el asistente de voz por error",
+        "JALUR PEMROSESAN AUDIO AKTIF" to "PROCESAMIENTO DE AUDIO ACTIVO",
+        "SISTEM VOLUME AUDIOPHILE" to "SISTEMA DE VOLUMEN",
+        "TAMPILAN ANTARMUKA" to "APARIENCIA",
+        "Palet Warna" to "Tema de color",
+        "Bahasa Aplikasi" to "Idioma",
+        "DUKUNGAN & MASUKAN" to "SOPORTE",
+        "Laporkan Bug & Saran" to "Reportar un error",
+        "Kirim Masukan" to "Enviar comentarios",
+        "Dukung Pengembang 😄" to "Apoyar al desarrollador",
+        "TENTANG APLIKASI" to "ACERCA DE LA APP",
+        "GitHub & Pembaruan" to "GitHub y actualizaciones",
+        "Rilis" to "Versiones",
+        "Lisensi Open-Source" to "Licencias de código abierto",
 
         // Volume Settings Screen (Sistem Volume Audiophile)
-        "Sistem Volume Audiophile" to "Audiophile Volume System",
-        "Panel Volume" to "Volume Panel",
-        "STATUS MESIN VOLUME AKTIF" to "ACTIVE VOLUME ENGINE STATUS",
-        "Volume Perangkat Keras USB DAC" to "USB DAC Hardware Volume",
-        "Volume Perangkat Lunak (DSP 64-bit)" to "Software Volume (64-bit DSP)",
-        "Volume Sistem Internal (Bit-Perfect 0.0 dB)" to "Internal System Volume (Bit-Perfect 0.0 dB)",
-        "Terkunci Bit-Perfect Murni (0.0 dB)" to "Bit-Perfect Locked (0.0 dB)",
-        "1. KONTROL & TOMBOL VOLUME" to "1. VOLUME CONTROLS & KEYS",
-        "Mode Kontrol Volume" to "Volume Control Mode",
-        "Langkah Perubahan Volume" to "Volume Step Size",
-        "Kendali Tombol Volume Fisik" to "Physical Volume Key Control",
-        "Gunakan tombol volume fisik ponsel untuk mengatur volume USB DAC atau DSP secara langsung" to "Use phone physical volume buttons to directly control USB DAC or DSP volume",
-        "Tutup Otomatis Panel Volume" to "Auto-Dismiss Volume Panel",
-        "Sembunyikan jendela kontrol volume secara otomatis setelah 2,5 detik tidak disentuh" to "Automatically hide the volume control popup after 2.5 seconds of inactivity",
-        "2. VOLUME PERANGKAT KERAS (USB DAC)" to "2. HARDWARE VOLUME (USB DAC)",
-        "Kurva Volume Perangkat Keras DAC" to "DAC Hardware Volume Curve",
-        "Batas Aman Volume DAC (Maks. 80%)" to "DAC Safe Volume Limit (Max 80%)",
-        "Batasi puncak volume DAC pada 80% untuk melindungi pendengaran dan IEM sensitif. Matikan untuk membuka batas penuh 100% (0.0 dB)." to "Cap maximum DAC volume at 80% to protect hearing and sensitive IEMs. Turn off to unlock full 100% (0.0 dB).",
-        "Sinkronisasi Paksa Volume DAC" to "Force DAC Volume Sync",
-        "Kirim penguatan kanal Kiri, Kanan, dan Utama secara bersamaan apabila suara DAC terasa berat sebelah" to "Send Left, Right, and Master channel gains simultaneously if DAC volume feels unbalanced",
-        "Kendali Volume Saat Layar Mati (Android 12+)" to "Screen-Off Volume Control (Android 12+)",
-        "Jaga agar tombol volume fisik ponsel tetap merespons pengaturan USB DAC ketika layar mati" to "Keep physical volume buttons responsive for USB DAC control while the screen is off",
-        "3. PEMROSESAN & NORMALISASI SUARA" to "3. AUDIO PROCESSING & NORMALIZATION",
-        "Kurva Volume Perangkat Lunak" to "Software Volume Curve",
-        "Penghalus Kuantisasi (TPDF Dithering)" to "Quantization Smoothing (TPDF Dithering)",
-        "Pertahankan detail suara mikro saat volume perangkat lunak atau ekualiser aktif (otomatis dilewati saat Bit-Perfect)" to "Preserve micro-details when software volume or EQ is active (automatically bypassed in Bit-Perfect mode)",
-        "Normalisasi Kenyaringan (ReplayGain)" to "Loudness Normalization (ReplayGain)",
+        "Sistem Volume Audiophile" to "Sistema de volumen",
+        "Panel Volume" to "Panel de volumen",
+        "STATUS MESIN VOLUME AKTIF" to "ESTADO DEL VOLUMEN",
+        "Volume Perangkat Keras USB DAC" to "Volumen del DAC USB",
+        "Volume Perangkat Lunak (DSP 64-bit)" to "Volumen por software (DSP de 64 bits)",
+        "Volume Sistem Internal (Bit-Perfect 0.0 dB)" to "Volumen interno (Bit-Perfect 0.0 dB)",
+        "Terkunci Bit-Perfect Murni (0.0 dB)" to "Bit-Perfect fijo (0.0 dB)",
+        "1. KONTROL & TOMBOL VOLUME" to "1. CONTROLES Y BOTONES DE VOLUMEN",
+        "Mode Kontrol Volume" to "Modo de volumen",
+        "Langkah Perubahan Volume" to "Tamaño del paso de volumen",
+        "Kendali Tombol Volume Fisik" to "Botones de volumen del teléfono",
+        "Gunakan tombol volume fisik ponsel untuk mengatur volume USB DAC atau DSP secara langsung" to "Los botones de volumen del teléfono controlan directamente el volumen del DAC USB o del DSP",
+        "Tutup Otomatis Panel Volume" to "Ocultar panel de volumen",
+        "Sembunyikan jendela kontrol volume secara otomatis setelah 2,5 detik tidak disentuh" to "Oculta el panel de volumen tras 2.5 segundos sin usarlo",
+        "2. VOLUME PERANGKAT KERAS (USB DAC)" to "2. VOLUMEN POR HARDWARE (DAC USB)",
+        "Kurva Volume Perangkat Keras DAC" to "Curva de volumen del DAC",
+        "Batas Aman Volume DAC (Maks. 80%)" to "Límite de seguridad del DAC (máx. 80%)",
+        "Batasi puncak volume DAC pada 80% untuk melindungi pendengaran dan IEM sensitif. Matikan untuk membuka batas penuh 100% (0.0 dB)." to "Limita el volumen del DAC al 80% para cuidar tu oído y los IEM sensibles. Apágalo para llegar al 100% (0.0 dB).",
+        "Sinkronisasi Paksa Volume DAC" to "Forzar sincronía de volumen del DAC",
+        "Kirim penguatan kanal Kiri, Kanan, dan Utama secara bersamaan apabila suara DAC terasa berat sebelah" to "Envía a la vez el volumen izquierdo, derecho y general si el DAC suena desbalanceado",
+        "Kendali Volume Saat Layar Mati (Android 12+)" to "Volumen con pantalla apagada (Android 12+)",
+        "Jaga agar tombol volume fisik ponsel tetap merespons pengaturan USB DAC ketika layar mati" to "Los botones de volumen siguen controlando el DAC USB con la pantalla apagada",
+        "3. PEMROSESAN & NORMALISASI SUARA" to "3. PROCESAMIENTO Y NORMALIZACIÓN",
+        "Kurva Volume Perangkat Lunak" to "Curva de volumen por software",
+        "Penghalus Kuantisasi (TPDF Dithering)" to "Dithering TPDF",
+        "Pertahankan detail suara mikro saat volume perangkat lunak atau ekualiser aktif (otomatis dilewati saat Bit-Perfect)" to "Conserva los detalles finos cuando el volumen por software o el EQ están activos (no se usa en Bit-Perfect)",
+        "Normalisasi Kenyaringan (ReplayGain)" to "Normalización de volumen (ReplayGain)",
 
         // Equalizer Screen (EqualizerActivity & activity_equalizer.xml)
-        "Equalizer 64-bit PEQ" to "64-bit PEQ Equalizer",
-        "Equalizer & DSP" to "Equalizer & DSP",
-        "Mode Bit-Perfect Aktif" to "Bit-Perfect Mode Active",
-        "Nyalakan switch Equalizer untuk menerapkan 64-bit Parametric EQ dan efek DSP." to "Turn on the Equalizer switch to apply 64-bit Parametric EQ and DSP effects.",
-        "Mode Bit-Perfect Aktif — Aktifkan sakelar EQ di kanan atas jika ingin memproses suara dengan 64-bit Parametric EQ & DSP." to "Bit-Perfect Mode Active — Enable the EQ switch at the top right to process audio with 64-bit Parametric EQ & DSP.",
-        "Vokal" to "Vocal",
-        "Kustom" to "Custom",
+        "Equalizer 64-bit PEQ" to "Ecualizador paramétrico de 64 bits",
+        "Equalizer & DSP" to "Ecualizador y DSP",
+        "Mode Bit-Perfect Aktif" to "Modo Bit-Perfect activo",
+        "Nyalakan switch Equalizer untuk menerapkan 64-bit Parametric EQ dan efek DSP." to "Enciende el ecualizador para aplicar el EQ paramétrico y los efectos DSP de 64 bits.",
+        "Mode Bit-Perfect Aktif — Aktifkan sakelar EQ di kanan atas jika ingin memproses suara dengan 64-bit Parametric EQ & DSP." to "Modo Bit-Perfect activo. Enciende el interruptor de EQ arriba a la derecha para usar el ecualizador paramétrico y el DSP de 64 bits.",
+        "Vokal" to "Voz",
+        "Kustom" to "Personalizado",
         "Preamp" to "Preamp",
-        "Preamp Gain" to "Preamp Gain",
-        "Impor AutoEQ" to "Import AutoEQ",
-        "Import AutoEQ" to "Import AutoEQ",
-        "Simpan Preset" to "Save Preset",
-        "Preset Saya" to "My Presets",
-        "Preset: Normal. Ketuk label frekuensi/Q di bawah pita untuk atur Filter, Fc & Q." to "Profile: Normal. Tap the frequency/Q label below any band to edit Filter, Fc & Q.",
-        "Fitur DSP Lanjutan (AutoGain, Crossfeed, Balance)" to "Advanced DSP Features (AutoGain, Crossfeed, Balance)",
-        "AutoGain (Anti-Clipping)" to "AutoGain (Anti-Clipping)",
-        "AutoGain Protection" to "AutoGain Protection",
-        "Mencegah distorsi digital berdasarkan puncak kurva biquad gabungan + limiter transparan." to "Prevents digital distortion based on combined biquad curve peaks + transparent limiter.",
-        "Cegah kliping digital saat band EQ dinaikkan" to "Prevent digital clipping when EQ bands are boosted",
-        "Binaural Crossfeed (Bauer Filter)" to "Binaural Crossfeed (Bauer Filter)",
-        "Crossfeed (Bauer Stereophonic)" to "Crossfeed (Bauer Stereophonic)",
-        "Simulasi panggung speaker natural pada headphone" to "Simulate natural speaker soundstage on headphones",
-        "Intensitas:" to "Intensity:",
-        "Intensitas: " to "Intensity: ",
-        "Stereo Balance" to "Stereo Balance",
-        "Keseimbangan Kanal (L / R Balance)" to "Channel Balance (L / R Balance)",
-        "Tengah (Center)" to "Center (0%)",
-        "Tengah (Center 0%)" to "Center (0%)",
-        "Atur ulang" to "Reset",
-        "Reset ke Default (Flat)" to "Reset to Default (Flat)",
+        "Preamp Gain" to "Ganancia del preamp",
+        "Impor AutoEQ" to "Importar AutoEQ",
+        "Import AutoEQ" to "Importar AutoEQ",
+        "Simpan Preset" to "Guardar preajuste",
+        "Preset Saya" to "Mis preajustes",
+        "Preset: Normal. Ketuk label frekuensi/Q di bawah pita untuk atur Filter, Fc & Q." to "Perfil: Normal. Toca la frecuencia/Q bajo cualquier banda para editar filtro, Fc y Q.",
+        "Fitur DSP Lanjutan (AutoGain, Crossfeed, Balance)" to "DSP avanzado (AutoGain, Crossfeed, Balance)",
+        "AutoGain (Anti-Clipping)" to "AutoGain (anti-saturación)",
+        "AutoGain Protection" to "Protección AutoGain",
+        "Mencegah distorsi digital berdasarkan puncak kurva biquad gabungan + limiter transparan." to "Evita la distorsión digital calculando los picos del EQ, con un limitador transparente.",
+        "Cegah kliping digital saat band EQ dinaikkan" to "Evita la saturación digital al subir bandas del EQ",
+        "Binaural Crossfeed (Bauer Filter)" to "Crossfeed binaural (filtro Bauer)",
+        "Crossfeed (Bauer Stereophonic)" to "Crossfeed (estéreo Bauer)",
+        "Simulasi panggung speaker natural pada headphone" to "Simula en audífonos el escenario natural de unas bocinas",
+        "Intensitas:" to "Intensidad:",
+        "Intensitas: " to "Intensidad: ",
+        "Stereo Balance" to "Balance estéreo",
+        "Keseimbangan Kanal (L / R Balance)" to "Balance de canales (I / D)",
+        "Tengah (Center)" to "Centro (0%)",
+        "Tengah (Center 0%)" to "Centro (0%)",
+        "Atur ulang" to "Restablecer",
+        "Reset ke Default (Flat)" to "Restablecer (plano)",
 
         // Library Folders & Scan Dialogs
-        "Pustaka Folder Musik" to "Music Folder Library",
-        "Folder yang dipindai ke dalam pustaka Hiresia (C++ Engine)" to "Folders scanned into Hiresia library (C++ Engine)",
-        "Siap memindai" to "Ready to scan",
-        "Hentikan" to "Stop",
-        "Pindai Ulang" to "Rescan",
-        "Tutup" to "Close",
-        "Memindai Folder Musik..." to "Scanning Music Folder...",
-        "Menyiapkan pemindaian..." to "Preparing scan...",
-        "Batalkan" to "Cancel",
-        "DAC USB terputus — dialihkan ke Audio Internal" to "USB DAC disconnected — switched to Internal Audio",
-        "Koneksi USB DAC dipulihkan otomatis" to "USB DAC connection recovered automatically"
+        "Pustaka Folder Musik" to "Carpetas de música",
+        "Folder yang dipindai ke dalam pustaka Hiresia (C++ Engine)" to "Carpetas escaneadas en la biblioteca de Diapasón",
+        "Siap memindai" to "Listo para escanear",
+        "Hentikan" to "Detener",
+        "Pindai Ulang" to "Volver a escanear",
+        "Tutup" to "Cerrar",
+        "Memindai Folder Musik..." to "Escaneando carpeta de música...",
+        "Menyiapkan pemindaian..." to "Preparando escaneo...",
+        "Batalkan" to "Cancelar",
+        "DAC USB terputus — dialihkan ke Audio Internal" to "DAC USB desconectado: se cambió al audio del teléfono",
+        "Koneksi USB DAC dipulihkan otomatis" to "Conexión con el DAC USB recuperada"
     )
 
     private val EN_TO_ID: Map<String, String> by lazy {
@@ -293,44 +294,44 @@ object AppLanguageManager {
         if (text.startsWith("Profil: ") && text.contains(". Ketuk label frekuensi/Q")) {
             val label = text.substringAfter("Profil: ").substringBefore(". Ketuk label frekuensi/Q")
             val enLabel = translateString(label)
-            return "Profile: $enLabel. Tap the frequency/Q label below any band to edit Filter, Fc & Q."
+            return "Perfil: $enLabel. Toca la frecuencia/Q bajo cualquier banda para editar filtro, Fc y Q."
         }
         if (text.startsWith("Kiri ") && text.endsWith("% (L)")) {
-            return text.replaceFirst("Kiri ", "Left ")
+            return text.replaceFirst("Kiri ", "Izquierda ").replace("% (L)", "% (I)")
         }
         if (text.startsWith("Kanan ") && text.endsWith("% (R)")) {
-            return text.replaceFirst("Kanan ", "Right ")
+            return text.replaceFirst("Kanan ", "Derecha ").replace("% (R)", "% (D)")
         }
         if (text.endsWith(" folder")) {
             val n = text.removeSuffix(" folder").trim()
-            return if (n == "1") "1 folder" else "$n folders"
+            return if (n == "1") "1 carpeta" else "$n carpetas"
         }
         if (text.contains(" lagu") || text.contains(" menit") || text.contains(" jam") || text.contains(" album")) {
             return text
                 .replace("1 album", "1 album")
                 .replace(Regex("""(\d+)\s+album""")) { m ->
                     val n = m.groupValues[1]
-                    if (n == "1") "1 album" else "$n albums"
+                    if (n == "1") "1 álbum" else "$n álbumes"
                 }
                 .replace(Regex("""(\d+)\s+lagu\s+dipilih""")) { m ->
                     val n = m.groupValues[1]
-                    if (n == "1") "1 song selected" else "$n songs selected"
+                    if (n == "1") "1 canción seleccionada" else "$n canciones seleccionadas"
                 }
                 .replace(Regex("""(\d+)\s+lagu\s+ditemukan""")) { m ->
                     val n = m.groupValues[1]
-                    if (n == "1") "1 song found" else "$n songs found"
+                    if (n == "1") "1 canción encontrada" else "$n canciones encontradas"
                 }
                 .replace(Regex("""(\d+)\s+lagu""")) { m ->
                     val n = m.groupValues[1]
-                    if (n == "1") "1 song" else "$n songs"
+                    if (n == "1") "1 canción" else "$n canciones"
                 }
                 .replace(Regex("""(\d+)\s+menit""")) { m ->
                     val n = m.groupValues[1]
-                    if (n == "1") "1 min" else "$n mins"
+                    "$n min"
                 }
                 .replace(Regex("""(\d+)\s+jam""")) { m ->
                     val n = m.groupValues[1]
-                    if (n == "1") "1 hr" else "$n hrs"
+                    if (n == "1") "1 h" else "$n h"
                 }
         }
         if (text.startsWith("EQ · ")) {

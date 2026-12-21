@@ -21,7 +21,7 @@
         android:src="@drawable/ic_drag_handle"
         app:tint="@color/text_secondary"
         android:layout_marginEnd="4dp"
-        android:contentDescription="Geser urutan lagu" />
+        android:contentDescription="Mover canción" />
 
     <!-- Track Thumbnail -->
     <ImageView
@@ -43,7 +43,7 @@
             android:id="@+id/tvTrackTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Judul Lagu"
+            android:text="Título"
             android:textColor="@color/text_primary"
             android:textSize="14sp"
             android:fontFamily="sans-serif-medium"
@@ -54,7 +54,7 @@
             android:id="@+id/tvTrackSubtitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Artis · 3:45"
+            android:text="Artista · 3:45"
             android:textColor="@color/text_secondary"
             android:textSize="12sp"
             android:fontFamily="sans-serif"
@@ -72,6 +72,6 @@
         android:background="?attr/selectableItemBackgroundBorderless"
         android:src="@drawable/ic_close_white"
         app:tint="@color/text_secondary"
-        android:contentDescription="Hapus dari antrean" />
+        android:contentDescription="Quitar de la cola" />
 
 </LinearLayout>

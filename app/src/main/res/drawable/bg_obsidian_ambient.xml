@@ -3,7 +3,7 @@
     <!-- Base Obsidian Charcoal -->
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="#161617" />
+            <solid android:color="#111315" />
         </shape>
     </item>
 

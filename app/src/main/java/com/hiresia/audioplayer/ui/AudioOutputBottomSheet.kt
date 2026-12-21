@@ -65,9 +65,9 @@ object AudioOutputBottomSheet {
             binding.tvSheetBitPerfectBadge.text = when {
                 track?.isDsd == true && state.dsdModeBadge.isNotEmpty() -> "BIT-PERFECT • ${state.dsdModeBadge.uppercase()}"
                 state.isBitPerfect -> "BIT-PERFECT"
-                state.isHiResDriver -> "HI-RES DIRECT"
-                state.isUsbExclusive -> "USB EXCLUSIVE"
-                else -> "ANDROID MIXER"
+                state.isHiResDriver -> "HI-RES DIRECTO"
+                state.isUsbExclusive -> "USB EXCLUSIVO"
+                else -> "MEZCLADOR ANDROID"
             }
             binding.tvSheetBitPerfectBadge.backgroundTintList = accentCsl
             binding.tvSheetBitPerfectBadge.setTextColor(scheme.onAccent)
@@ -78,8 +78,8 @@ object AudioOutputBottomSheet {
             binding.tvOutputFormat.setTextColor(scheme.accent)
 
             // 2. Node 1: Audio Source
-            val rawPath = track?.rawPath?.takeIf { it.isNotEmpty() } ?: track?.path ?: tr("Belum ada trek yang diputar", "No track playing")
-            binding.tvSourcePath.text = "Path: ${StoragePathUtils.getDisplayablePath(context, rawPath)}"
+            val rawPath = track?.rawPath?.takeIf { it.isNotEmpty() } ?: track?.path ?: tr("Belum ada trek yang diputar", "No se está reproduciendo nada")
+            binding.tvSourcePath.text = "Ruta: ${StoragePathUtils.getDisplayablePath(context, rawPath)}"
 
             val isSourceActive = track != null
             setNodeActive(binding.layoutNodeSourceCircle, binding.ivNodeSourceIcon, isSourceActive, context)
@@ -87,14 +87,14 @@ object AudioOutputBottomSheet {
             if (track != null) {
                 if (track.isDsd) {
                     val mhz = String.format("%.2f", (track.dsdRate * 44.1) / 1000.0)
-                    binding.tvSourceFormatDetails.text = "DSD${track.dsdRate} • $mhz MHz / 1-bit • 2 Channels"
+                    binding.tvSourceFormatDetails.text = "DSD${track.dsdRate} • $mhz MHz / 1 bit • 2 canales"
                 } else {
                     val rateKhz = track.sampleRate / 1000.0
                     val rateStr = if (rateKhz % 1.0 == 0.0) "${rateKhz.toInt()} kHz" else "$rateKhz kHz"
-                    binding.tvSourceFormatDetails.text = "${track.format} • $rateStr / ${track.bitDepth}-bit • 2 Channels"
+                    binding.tvSourceFormatDetails.text = "${track.format} • $rateStr / ${track.bitDepth} bits • 2 canales"
                 }
             } else {
-                binding.tvSourceFormatDetails.text = tr("Tidak aktif", "Inactive")
+                binding.tvSourceFormatDetails.text = tr("Tidak aktif", "Inactivo")
             }
 
             // 3. Node 2: Hiresia Engine
@@ -103,22 +103,22 @@ object AudioOutputBottomSheet {
             } else {
                 "${(track?.sampleRate ?: 44100) / 1000.0} kHz"
             }
-            binding.tvEngineInput.text = "Input: $inputSr"
+            binding.tvEngineInput.text = "Entrada: $inputSr"
 
             val devRate = AudioUtilsJNI.AudioServer_getDeviceSampleRate().let {
                 if (it > 0) it else track?.sampleRate ?: 44100
             }
-            binding.tvEngineOutput.text = "Output: ${devRate / 1000.0} kHz"
+            binding.tvEngineOutput.text = "Salida: ${devRate / 1000.0} kHz"
 
             binding.tvEngineProcessing.text = when {
                 state.isBitPerfect && track?.isDsd == true && state.dsdModeBadge != "DSD→PCM" ->
-                    "Processing: Bit-Perfect Direct DSD (${state.dsdModeBadge})"
+                    "Procesamiento: DSD directo Bit-Perfect (${state.dsdModeBadge})"
                 state.isBitPerfect ->
-                    "Processing: Bit-Perfect Direct Pass (0 dB unity gain)"
+                    "Procesamiento: Bit-Perfect directo (ganancia 0 dB)"
                 state.isHiResDriver ->
-                    "Processing: Direct HAL Bypass (AAudio Exclusive)"
+                    "Procesamiento: ruta directa (AAudio exclusivo)"
                 else ->
-                    "Processing: Android AudioFlinger Mixer"
+                    "Procesamiento: mezclador de Android"
             }
 
             val isEngineActive = state.isBitPerfect || state.isHiResDriver || state.isUsbExclusive
@@ -130,21 +130,21 @@ object AudioOutputBottomSheet {
 
             when {
                 isDsdBitstream -> {
-                    binding.tvEqState.text = tr("State: Bypassed (${state.dsdModeBadge} murni)", "State: Bypassed (Pure ${state.dsdModeBadge})")
-                    binding.tvEqConfig.text = "Config: Flat (0.0 dB)"
+                    binding.tvEqState.text = tr("State: Bypassed (${state.dsdModeBadge} murni)", "Estado: omitido (${state.dsdModeBadge} puro)")
+                    binding.tvEqConfig.text = "Configuración: plano (0.0 dB)"
                     setNodeActive(binding.layoutNodeEqCircle, binding.ivNodeEqIcon, false, context)
                 }
                 isEqUserEnabled -> {
                     val presetName = AppLanguageManager.translateString(AudioSettingsRepository.activeEqPresetName)
                     val preampStr = String.format(java.util.Locale.US, "%+.1f", AudioSettingsRepository.eqPreampDb)
-                    binding.tvEqState.text = "State: Enabled (10-Band 64-bit PEQ · $presetName)"
-                    val ag = if (AudioSettingsRepository.isAutoGainEnabled) tr("AutoGain: Aktif", "AutoGain: On") else tr("AutoGain: Nonaktif", "AutoGain: Off")
-                    binding.tvEqConfig.text = "Config: Preamp $preampStr dB · $ag"
+                    binding.tvEqState.text = "Estado: activo (EQ paramétrico de 10 bandas · $presetName)"
+                    val ag = if (AudioSettingsRepository.isAutoGainEnabled) tr("AutoGain: Aktif", "AutoGain: encendido") else tr("AutoGain: Nonaktif", "AutoGain: apagado")
+                    binding.tvEqConfig.text = "Configuración: preamp $preampStr dB · $ag"
                     setNodeActive(binding.layoutNodeEqCircle, binding.ivNodeEqIcon, true, context)
                 }
                 else -> {
-                    binding.tvEqState.text = "State: Disabled"
-                    binding.tvEqConfig.text = "Config: None"
+                    binding.tvEqState.text = "Estado: apagado"
+                    binding.tvEqConfig.text = "Configuración: ninguna"
                     setNodeActive(binding.layoutNodeEqCircle, binding.ivNodeEqIcon, false, context)
                 }
             }
@@ -153,15 +153,15 @@ object AudioOutputBottomSheet {
             val isCrossfeedUserEnabled = AudioSettingsRepository.isCrossfeedEnabled
             when {
                 isDsdBitstream -> {
-                    binding.tvCrossfeedState.text = tr("State: Bypassed (${state.dsdModeBadge} murni)", "State: Bypassed (Pure ${state.dsdModeBadge})")
+                    binding.tvCrossfeedState.text = tr("State: Bypassed (${state.dsdModeBadge} murni)", "Estado: omitido (${state.dsdModeBadge} puro)")
                     setNodeActive(binding.layoutNodeCrossfeedCircle, binding.ivNodeCrossfeedIcon, false, context)
                 }
                 isCrossfeedUserEnabled -> {
-                    binding.tvCrossfeedState.text = "State: Enabled (Level ${AudioSettingsRepository.crossfeedLevel} / Bauer bs2b)"
+                    binding.tvCrossfeedState.text = "Estado: activo (nivel ${AudioSettingsRepository.crossfeedLevel} / Bauer bs2b)"
                     setNodeActive(binding.layoutNodeCrossfeedCircle, binding.ivNodeCrossfeedIcon, true, context)
                 }
                 else -> {
-                    binding.tvCrossfeedState.text = "State: Disabled"
+                    binding.tvCrossfeedState.text = "Estado: apagado"
                     setNodeActive(binding.layoutNodeCrossfeedCircle, binding.ivNodeCrossfeedIcon, false, context)
                 }
             }
@@ -172,55 +172,55 @@ object AudioOutputBottomSheet {
 
             binding.tvVolumeMode.text = when (effType) {
                 EffectiveVolumeType.HARDWARE_DAC -> {
-                    val limStr = if (AudioSettingsRepository.isDacSafeLimitEnabled) tr("Maks. 80%", "Max 80%") else tr("Penuh 100% / 0 dB", "Full 100% / 0 dB")
-                    "Mode: Hardware DAC Volume (Analog UAC Mixer, $limStr)"
+                    val limStr = if (AudioSettingsRepository.isDacSafeLimitEnabled) tr("Maks. 80%", "Máx. 80%") else tr("Penuh 100% / 0 dB", "100% / 0 dB")
+                    "Modo: volumen del DAC por hardware ($limStr)"
                 }
                 EffectiveVolumeType.SOFTWARE -> {
                     val curve = when (AudioSettingsRepository.volumeCurve) {
-                        0 -> "Linear"
-                        1 -> "Perceptual Cubic"
-                        else -> "Logarithmic -96dB"
+                        0 -> "Lineal"
+                        1 -> "Cúbica perceptual"
+                        else -> "Logarítmica -96 dB"
                     }
                     val dither = if (AudioSettingsRepository.isDitherEnabled) " + TPDF Dither" else ""
-                    "Mode: Software Volume 64-bit Ramp ($curve$dither)"
+                    "Modo: volumen por software de 64 bits ($curve$dither)"
                 }
                 EffectiveVolumeType.INTERNAL_SYSTEM ->
-                    "Mode: Internal System Gain (C++ DSP 0.0 dB Bit-Perfect)"
+                    "Modo: ganancia interna (0.0 dB, Bit-Perfect)"
                 EffectiveVolumeType.BIT_PERFECT_LOCKED ->
-                    "Mode: Bit-Perfect Locked (0.0 dB Unity Gain)"
+                    "Modo: Bit-Perfect fijo (0.0 dB)"
             }
 
-            binding.tvVolumeLevel.text = "Level: ${AudioPlayerController.getNowPlayingVolumeLabel()}"
+            binding.tvVolumeLevel.text = "Nivel: ${AudioPlayerController.getNowPlayingVolumeLabel()}"
             val isVolActive = (effType != EffectiveVolumeType.BIT_PERFECT_LOCKED)
             setNodeActive(binding.layoutNodeVolumeCircle, binding.ivNodeVolumeIcon, isVolActive, context)
 
             // 7. Node 6: Signal Output
             binding.tvOutputDriver.text = when {
-                state.isUsbExclusive -> "Output: USB Exclusive Driver (Bypass Android Audio)"
-                state.isHiResDriver -> "Output: Hi-Res Direct Driver (AAudio Exclusive HAL)"
-                else -> "Output: Android System Mixer (AudioFlinger)"
+                state.isUsbExclusive -> "Salida: controlador USB exclusivo (sin pasar por Android)"
+                state.isHiResDriver -> "Salida: controlador Hi-Res directo (AAudio exclusivo)"
+                else -> "Salida: mezclador de Android"
             }
 
             val dac = UsbAudioDeviceManager.connectedDac.value
             binding.tvOutputDevice.text = if (isUsb) {
-                "Device: DAC (${dac?.name ?: "USB DAC"})"
+                "Dispositivo: DAC (${dac?.name ?: "USB DAC"})"
             } else {
-                "Device: Internal Phone Audio (Speaker / Headphone)"
+                "Dispositivo: audio del teléfono (bocina / audífonos)"
             }
 
-            binding.tvOutputRate.text = "Sampling Rate: ${devRate / 1000.0} kHz"
-            binding.tvOutputBits.text = "Bits: ${track?.bitDepth ?: 16} bits"
-            binding.tvOutputChannels.text = "Channels: 2 (Stereo)"
+            binding.tvOutputRate.text = "Frecuencia: ${devRate / 1000.0} kHz"
+            binding.tvOutputBits.text = "Bits: ${track?.bitDepth ?: 16}"
+            binding.tvOutputChannels.text = "Canales: 2 (estéreo)"
 
-            binding.tvOutputFormat.text = "Format: " + when {
+            binding.tvOutputFormat.text = "Formato: " + when {
                 track?.isDsd == true && state.dsdModeBadge == "DoP" ->
-                    "DoP 1.1 (DSD over PCM • Marker 0x05/0xFA)"
+                    "DoP 1.1 (DSD sobre PCM)"
                 track?.isDsd == true && state.dsdModeBadge == "Native DSD" ->
-                    "Native DSD (1-bit Raw bitstream)"
+                    "DSD nativo (flujo de 1 bit)"
                 track?.isDsd == true ->
-                    "DSD to PCM Decimated (176.4 kHz / 24-bit)"
+                    "DSD convertido a PCM (176.4 kHz / 24 bits)"
                 else ->
-                    "Direct Integer PCM"
+                    "PCM entero directo"
             }
 
             val isOutputActive = (track != null || state.isPlaying)

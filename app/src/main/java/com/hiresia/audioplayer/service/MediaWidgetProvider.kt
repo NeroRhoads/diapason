@@ -37,8 +37,8 @@ class MediaWidgetProvider : AppWidgetProvider() {
                 views.setTextViewText(R.id.widgetTrackTitle, it.title)
                 views.setTextViewText(R.id.widgetTrackArtist, "${it.artist} • ${it.album}")
             } ?: run {
-                views.setTextViewText(R.id.widgetTrackTitle, "Hiresia Audio")
-                views.setTextViewText(R.id.widgetTrackArtist, "High-Resolution Engine")
+                views.setTextViewText(R.id.widgetTrackTitle, "Diapasón")
+                views.setTextViewText(R.id.widgetTrackArtist, "Reproductor Hi-Res")
             }
 
             views.setImageViewResource(

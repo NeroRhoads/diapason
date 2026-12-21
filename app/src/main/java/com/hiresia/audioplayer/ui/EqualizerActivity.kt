@@ -195,12 +195,12 @@ class EqualizerActivity : AppCompatActivity() {
             updateControlsEnabledState(isChecked)
             val msg = if (isChecked) {
                 if (isBitPerfect) {
-                    tr("Equalizer 64-bit PEQ Aktif (Bypass Mode Bit-Perfect)", "64-bit PEQ Equalizer Active (Bit-Perfect Bypass)")
+                    tr("Equalizer 64-bit PEQ Aktif (Bypass Mode Bit-Perfect)", "Ecualizador de 64 bits activo (sale de Bit-Perfect)")
                 } else {
-                    tr("Equalizer 64-bit PEQ Aktif", "64-bit PEQ Equalizer Active")
+                    tr("Equalizer 64-bit PEQ Aktif", "Ecualizador paramétrico de 64 bits activo")
                 }
             } else {
-                tr("Equalizer Dinonaktifkan (Flat 0.0 dB)", "Equalizer Disabled (Flat 0.0 dB)")
+                tr("Equalizer Dinonaktifkan (Flat 0.0 dB)", "Ecualizador apagado (plano 0.0 dB)")
             }
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         }
@@ -246,7 +246,7 @@ class EqualizerActivity : AppCompatActivity() {
             updatePreampUi(0.0f)
             binding.eqGfxView.setPreamp(0.0f)
             detectAndHighlightMatchingPreset()
-            Toast.makeText(this, tr("Preamp diatur ke 0.0 dB", "Preamp reset to 0.0 dB"), Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, tr("Preamp diatur ke 0.0 dB", "Preamp restablecido a 0.0 dB"), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -528,7 +528,7 @@ class EqualizerActivity : AppCompatActivity() {
         val activeLabel = AppLanguageManager.translateString(rawLabel)
         binding.tvPresetInfo.text = tr(
             "Profil: $activeLabel. Ketuk label frekuensi/Q di bawah pita untuk atur Filter, Fc & Q.",
-            "Profile: $activeLabel. Tap the frequency/Q label below any band to edit Filter, Fc & Q."
+            "Perfil: $activeLabel. Toca la frecuencia/Q bajo cualquier banda para editar filtro, Fc y Q."
         )
     }
 
@@ -549,12 +549,12 @@ class EqualizerActivity : AppCompatActivity() {
 
     private fun showImportAutoEqOptionsDialog() {
         val options = arrayOf(
-            tr("Pilih File AutoEQ (.txt)", "Select AutoEQ File (.txt)"),
-            tr("Tempel Teks AutoEQ / Squig.link", "Paste AutoEQ / Squig.link Text"),
-            tr("Salin Konfigurasi EQ Saat Ini", "Copy Current EQ Configuration")
+            tr("Pilih File AutoEQ (.txt)", "Elegir archivo AutoEQ (.txt)"),
+            tr("Tempel Teks AutoEQ / Squig.link", "Pegar texto de AutoEQ / Squig.link"),
+            tr("Salin Konfigurasi EQ Saat Ini", "Copiar configuración de EQ actual")
         )
         MaterialAlertDialogBuilder(this)
-            .setTitle(tr("Impor / Ekspor AutoEQ", "Import / Export AutoEQ"))
+            .setTitle(tr("Impor / Ekspor AutoEQ", "Importar / exportar AutoEQ"))
             .setItems(options) { _, which ->
                 when (which) {
                     0 -> importAutoEqFileLauncher.launch(arrayOf("text/plain", "text/*", "*/*"))
@@ -562,7 +562,7 @@ class EqualizerActivity : AppCompatActivity() {
                     2 -> copyCurrentEqToClipboard()
                 }
             }
-            .setNegativeButton(tr("Tutup", "Close"), null)
+            .setNegativeButton(tr("Tutup", "Cerrar"), null)
             .show()
     }
 
@@ -587,7 +587,7 @@ class EqualizerActivity : AppCompatActivity() {
         }
 
         if (content.isNullOrBlank()) {
-            Toast.makeText(this, tr("Gagal membaca file AutoEQ", "Failed to read AutoEQ file"), Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, tr("Gagal membaca file AutoEQ", "No se pudo leer el archivo AutoEQ"), Toast.LENGTH_SHORT).show()
             return
         }
         applyImportedAutoEqText(content, displayName)
@@ -601,13 +601,13 @@ class EqualizerActivity : AppCompatActivity() {
             setPadding(pad, (12 * density).toInt(), pad, 0)
         }
         val etName = EditText(this).apply {
-            hint = tr("Nama Profil (mis. Moondrop Chu 2)", "Profile Name (e.g. Moondrop Chu 2)")
+            hint = tr("Nama Profil (mis. Moondrop Chu 2)", "Nombre del perfil (p. ej. Truthear Zero RED)")
             isSingleLine = true
         }
         val etText = EditText(this).apply {
             hint = tr(
                 "Tempel teks AutoEQ di sini:\nPreamp: -4.2 dB\nFilter 1: ON LSC Fc 105 Hz Gain 3.5 dB Q 0.71\n...",
-                "Paste AutoEQ text here:\nPreamp: -4.2 dB\nFilter 1: ON LSC Fc 105 Hz Gain 3.5 dB Q 0.71\n..."
+                "Pega aquí el texto AutoEQ:\nPreamp: -4.2 dB\nFilter 1: ON LSC Fc 105 Hz Gain 3.5 dB Q 0.71\n..."
             )
             minLines = 6
             maxLines = 12
@@ -617,14 +617,14 @@ class EqualizerActivity : AppCompatActivity() {
         layout.addView(etText)
 
         MaterialAlertDialogBuilder(this)
-            .setTitle(tr("Tempel Profil AutoEQ / Squig.link", "Paste AutoEQ / Squig.link Profile"))
+            .setTitle(tr("Tempel Profil AutoEQ / Squig.link", "Pegar perfil de AutoEQ / Squig.link"))
             .setView(layout)
-            .setPositiveButton(tr("Terapkan", "Apply")) { _, _ ->
+            .setPositiveButton(tr("Terapkan", "Aplicar")) { _, _ ->
                 val raw = etText.text.toString()
                 val name = etName.text.toString().trim().ifEmpty { "AutoEQ Import" }
                 applyImportedAutoEqText(raw, name)
             }
-            .setNegativeButton(tr("Batal", "Cancel"), null)
+            .setNegativeButton(tr("Batal", "Cancelar"), null)
             .show()
     }
 
@@ -633,7 +633,7 @@ class EqualizerActivity : AppCompatActivity() {
         if (parsed == null) {
             Toast.makeText(
                 this,
-                tr("Format AutoEQ tidak dikenali. Pastikan ada baris Preamp / Filter N.", "Unrecognized AutoEQ format. Make sure Preamp / Filter N lines are present."),
+                tr("Format AutoEQ tidak dikenali. Pastikan ada baris Preamp / Filter N.", "Formato AutoEQ no reconocido. Revisa que tenga líneas Preamp / Filter N."),
                 Toast.LENGTH_LONG
             ).show()
             return
@@ -646,17 +646,17 @@ class EqualizerActivity : AppCompatActivity() {
         val activeCount = parsed.bands.count { it.enabled }
         val preampStr = String.format(Locale.US, "%+.1f", parsed.preampDb)
         MaterialAlertDialogBuilder(this)
-            .setTitle(tr("AutoEQ Diterapkan", "AutoEQ Applied"))
+            .setTitle(tr("AutoEQ Diterapkan", "AutoEQ aplicado"))
             .setMessage(
                 tr(
                     "Profil '${parsed.name}' berhasil dimuat ($activeCount filter aktif, Preamp $preampStr dB).\n\nSimpan ke daftar Preset Saya?",
-                    "Profile '${parsed.name}' loaded ($activeCount active filters, Preamp $preampStr dB).\n\nSave to My Presets?"
+                    "Perfil '${parsed.name}' cargado ($activeCount filtros activos, preamp $preampStr dB).\n\n¿Guardarlo en Mis preajustes?"
                 )
             )
-            .setPositiveButton(tr("Simpan", "Save")) { _, _ ->
+            .setPositiveButton(tr("Simpan", "Guardar")) { _, _ ->
                 AudioSettingsRepository.saveCustomEqPreset(parsed.name, parsed.preampDb, parsed.bands)
                 detectAndHighlightMatchingPreset()
-                Toast.makeText(this, tr("Preset '${parsed.name}' tersimpan", "Preset '${parsed.name}' saved"), Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, tr("Preset '${parsed.name}' tersimpan", "Preajuste '${parsed.name}' guardado"), Toast.LENGTH_SHORT).show()
             }
             .setNegativeButton(tr("Tidak", "No"), null)
             .show()
@@ -666,7 +666,7 @@ class EqualizerActivity : AppCompatActivity() {
         val pad = (20 * resources.displayMetrics.density).toInt()
         val container = FrameLayout(this).apply { setPadding(pad, (10 * resources.displayMetrics.density).toInt(), pad, 0) }
         val input = EditText(this).apply {
-            hint = tr("Nama preset (mis. IEM Favorit)", "Preset name (e.g. Favorite IEM)")
+            hint = tr("Nama preset (mis. IEM Favorit)", "Nombre del preajuste (p. ej. Mis IEM)")
             isSingleLine = true
             val current = AudioSettingsRepository.activeEqPresetName
             if (current != "Normal" && current != "Kustom") {
@@ -677,12 +677,12 @@ class EqualizerActivity : AppCompatActivity() {
         container.addView(input)
 
         MaterialAlertDialogBuilder(this)
-            .setTitle(tr("Simpan Preset EQ", "Save EQ Preset"))
+            .setTitle(tr("Simpan Preset EQ", "Guardar preajuste de EQ"))
             .setView(container)
-            .setPositiveButton(tr("Simpan", "Save")) { _, _ ->
+            .setPositiveButton(tr("Simpan", "Guardar")) { _, _ ->
                 val name = input.text.toString().trim()
                 if (name.isEmpty()) {
-                    Toast.makeText(this, tr("Nama preset tidak boleh kosong", "Preset name cannot be empty"), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, tr("Nama preset tidak boleh kosong", "El preajuste necesita un nombre"), Toast.LENGTH_SHORT).show()
                 } else {
                     AudioSettingsRepository.saveCustomEqPreset(
                         name = name,
@@ -690,10 +690,10 @@ class EqualizerActivity : AppCompatActivity() {
                         bands = AudioSettingsRepository.getAllBandParams()
                     )
                     detectAndHighlightMatchingPreset()
-                    Toast.makeText(this, tr("Preset '$name' berhasil disimpan", "Preset '$name' saved"), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, tr("Preset '$name' berhasil disimpan", "Preajuste '$name' guardado"), Toast.LENGTH_SHORT).show()
                 }
             }
-            .setNegativeButton(tr("Batal", "Cancel"), null)
+            .setNegativeButton(tr("Batal", "Cancelar"), null)
             .show()
     }
 
@@ -701,41 +701,41 @@ class EqualizerActivity : AppCompatActivity() {
         val customPresets = AudioSettingsRepository.getCustomEqPresets()
         if (customPresets.isEmpty()) {
             MaterialAlertDialogBuilder(this)
-                .setTitle(tr("Preset Saya", "My Presets"))
+                .setTitle(tr("Preset Saya", "Mis preajustes"))
                 .setMessage(
                     tr(
                         "Belum ada preset kustom tersimpan.\nGunakan 'Simpan Preset' atau 'Import AutoEQ' untuk menambahkan profil IEM/headphone Anda.",
-                        "No custom presets saved yet.\nUse 'Save Preset' or 'Import AutoEQ' to add your IEM/headphone profiles."
+                        "Aún no tienes preajustes.\nUsa 'Guardar preajuste' o 'Importar AutoEQ' para agregar perfiles de tus IEM o audífonos."
                     )
                 )
-                .setPositiveButton(tr("Simpan Sekarang", "Save Now")) { _, _ -> showSaveCustomPresetDialog() }
-                .setNeutralButton(tr("Salin Teks AutoEQ", "Copy AutoEQ Text")) { _, _ -> copyCurrentEqToClipboard() }
-                .setNegativeButton(tr("Tutup", "Close"), null)
+                .setPositiveButton(tr("Simpan Sekarang", "Guardar ahora")) { _, _ -> showSaveCustomPresetDialog() }
+                .setNeutralButton(tr("Salin Teks AutoEQ", "Copiar texto AutoEQ")) { _, _ -> copyCurrentEqToClipboard() }
+                .setNegativeButton(tr("Tutup", "Cerrar"), null)
                 .show()
             return
         }
 
         val items = customPresets.map { p ->
             val enabledCount = p.bands.count { it.enabled }
-            val bandLabel = tr("$enabledCount pita", "$enabledCount bands")
+            val bandLabel = tr("$enabledCount pita", "$enabledCount bandas")
             "${p.name} (Preamp ${String.format(Locale.US, "%+.1f", p.preampDb)} dB · $bandLabel)"
         }.toTypedArray()
 
         MaterialAlertDialogBuilder(this)
-            .setTitle("${tr("Preset Saya", "My Presets")} (${customPresets.size})")
+            .setTitle("${tr("Preset Saya", "Mis preajustes")} (${customPresets.size})")
             .setItems(items) { _, which ->
                 showSingleCustomPresetActions(customPresets[which])
             }
-            .setNeutralButton(tr("Salin Saat Ini", "Copy Current")) { _, _ -> copyCurrentEqToClipboard() }
-            .setNegativeButton(tr("Tutup", "Close"), null)
+            .setNeutralButton(tr("Salin Saat Ini", "Copiar actual")) { _, _ -> copyCurrentEqToClipboard() }
+            .setNegativeButton(tr("Tutup", "Cerrar"), null)
             .show()
     }
 
     private fun showSingleCustomPresetActions(profile: EqProfile) {
         val actions = arrayOf(
-            tr("Muat Preset Ini", "Load This Preset"),
-            tr("Salin sebagai Teks AutoEQ", "Copy as AutoEQ Text"),
-            tr("Hapus Preset", "Delete Preset")
+            tr("Muat Preset Ini", "Cargar este preajuste"),
+            tr("Salin sebagai Teks AutoEQ", "Copiar como texto AutoEQ"),
+            tr("Hapus Preset", "Borrar preajuste")
         )
         MaterialAlertDialogBuilder(this)
             .setTitle(profile.name)
@@ -745,21 +745,21 @@ class EqualizerActivity : AppCompatActivity() {
                         ensureEqEnabledOnProfileApply()
                         AudioSettingsRepository.applyEqProfile(profile)
                         refreshAllEqViews()
-                        Toast.makeText(this, tr("Preset '${profile.name}' dimuat", "Preset '${profile.name}' loaded"), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, tr("Preset '${profile.name}' dimuat", "Preajuste '${profile.name}' cargado"), Toast.LENGTH_SHORT).show()
                     }
                     1 -> {
                         val txt = AutoEqParser.exportToText(profile)
                         copyTextToClipboard(profile.name, txt)
-                        Toast.makeText(this, tr("Teks AutoEQ '${profile.name}' disalin", "AutoEQ text '${profile.name}' copied"), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, tr("Teks AutoEQ '${profile.name}' disalin", "Texto AutoEQ de '${profile.name}' copiado"), Toast.LENGTH_SHORT).show()
                     }
                     2 -> {
                         AudioSettingsRepository.deleteCustomEqPreset(profile.name)
                         detectAndHighlightMatchingPreset()
-                        Toast.makeText(this, tr("Preset '${profile.name}' dihapus", "Preset '${profile.name}' deleted"), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, tr("Preset '${profile.name}' dihapus", "Preajuste '${profile.name}' borrado"), Toast.LENGTH_SHORT).show()
                     }
                 }
             }
-            .setNegativeButton(tr("Batal", "Cancel"), null)
+            .setNegativeButton(tr("Batal", "Cancelar"), null)
             .show()
     }
 
@@ -769,8 +769,8 @@ class EqualizerActivity : AppCompatActivity() {
             preampDb = AudioSettingsRepository.eqPreampDb,
             bands = AudioSettingsRepository.getAllBandParams()
         )
-        copyTextToClipboard("HiResia EQ", AutoEqParser.exportToText(profile))
-        Toast.makeText(this, tr("Konfigurasi PEQ disalin dalam format AutoEQ (.txt)", "PEQ configuration copied in AutoEQ (.txt) format"), Toast.LENGTH_SHORT).show()
+        copyTextToClipboard("Diapasón EQ", AutoEqParser.exportToText(profile))
+        Toast.makeText(this, tr("Konfigurasi PEQ disalin dalam format AutoEQ (.txt)", "Configuración de EQ copiada en formato AutoEQ (.txt)"), Toast.LENGTH_SHORT).show()
     }
 
     private fun copyTextToClipboard(label: String, text: String) {
@@ -793,13 +793,13 @@ class EqualizerActivity : AppCompatActivity() {
         }
 
         val switchBand = SwitchCompat(this).apply {
-            text = tr("Aktifkan Pita ${bandIndex + 1}", "Enable Band ${bandIndex + 1}")
+            text = tr("Aktifkan Pita ${bandIndex + 1}", "Activar banda ${bandIndex + 1}")
             isChecked = current.enabled
         }
         root.addView(switchBand)
 
         val lblType = TextView(this).apply {
-            text = tr("Tipe Filter", "Filter Type")
+            text = tr("Tipe Filter", "Tipo de filtro")
             textSize = 12f
             setPadding(0, (10 * d).toInt(), 0, (4 * d).toInt())
         }
@@ -814,7 +814,7 @@ class EqualizerActivity : AppCompatActivity() {
 
         // Frequency input + log slider (20..20000 Hz)
         val lblFreq = TextView(this).apply {
-            text = tr("Frekuensi / Fc (10 – 24000 Hz)", "Frequency / Fc (10 – 24000 Hz)")
+            text = tr("Frekuensi / Fc (10 – 24000 Hz)", "Frecuencia / Fc (10 – 24000 Hz)")
             textSize = 12f
             setPadding(0, (10 * d).toInt(), 0, (2 * d).toInt())
         }
@@ -860,7 +860,7 @@ class EqualizerActivity : AppCompatActivity() {
 
         // Gain input (-15..+15 dB)
         val lblGain = TextView(this).apply {
-            text = tr("Gain (-15.0 s/d +15.0 dB)", "Gain (-15.0 to +15.0 dB)")
+            text = tr("Gain (-15.0 s/d +15.0 dB)", "Ganancia (-15.0 a +15.0 dB)")
             textSize = 12f
             setPadding(0, (10 * d).toInt(), 0, (2 * d).toInt())
         }
@@ -887,7 +887,7 @@ class EqualizerActivity : AppCompatActivity() {
 
         // Q-Factor input (0.10..18.00) + quick pills
         val lblQ = TextView(this).apply {
-            text = "Q-Factor (0.10 – 18.00)"
+            text = "Factor Q (0.10 – 18.00)"
             textSize = 12f
             setPadding(0, (10 * d).toInt(), 0, (2 * d).toInt())
         }
@@ -920,9 +920,9 @@ class EqualizerActivity : AppCompatActivity() {
         val scroll = ScrollView(this).apply { addView(root) }
 
         MaterialAlertDialogBuilder(this)
-            .setTitle(tr("Parametric EQ — Pita ${bandIndex + 1}", "Parametric EQ — Band ${bandIndex + 1}"))
+            .setTitle(tr("Parametric EQ — Pita ${bandIndex + 1}", "EQ paramétrico — Banda ${bandIndex + 1}"))
             .setView(scroll)
-            .setPositiveButton(tr("Terapkan", "Apply")) { _, _ ->
+            .setPositiveButton(tr("Terapkan", "Aplicar")) { _, _ ->
                 val newType = EqFilterType.entries.getOrElse(spinnerType.selectedItemPosition) { current.type }
                 val newFreq = etFreq.text.toString().replace(',', '.').toFloatOrNull()?.coerceIn(10f, 24000f)
                     ?: current.freqHz
@@ -941,7 +941,7 @@ class EqualizerActivity : AppCompatActivity() {
                 AudioSettingsRepository.setBandParam(bandIndex, newParam)
                 refreshAllEqViews()
             }
-            .setNegativeButton(tr("Batal", "Cancel"), null)
+            .setNegativeButton(tr("Batal", "Cancelar"), null)
             .setOnDismissListener {
                 binding.eqGfxView.setSelectedBand(-1)
             }
@@ -954,9 +954,9 @@ class EqualizerActivity : AppCompatActivity() {
     private fun updateBalanceUi(balance: Float) {
         val pct = (abs(balance) * 100).toInt()
         val text = when {
-            abs(balance) < 0.02f -> tr("Tengah (Center 0%)", "Center (0%)")
-            balance < 0f -> tr("Kiri $pct% (L)", "Left $pct% (L)")
-            else -> tr("Kanan $pct% (R)", "Right $pct% (R)")
+            abs(balance) < 0.02f -> tr("Tengah (Center 0%)", "Centro (0%)")
+            balance < 0f -> tr("Kiri $pct% (L)", "Izquierda $pct% (I)")
+            else -> tr("Kanan $pct% (R)", "Derecha $pct% (D)")
         }
         binding.tvBalanceValue.text = text
     }
@@ -975,7 +975,7 @@ class EqualizerActivity : AppCompatActivity() {
             AudioUtilsJNI.AudioServer_setEQAutoGain(isChecked)
             Toast.makeText(
                 this,
-                if (isChecked) tr("AutoGain Aktif (Anti-Clipping)", "AutoGain Enabled (Anti-Clipping)") else tr("AutoGain Nonaktif", "AutoGain Disabled"),
+                if (isChecked) tr("AutoGain Aktif (Anti-Clipping)", "AutoGain activado (anti-saturación)") else tr("AutoGain Nonaktif", "AutoGain desactivado"),
                 Toast.LENGTH_SHORT
             ).show()
         }
@@ -1027,7 +1027,7 @@ class EqualizerActivity : AppCompatActivity() {
             refreshAllEqViews()
             Toast.makeText(
                 this,
-                tr("Equalizer PEQ, Preamp dan Balance diatur ulang ke Flat/Tengah", "PEQ Equalizer, Preamp, and Balance reset to Flat/Center"),
+                tr("Equalizer PEQ, Preamp dan Balance diatur ulang ke Flat/Tengah", "Ecualizador, preamp y balance restablecidos (plano / centro)"),
                 Toast.LENGTH_SHORT
             ).show()
         }

@@ -31,7 +31,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Audio output"
+            android:text="Salida de audio"
             android:textColor="@color/text_primary"
             android:textSize="18sp"
             android:fontFamily="sans-serif-bold" />
@@ -63,7 +63,7 @@
             android:src="@drawable/ic_close_white"
             android:background="?attr/selectableItemBackgroundBorderless"
             app:tint="@color/text_secondary"
-            android:contentDescription="Tutup" />
+            android:contentDescription="Cerrar" />
 
     </LinearLayout>
 
@@ -99,7 +99,7 @@
                 <TextView
                     android:layout_width="96dp"
                     android:layout_height="wrap_content"
-                    android:text="Audio\nSource"
+                    android:text="Origen"
                     android:textColor="@color/text_primary"
                     android:textSize="13sp"
                     android:fontFamily="sans-serif-medium"
@@ -151,7 +151,7 @@
                         android:id="@+id/tvSourcePath"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Path: /storage/emulated/0/Music/track.flac"
+                        android:text="Ruta:"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp"
                         android:lineSpacingExtra="2dp" />
@@ -179,7 +179,7 @@
                 <TextView
                     android:layout_width="96dp"
                     android:layout_height="wrap_content"
-                    android:text="Hiresia\nEngine"
+                    android:text="Motor"
                     android:textColor="@color/text_primary"
                     android:textSize="13sp"
                     android:fontFamily="sans-serif-medium"
@@ -228,7 +228,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="App version: 2.0 (C++ Engine)"
+                        android:text="Motor de audio nativo (C++)"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp" />
 
@@ -236,7 +236,7 @@
                         android:id="@+id/tvEngineInput"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Input: 44.1 kHz"
+                        android:text="Entrada: 44.1 kHz"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp"
                         android:layout_marginTop="2dp" />
@@ -245,7 +245,7 @@
                         android:id="@+id/tvEngineOutput"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Output: 44.1 kHz"
+                        android:text="Salida: 44.1 kHz"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp"
                         android:layout_marginTop="2dp" />
@@ -254,7 +254,7 @@
                         android:id="@+id/tvEngineProcessing"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Processing: Bit-Perfect Direct Pass (0 dB)"
+                        android:text="Procesamiento: Bit-Perfect directo (0 dB)"
                         android:textColor="@color/lime_primary"
                         android:textSize="12sp"
                         android:fontFamily="sans-serif-medium"
@@ -323,7 +323,7 @@
                         android:id="@+id/tvEqState"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="State: Bypassed (Bit-Perfect active)"
+                        android:text="Estado: omitido (Bit-Perfect activo)"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp" />
 
@@ -331,7 +331,7 @@
                         android:id="@+id/tvEqConfig"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Config: 10-Band Graphic EQ (Flat)"
+                        android:text="Configuración: plano"
                         android:textColor="@color/text_muted"
                         android:textSize="12sp"
                         android:layout_marginTop="2dp" />
@@ -399,7 +399,7 @@
                         android:id="@+id/tvCrossfeedState"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="State: Bypassed (Bit-Perfect active)"
+                        android:text="Estado: omitido (Bit-Perfect activo)"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp" />
 
@@ -416,7 +416,7 @@
                 <TextView
                     android:layout_width="96dp"
                     android:layout_height="wrap_content"
-                    android:text="Volume\nEngine"
+                    android:text="Volumen"
                     android:textColor="@color/text_primary"
                     android:textSize="13sp"
                     android:fontFamily="sans-serif-medium"
@@ -466,7 +466,7 @@
                         android:id="@+id/tvVolumeMode"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Mode: Bit-Perfect Locked (0.0 dB)"
+                        android:text="Modo: Bit-Perfect fijo (0.0 dB)"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp" />
 
@@ -474,7 +474,7 @@
                         android:id="@+id/tvVolumeLevel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Level: 0.0 dB (100% Unity Gain)"
+                        android:text="Nivel: 0.0 dB (100%)"
                         android:textColor="@color/lime_primary"
                         android:textSize="12sp"
                         android:fontFamily="sans-serif-medium"
@@ -493,7 +493,7 @@
                 <TextView
                     android:layout_width="96dp"
                     android:layout_height="wrap_content"
-                    android:text="Signal\nOutput"
+                    android:text="Salida"
                     android:textColor="@color/text_primary"
                     android:textSize="13sp"
                     android:fontFamily="sans-serif-medium"
@@ -537,7 +537,7 @@
                         android:id="@+id/tvOutputDriver"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Output: Hi-Res Direct Driver (Bypass OS)"
+                        android:text="Salida: controlador Hi-Res directo"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp" />
 
@@ -545,7 +545,7 @@
                         android:id="@+id/tvOutputDevice"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Device: Internal Phone Audio"
+                        android:text="Dispositivo: audio del teléfono"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp"
                         android:layout_marginTop="2dp" />
@@ -554,7 +554,7 @@
                         android:id="@+id/tvOutputRate"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Sampling Rate: 44.1 kHz"
+                        android:text="Frecuencia: 44.1 kHz"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp"
                         android:layout_marginTop="2dp" />
@@ -563,7 +563,7 @@
                         android:id="@+id/tvOutputBits"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Bits: 16 bits"
+                        android:text="Bits: 16"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp"
                         android:layout_marginTop="2dp" />
@@ -572,7 +572,7 @@
                         android:id="@+id/tvOutputChannels"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Channels: 2 (Stereo)"
+                        android:text="Canales: 2 (estéreo)"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp"
                         android:layout_marginTop="2dp" />
@@ -581,7 +581,7 @@
                         android:id="@+id/tvOutputFormat"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Format: Direct PCM"
+                        android:text="Formato: PCM directo"
                         android:textColor="@color/lime_primary"
                         android:textSize="12sp"
                         android:fontFamily="sans-serif-medium"

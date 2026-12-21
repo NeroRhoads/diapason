@@ -84,7 +84,7 @@ class LrcView @JvmOverloads constructor(
         val centerY = h / 2f
 
         if (lines.isEmpty()) {
-            canvas.drawText("♪  Bit-Perfect Audiophile Playback  ♪", centerX, centerY, emptyPaint)
+            canvas.drawText("♪  Diapasón  ♪", centerX, centerY, emptyPaint)
             return
         }
 

@@ -25,14 +25,14 @@
             android:rotation="180"
             android:background="?attr/selectableItemBackgroundBorderless"
             app:tint="@color/text_primary"
-            android:contentDescription="Kembali" />
+            android:contentDescription="Atrás" />
 
         <TextView
             android:id="@+id/tvVolumeSettingsTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Sistem Volume Audiophile"
+            android:text="Sistema de volumen"
             android:textColor="@color/text_primary"
             android:textSize="19sp"
             android:fontFamily="sans-serif-bold"
@@ -48,7 +48,7 @@
             android:gravity="center"
             android:paddingStart="14dp"
             android:paddingEnd="14dp"
-            android:text="Panel Volume"
+            android:text="Panel de volumen"
             android:textColor="@color/on_accent"
             android:textSize="12sp"
             android:fontFamily="sans-serif-bold" />
@@ -90,7 +90,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="STATUS MESIN VOLUME AKTIF"
+                        android:text="ESTADO DEL VOLUMEN"
                         android:textColor="@color/lime_primary"
                         android:textSize="11sp"
                         android:fontFamily="sans-serif-bold"
@@ -111,7 +111,7 @@
                     android:id="@+id/tvActiveVolumeModeTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Volume Sistem Internal (Bit-Perfect 0.0 dB)"
+                    android:text="Volumen interno (Bit-Perfect 0.0 dB)"
                     android:textColor="@color/text_primary"
                     android:textSize="16sp"
                     android:fontFamily="sans-serif-bold"
@@ -121,7 +121,7 @@
                     android:id="@+id/tvActiveVolumeDetail"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Mode: Otomatis • Batas Aman DAC: 80% • Langkah: 1.0 dB"
+                    android:text="Modo: automático • Límite del DAC: 80% • Paso: 1.0 dB"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp"
                     android:layout_marginTop="4dp" />
@@ -133,7 +133,7 @@
                 android:id="@+id/tvSubSectionVolControl"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="1. KONTROL &amp; TOMBOL VOLUME"
+                android:text="1. CONTROLES Y BOTONES DE VOLUMEN"
                 android:textColor="@color/lime_primary"
                 android:textSize="12sp"
                 android:fontFamily="sans-serif-bold"
@@ -173,7 +173,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Mode Kontrol Volume"
+                            android:text="Modo de volumen"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp"
                             android:fontFamily="sans-serif-medium" />
@@ -182,7 +182,7 @@
                             android:id="@+id/tvVolumeModeDesc"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Otomatis (DAC = Perangkat Keras, Internal = Perangkat Lunak)"
+                            android:text="Automático (DAC = hardware, interno = software)"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp"
                             android:layout_marginTop="2dp" />
@@ -225,7 +225,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Langkah Perubahan Volume"
+                            android:text="Tamaño del paso de volumen"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp"
                             android:fontFamily="sans-serif-medium" />
@@ -234,7 +234,7 @@
                             android:id="@+id/tvVolumeStepDbDesc"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="1.0 dB per langkah (Standar Audiofil)"
+                            android:text="1.0 dB por paso (estándar audiófilo)"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp"
                             android:layout_marginTop="2dp" />
@@ -276,7 +276,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Kendali Tombol Volume Fisik"
+                            android:text="Botones de volumen del teléfono"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp"
                             android:fontFamily="sans-serif-medium" />
@@ -284,7 +284,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Gunakan tombol volume fisik ponsel untuk mengatur volume USB DAC atau DSP secara langsung"
+                            android:text="Los botones de volumen del teléfono controlan directamente el volumen del DAC USB o del DSP"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp"
                             android:layout_marginTop="2dp" />
@@ -327,7 +327,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Tutup Otomatis Panel Volume"
+                            android:text="Ocultar panel de volumen"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp"
                             android:fontFamily="sans-serif-medium" />
@@ -335,7 +335,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Sembunyikan jendela kontrol volume secara otomatis setelah 2,5 detik tidak disentuh"
+                            android:text="Oculta el panel de volumen tras 2.5 segundos sin usarlo"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp"
                             android:layout_marginTop="2dp" />
@@ -359,7 +359,7 @@
                 android:id="@+id/tvSubSectionVolHardware"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="2. VOLUME PERANGKAT KERAS (USB DAC)"
+                android:text="2. VOLUMEN POR HARDWARE (DAC USB)"
                 android:textColor="@color/lime_primary"
                 android:textSize="12sp"
                 android:fontFamily="sans-serif-bold"
@@ -399,7 +399,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Kurva Volume Perangkat Keras DAC"
+                            android:text="Curva de volumen del DAC"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp"
                             android:fontFamily="sans-serif-medium" />
@@ -408,7 +408,7 @@
                             android:id="@+id/tvHardwareVolumeCurveDesc"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Linear dB Bawaan (Presisi Asli DAC)"
+                            android:text="dB lineales (precisión del DAC)"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp"
                             android:layout_marginTop="2dp" />
@@ -450,7 +450,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Batas Aman Volume DAC (Maks. 80%)"
+                            android:text="Límite de seguridad del DAC (máx. 80%)"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp"
                             android:fontFamily="sans-serif-medium" />
@@ -458,7 +458,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Batasi puncak volume DAC pada 80% untuk melindungi pendengaran dan IEM sensitif. Matikan untuk membuka batas penuh 100% (0.0 dB)."
+                            android:text="Limita el volumen del DAC al 80% para cuidar tu oído y los IEM sensibles. Apágalo para llegar al 100% (0.0 dB)."
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp"
                             android:layout_marginTop="2dp" />
@@ -501,7 +501,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Sinkronisasi Paksa Volume DAC"
+                            android:text="Forzar sincronía de volumen del DAC"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp"
                             android:fontFamily="sans-serif-medium" />
@@ -509,7 +509,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Kirim penguatan kanal Kiri, Kanan, dan Utama secara bersamaan apabila suara DAC terasa berat sebelah"
+                            android:text="Envía a la vez el volumen izquierdo, derecho y general si el DAC suena desbalanceado"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp"
                             android:layout_marginTop="2dp" />
@@ -552,7 +552,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Kendali Volume Saat Layar Mati (Android 12+)"
+                            android:text="Volumen con pantalla apagada (Android 12+)"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp"
                             android:fontFamily="sans-serif-medium" />
@@ -560,7 +560,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Jaga agar tombol volume fisik ponsel tetap merespons pengaturan USB DAC ketika layar mati"
+                            android:text="Los botones de volumen siguen controlando el DAC USB con la pantalla apagada"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp"
                             android:layout_marginTop="2dp" />
@@ -584,7 +584,7 @@
                 android:id="@+id/tvSubSectionVolDsp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="3. PEMROSESAN &amp; NORMALISASI SUARA"
+                android:text="3. PROCESAMIENTO Y NORMALIZACIÓN"
                 android:textColor="@color/lime_primary"
                 android:textSize="12sp"
                 android:fontFamily="sans-serif-bold"
@@ -623,7 +623,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Kurva Volume Perangkat Lunak"
+                            android:text="Curva de volumen por software"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp"
                             android:fontFamily="sans-serif-medium" />
@@ -632,7 +632,7 @@
                             android:id="@+id/tvVolumeCurveDesc"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Logaritmik (-96 dB hingga 0 dB)"
+                            android:text="Logarítmica (-96 dB a 0 dB)"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp"
                             android:layout_marginTop="2dp" />
@@ -674,7 +674,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Penghalus Kuantisasi (TPDF Dithering)"
+                            android:text="Dithering TPDF"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp"
                             android:fontFamily="sans-serif-medium" />
@@ -682,7 +682,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Pertahankan detail suara mikro saat volume perangkat lunak atau ekualiser aktif (otomatis dilewati saat Bit-Perfect)"
+                            android:text="Conserva los detalles finos cuando el volumen por software o el EQ están activos (no se usa en Bit-Perfect)"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp"
                             android:layout_marginTop="2dp" />
@@ -726,7 +726,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Normalisasi Kenyaringan (ReplayGain)"
+                            android:text="Normalización de volumen (ReplayGain)"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp"
                             android:fontFamily="sans-serif-medium" />
@@ -735,7 +735,7 @@
                             android:id="@+id/tvReplayGainDesc"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Nonaktif • Penguatan Awal +0.0 dB"
+                            android:text="Apagado • Preamp +0.0 dB"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp"
                             android:layout_marginTop="2dp" />

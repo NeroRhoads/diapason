@@ -17,16 +17,16 @@ import java.util.Locale
 import kotlin.math.pow
 
 enum class VolumeControlMode(val id: Int, val title: String) {
-    AUTO(0, "Auto (Hardware jika DAC, Software jika Internal)"),
-    HARDWARE(1, "Hardware Volume Control"),
-    SOFTWARE(2, "Software Volume Control"),
-    NO_CONTROL(3, "No Volume Control")
+    AUTO(0, "Automático (hardware con DAC, software en el teléfono)"),
+    HARDWARE(1, "Volumen por hardware"),
+    SOFTWARE(2, "Volumen por software"),
+    NO_CONTROL(3, "Sin control de volumen")
 }
 
 enum class VolumeCurve(val id: Int, val title: String) {
-    LINEAR(0, "Linear"),
-    CUBIC(1, "Perseptual (Cubic)"),
-    LOG_DB(2, "Logarithmic (-96 dB ke 0 dB)")
+    LINEAR(0, "Lineal"),
+    CUBIC(1, "Perceptual (cúbica)"),
+    LOG_DB(2, "Logarítmica (-96 dB a 0 dB)")
 }
 
 enum class EffectiveVolumeType {
@@ -37,9 +37,9 @@ enum class EffectiveVolumeType {
 }
 
 enum class DsdModeOption(val id: Int, val title: String, val description: String) {
-    DSD_TO_PCM(0, "DSD to PCM conversion", "Konversi bitstream DSD ke high-res PCM (EQ & DSP dapat digunakan)"),
-    DOP(1, "DoP (DSD over PCM)", "Kirim DSD dibungkus frame PCM v1.1 (Marker 0x05/0xFA) [Standar DAC]"),
-    NATIVE_DSD(2, "Native DSD", "Kirim bitstream 1-bit DSD murni langsung ke chip DAC")
+    DSD_TO_PCM(0, "Conversión de DSD a PCM", "Convierte el DSD a PCM de alta resolución (permite usar EQ y DSP)"),
+    DOP(1, "DoP (DSD sobre PCM)", "Envía el DSD dentro de PCM (DoP 1.1) [estándar]"),
+    NATIVE_DSD(2, "DSD nativo", "Envía el DSD de 1 bit directo al chip del DAC")
 }
 
 object AudioSettingsRepository {
@@ -181,21 +181,21 @@ object AudioSettingsRepository {
 
         return when {
             isUsbConnected && usbEx && bitPerfect ->
-                "Source → Bit-Perfect → USB Exclusive Driver → DAC"
+                "Origen → Bit-Perfect → Controlador USB exclusivo → DAC"
             isUsbConnected && usbEx ->
-                "Source → USB Exclusive Driver → DAC"
+                "Origen → Controlador USB exclusivo → DAC"
             isUsbConnected && bitPerfect ->
-                "Source → Bit-Perfect → Android USB Audio → DAC"
+                "Origen → Bit-Perfect → Audio USB de Android → DAC"
             isUsbConnected ->
-                "Source → Android USB Audio → DAC"
+                "Origen → Audio USB de Android → DAC"
             hiRes && bitPerfect ->
-                "Source → Bit-Perfect → Hi-Res Direct Driver → Internal Audio"
+                "Origen → Bit-Perfect → Controlador Hi-Res → Teléfono"
             hiRes ->
-                "Source → Hi-Res Direct Driver → Internal Audio"
+                "Origen → Controlador Hi-Res → Teléfono"
             bitPerfect ->
-                "Source → Bit-Perfect → Android Audio → Internal Audio"
+                "Origen → Bit-Perfect → Audio de Android → Teléfono"
             else ->
-                "Source → Android System Mixer → Internal Audio"
+                "Origen → Mezclador de Android → Teléfono"
         }
     }
 
@@ -639,16 +639,16 @@ object AudioSettingsRepository {
 
     fun formatDecibel(vol: Float, isHardware: Boolean, minRaw: Int = 0, maxRaw: Int = 0): String {
         if (isHardware && maxRaw > minRaw) {
-            if (vol <= 0.0001f) return "-∞ dB (Mute)"
+            if (vol <= 0.0001f) return "-∞ dB (silencio)"
             val mapped = applyHardwareVolumeCurve(vol)
             val raw = minRaw + (mapped * (maxRaw - minRaw))
             val db = raw * 0.00390625f // 1/256.0 dB format (UAC standard)
             return String.format(Locale.US, "%+.1f dB", db)
         }
-        if (vol <= 0.0001f) return "-∞ dB (Mute)"
+        if (vol <= 0.0001f) return "-∞ dB (silencio)"
         if (vol >= 0.999f) return "-0.0 dB"
         val gain = calculateCurvedGain(vol)
-        if (gain <= 1.0e-5f) return "-∞ dB (Mute)"
+        if (gain <= 1.0e-5f) return "-∞ dB (silencio)"
         val db = 20.0 * Math.log10(gain.toDouble())
         return String.format(Locale.US, "%.1f dB", db)
     }
@@ -709,8 +709,17 @@ object AudioSettingsRepository {
             if (::prefs.isInitialized) prefs.edit().putString(KEY_APP_LANGUAGE, clean).apply()
         }
 
+    // Diapasón: permitir descargar letras de LRCLIB (solo al abrir el panel de letras).
+    var isOnlineLyricsEnabled: Boolean
+        get() = if (::prefs.isInitialized) prefs.getBoolean("key_online_lyrics", true) else true
+        set(value) {
+            if (::prefs.isInitialized) prefs.edit().putBoolean("key_online_lyrics", value).apply()
+        }
+
+    // Diapasón: la interfaz siempre está en español. El modo "en" del original
+    // ahora contiene los textos en español.
     val isEnglish: Boolean
-        get() = appLanguage == "en"
+        get() = true
 
     // Deprecated backward-compatibility alias
     var accentColorIndex: Int
@@ -727,17 +736,17 @@ object AudioSettingsRepository {
         return when (paletteIndex) {
             PALETTE_D_OBSIDIAN_GOLD -> {
                 ColorPaletteScheme(
-                    name = "Obsidian Gold",
-                    bg = android.graphics.Color.parseColor("#161617"),
-                    surface = android.graphics.Color.parseColor("#1E1E20"),
-                    surface2 = android.graphics.Color.parseColor("#2A2A2C"),
-                    line = android.graphics.Color.parseColor("#2E2E30"),
-                    line2 = android.graphics.Color.parseColor("#4A4A4D"),
-                    text = android.graphics.Color.parseColor("#F5F5F7"),
-                    muted = android.graphics.Color.parseColor("#9E9EA3"),
-                    accent = android.graphics.Color.parseColor("#F3EAC3"),
-                    onAccent = android.graphics.Color.parseColor("#14130F"),
-                    page = android.graphics.Color.parseColor("#161617")
+                    name = "Acero",
+                    bg = android.graphics.Color.parseColor("#111315"),
+                    surface = android.graphics.Color.parseColor("#1C2023"),
+                    surface2 = android.graphics.Color.parseColor("#292E33"),
+                    line = android.graphics.Color.parseColor("#2A2F34"),
+                    line2 = android.graphics.Color.parseColor("#3A4147"),
+                    text = android.graphics.Color.parseColor("#EDEFF0"),
+                    muted = android.graphics.Color.parseColor("#A4ACB2"),
+                    accent = android.graphics.Color.parseColor("#6DB3FF"),
+                    onAccent = android.graphics.Color.parseColor("#0B1A2B"),
+                    page = android.graphics.Color.parseColor("#111315")
                 )
             }
             PALETTE_C_AEGEAN -> {

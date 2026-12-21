@@ -23,12 +23,20 @@ object LiveLyricsManager {
 
     private val lyricsMemoryCache = ConcurrentHashMap<Long, List<LyricLine>>()
 
+    /** Archivo permanente de la letra: se identifica por la ruta de la canción, no por el ID de la base de datos. */
+    private fun savedLyricsFile(context: Context, track: AudioTrack): File {
+        val dir = File(context.filesDir, "letras").apply { if (!exists()) mkdirs() }
+        val key = (track.path.ifBlank { "${track.title}|${track.artist}" }).hashCode().toUInt().toString(16)
+        return File(dir, "$key.lrc")
+    }
+
     /**
      * Loads lyrics with high-priority local/offline check, and background online LRCLIB query.
      */
     fun loadLyrics(
         context: Context,
         track: AudioTrack,
+        allowNetwork: Boolean = true,
         onLoaded: (trackId: Long, lyrics: List<LyricLine>) -> Unit
     ): List<LyricLine> {
         // 1. In-memory cache
@@ -37,10 +45,9 @@ object LiveLyricsManager {
             return cached
         }
 
-        // 2. Disk cache (.lrc in cacheDir/lyrics)
+        // 2. Letras guardadas por Diapasón (memoria permanente de la app, no la caché)
         try {
-            val cacheDir = File(context.cacheDir, "lyrics").apply { if (!exists()) mkdirs() }
-            val cacheFile = File(cacheDir, "${track.id}.lrc")
+            val cacheFile = savedLyricsFile(context, track)
             if (cacheFile.exists() && cacheFile.length() > 0) {
                 val parsed = parseLrcContent(cacheFile.readText())
                 if (parsed.isNotEmpty()) {
@@ -123,8 +130,12 @@ object LiveLyricsManager {
             return curated
         }
 
-        // 6. Online fetching via LRCLIB (Real synchronized vocal pronunciation)
-        val initialPlaceholder = listOf(LyricLine(0L, "♫ Memuat lirik lagu... ♫"))
+        // 6. Descarga desde LRCLIB: solo con el panel de letras abierto y si está permitido
+        if (!com.hiresia.audioplayer.repository.AudioSettingsRepository.isOnlineLyricsEnabled) {
+            return listOf(LyricLine(0L, "♫ No hay letra guardada para esta canción ♫"))
+        }
+        val initialPlaceholder = listOf(LyricLine(0L, "♫ Cargando letra... ♫"))
+        if (!allowNetwork) return initialPlaceholder
         CoroutineScope(Dispatchers.IO).launch {
             val cleanTitle = cleanSongTitle(track.title)
             val cleanArtist = cleanArtistName(track.artist)
@@ -135,19 +146,18 @@ object LiveLyricsManager {
                 fetched != null && fetched.syncedLyrics.isNotBlank() -> {
                     // Cache to disk
                     try {
-                        val cacheDir = File(context.cacheDir, "lyrics").apply { if (!exists()) mkdirs() }
-                        File(cacheDir, "${track.id}.lrc").writeText(fetched.syncedLyrics)
+                        savedLyricsFile(context, track).writeText(fetched.syncedLyrics)
                     } catch (_: Exception) {}
                     parseLrcContent(fetched.syncedLyrics)
                 }
                 fetched != null && fetched.isInstrumental -> {
-                    listOf(LyricLine(0L, "♫ Lagu Instrumental (Tanpa Vokal) ♫"))
+                    listOf(LyricLine(0L, "♫ Instrumental ♫"))
                 }
                 fetched != null && fetched.plainLyrics.isNotBlank() -> {
                     parsePlainLyrics(fetched.plainLyrics, track.durationMs)
                 }
                 else -> {
-                    listOf(LyricLine(0L, "♫ Lirik belum tersedia untuk lagu ini ♫"))
+                    listOf(LyricLine(0L, "♫ No hay letra para esta canción ♫"))
                 }
             }
 
@@ -191,7 +201,7 @@ object LiveLyricsManager {
             titleLower.contains("pulang pagi") -> getPulangPagiLyrics()
             else -> null
         }
-        return curated ?: listOf(LyricLine(0L, "♫ Memuat lirik lagu... ♫"))
+        return curated ?: listOf(LyricLine(0L, "♫ Cargando letra... ♫"))
     }
 
     /* -------------------------------------------------------------
@@ -330,7 +340,7 @@ object LiveLyricsManager {
                 requestMethod = "GET"
                 connectTimeout = 4000
                 readTimeout = 6000
-                setRequestProperty("User-Agent", "HiresiaAudioplayer/1.0 (https://github.com/hiresia/audioplayer)")
+                setRequestProperty("User-Agent", "Diapason/${com.hiresia.audioplayer.BuildConfig.VERSION_NAME} (https://github.com/NeroRhoads)")
                 setRequestProperty("Accept", "application/json")
             }
             if (conn.responseCode == 200) {

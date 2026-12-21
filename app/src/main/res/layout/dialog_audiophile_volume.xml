@@ -23,7 +23,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Kontrol Volume"
+                android:text="Control de volumen"
                 android:textColor="@color/text_primary"
                 android:textSize="18sp"
                 android:fontFamily="sans-serif-bold" />
@@ -49,7 +49,7 @@
             android:layout_marginEnd="6dp"
             android:background="@drawable/bg_button_step"
             android:gravity="center"
-            android:text="Trim L/R"
+            android:text="Ajuste I/D"
             android:textColor="@color/lime_primary"
             android:textSize="11sp"
             android:fontFamily="sans-serif-bold"
@@ -62,7 +62,7 @@
             android:src="@android:drawable/ic_menu_close_clear_cancel"
             android:background="?attr/selectableItemBackgroundBorderless"
             app:tint="@color/text_secondary"
-            android:contentDescription="Tutup" />
+            android:contentDescription="Cerrar" />
 
     </LinearLayout>
 
@@ -88,7 +88,7 @@
             android:id="@+id/tvVolumePercentSub"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Level: 100% • Kurva Logaritmik (-96 dB)"
+            android:text="Nivel: 100% • Curva logarítmica (-96 dB)"
             android:textColor="@color/text_secondary"
             android:textSize="12sp"
             android:layout_marginTop="2dp" />
@@ -118,7 +118,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="-∞ dB (Bisu)"
+            android:text="-∞ dB (Silencio)"
             android:textColor="@color/text_secondary"
             android:textSize="11sp" />
 
@@ -126,7 +126,7 @@
             android:id="@+id/tvVolumeMaxLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="0.0 dB (Maks.)"
+            android:text="0.0 dB (Máx.)"
             android:textColor="@color/text_secondary"
             android:textSize="11sp" />
 
@@ -146,7 +146,7 @@
             android:layout_weight="1"
             android:background="@drawable/bg_button_step"
             android:gravity="center"
-            android:text="BISU"
+            android:text="SILENCIO"
             android:textColor="@color/text_primary"
             android:textSize="12sp"
             android:fontFamily="sans-serif-medium"
@@ -212,7 +212,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Trim L/R Hardware DAC"
+                android:text="Ajuste I/D del DAC"
                 android:textColor="@color/text_primary"
                 android:textSize="12sp"
                 android:fontFamily="sans-serif-medium" />
@@ -221,7 +221,7 @@
                 android:id="@+id/tvHwBalanceValue"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Tengah (0 dB)"
+                android:text="Centro (0 dB)"
                 android:textColor="@color/lime_primary"
                 android:textSize="11sp"
                 android:fontFamily="sans-serif-bold" />
@@ -263,7 +263,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Mode Bit-Perfect Aktif: Software volume dinonaktifkan (0.0 dB) demi kemurnian bit 100%. Atur level suara pada knob/potentiometer fisik DAC atau Amp Anda."
+            android:text="Modo Bit-Perfect activo: el volumen por software está apagado (0.0 dB) para no alterar la señal. Ajusta el volumen en tu DAC o amplificador."
             android:textColor="@color/text_primary"
             android:textSize="11sp"
             android:lineSpacingExtra="2dp" />

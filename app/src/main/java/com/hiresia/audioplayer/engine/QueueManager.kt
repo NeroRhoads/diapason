@@ -108,7 +108,7 @@ object QueueManager {
         if (tracks.isEmpty()) return
 
         val wasEmpty = _groups.value.isEmpty()
-        val groupName = "Lagu pilihan"
+        val groupName = "Canciones elegidas"
         val taggedTracks = tracks.map { it.copy(originGroupName = groupName) }
 
         val currentList = _groups.value.toMutableList()

@@ -46,10 +46,10 @@ class HiresiaApplication : Application() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "Hiresia Bit-Perfect Audio Playback",
+                "Reproducción",
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "High-Resolution and Bit-Perfect USB Audio Playback Service"
+                description = "Controles de reproducción de Diapasón"
                 setShowBadge(false)
             }
             val manager = getSystemService(NotificationManager::class.java)

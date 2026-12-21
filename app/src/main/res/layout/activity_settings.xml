@@ -25,13 +25,13 @@
             android:rotation="180"
             android:background="?attr/selectableItemBackgroundBorderless"
             app:tint="@color/text_primary"
-            android:contentDescription="Kembali" />
+            android:contentDescription="Atrás" />
 
         <TextView
             android:id="@+id/tvSettingsTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Pengaturan"
+            android:text="Ajustes"
             android:textColor="@color/text_primary"
             android:textSize="20sp"
             android:fontFamily="sans-serif-bold"
@@ -65,7 +65,7 @@
                 android:id="@+id/tvSectionPustaka"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="PUSTAKA MUSIK"
+                android:text="BIBLIOTECA"
                 android:textColor="@color/lime_primary"
                 android:textSize="12sp"
                 android:fontFamily="sans-serif-bold"
@@ -85,7 +85,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Folder Musik Terdaftar"
+                    android:text="Carpetas de música registradas"
                     android:textColor="@color/text_primary"
                     android:textSize="15sp" />
 
@@ -93,7 +93,7 @@
                     android:id="@+id/tvFolderCount"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="3 folder"
+                    android:text="3 carpetas"
                     android:textColor="@color/text_secondary"
                     android:textSize="14sp" />
 
@@ -119,7 +119,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Pindai Ulang Pustaka"
+                    android:text="Volver a escanear biblioteca"
                     android:textColor="@color/text_primary"
                     android:textSize="15sp" />
 
@@ -151,14 +151,14 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Sembunyikan Audio Berdurasi Pendek"
+                        android:text="Ocultar audios cortos"
                         android:textColor="@color/text_primary"
                         android:textSize="15sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Abaikan rekaman singkat seperti nada dering atau suara notifikasi"
+                        android:text="Ignora clips cortos como tonos de llamada o de notificación"
                         android:textColor="@color/text_muted"
                         android:textSize="11sp"
                         android:layout_marginTop="2dp" />
@@ -189,7 +189,7 @@
                 android:id="@+id/tvSectionPemutaran"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="PEMUTARAN &amp; EFEK AUDIO"
+                android:text="REPRODUCCIÓN Y EFECTOS"
                 android:textColor="@color/lime_primary"
                 android:textSize="12sp"
                 android:fontFamily="sans-serif-bold"
@@ -216,14 +216,14 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Putar Tanpa Jeda (Gapless)"
+                        android:text="Reproducción sin pausas"
                         android:textColor="@color/text_primary"
                         android:textSize="15sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Sambung pergantian antarlagu secara mulus tanpa jeda hening"
+                        android:text="Pasa de una canción a otra sin silencios"
                         android:textColor="@color/text_muted"
                         android:textSize="11sp"
                         android:layout_marginTop="2dp" />
@@ -232,6 +232,50 @@
 
                 <androidx.appcompat.widget.SwitchCompat
                     android:id="@+id/switchGapless"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    app:thumbTint="@color/switch_thumb_selector"
+                    app:trackTint="@color/switch_track_selector" />
+
+            </LinearLayout>
+
+            <!-- Diapasón: descargar letras -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="54dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:paddingEnd="12dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Descargar letras"
+                        android:textColor="@color/text_primary"
+                        android:textSize="15sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Busca en LRCLIB la letra que no esté guardada, solo al abrir la letra. Ya descargadas funcionan sin Internet."
+                        android:textColor="@color/text_muted"
+                        android:textSize="11sp"
+                        android:layout_marginTop="2dp" />
+
+                </LinearLayout>
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/switchOnlineLyrics"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:checked="true"
@@ -253,7 +297,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Ekualiser &amp; Pemrosesan DSP"
+                    android:text="Ecualizador y DSP"
                     android:textColor="@color/text_primary"
                     android:textSize="15sp" />
 
@@ -287,7 +331,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Pengatur Waktu Tidur"
+                    android:text="Temporizador"
                     android:textColor="@color/text_primary"
                     android:textSize="15sp" />
 
@@ -295,7 +339,7 @@
                     android:id="@+id/tvSleepTimer"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Mati"
+                    android:text="Apagado"
                     android:textColor="@color/text_secondary"
                     android:textSize="14sp" />
 
@@ -322,7 +366,7 @@
                 android:id="@+id/tvSectionAudio"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="DRIVER &amp; KELUARAN AUDIO HI-RES"
+                android:text="CONTROLADOR Y SALIDA HI-RES"
                 android:textColor="@color/lime_primary"
                 android:textSize="12sp"
                 android:fontFamily="sans-serif-bold"
@@ -349,7 +393,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Mode Bit-Perfect (Jalur Murni)"
+                        android:text="Modo Bit-Perfect (ruta directa)"
                         android:textColor="@color/text_primary"
                         android:textSize="15sp"
                         android:fontFamily="sans-serif-medium" />
@@ -357,7 +401,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Kirim data audio 100% murni tanpa perubahan (lewati DSP, EQ, dan volume perangkat lunak)"
+                        android:text="Envía el audio sin ningún cambio (sin DSP, EQ ni volumen por software)"
                         android:textColor="@color/text_muted"
                         android:textSize="11sp"
                         android:layout_marginTop="2dp" />
@@ -394,7 +438,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Driver Hi-Res Langsung (Lewati Sistem)"
+                        android:text="Controlador Hi-Res directo (sin pasar por Android)"
                         android:textColor="@color/text_primary"
                         android:textSize="15sp"
                         android:fontFamily="sans-serif-medium" />
@@ -402,7 +446,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Lewati pencampur AudioFlinger Android 48 kHz melalui jalur AAudio HAL eksklusif"
+                        android:text="Evita el mezclador de 48 kHz de Android usando la ruta exclusiva de AAudio"
                         android:textColor="@color/text_muted"
                         android:textSize="11sp"
                         android:layout_marginTop="2dp" />
@@ -441,7 +485,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Gunakan DoP / DSD Murni Bila Didukung"
+                        android:text="Usar DoP / DSD nativo si el DAC lo admite"
                         android:textColor="@color/text_primary"
                         android:textSize="14sp"
                         android:fontFamily="sans-serif-medium" />
@@ -449,7 +493,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Gunakan keluaran DoP atau DSD murni jika audio internal mendukung. Jika dimatikan, DSD diubah ke PCM agar ekualiser dan DSP dapat digunakan."
+                        android:text="Usa DoP o DSD nativo si el DAC lo admite. Apagado, el DSD se convierte a PCM para poder usar EQ y DSP."
                         android:textColor="@color/text_muted"
                         android:textSize="11sp"
                         android:lineSpacingExtra="2dp"
@@ -487,7 +531,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Mode Eksklusif USB DAC"
+                        android:text="Modo exclusivo del DAC USB"
                         android:textColor="@color/text_primary"
                         android:textSize="15sp"
                         android:fontFamily="sans-serif-medium" />
@@ -495,7 +539,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Kirim aliran audio langsung ke perangkat keras USB DAC dan bisukan suara notifikasi ponsel"
+                        android:text="Envía el audio directo al DAC USB y silencia las notificaciones del teléfono"
                         android:textColor="@color/text_muted"
                         android:textSize="11sp"
                         android:layout_marginTop="2dp" />
@@ -534,7 +578,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Mode Pemutaran DSD (USB DAC)"
+                        android:text="Modo de reproducción DSD (DAC USB)"
                         android:textColor="@color/text_primary"
                         android:textSize="14sp"
                         android:fontFamily="sans-serif-medium" />
@@ -543,7 +587,7 @@
                         android:id="@+id/tvUsbDsdModeDesc"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="DoP (DSD di Atas PCM) [Standar DAC]"
+                        android:text="DoP (DSD sobre PCM) [estándar]"
                         android:textColor="@color/lime_primary"
                         android:textSize="12sp"
                         android:layout_marginTop="2dp" />
@@ -551,7 +595,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Pilih metode pengiriman DSD sesuai dukungan perangkat keras USB DAC (Konversi ke PCM, DoP, atau DSD Murni)"
+                        android:text="Elige cómo enviar DSD a tu DAC USB (DSD a PCM, DoP o DSD nativo)"
                         android:textColor="@color/text_muted"
                         android:textSize="11sp"
                         android:layout_marginTop="2dp" />
@@ -589,7 +633,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Blokir USB HID"
+                        android:text="Bloquear USB HID"
                         android:textColor="@color/text_primary"
                         android:textSize="14sp"
                         android:fontFamily="sans-serif-medium" />
@@ -597,7 +641,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Putus jalur sinyal kontrol USB HID agar pemicu palsu tidak membuka asisten suara secara tiba-tiba"
+                        android:text="Bloquea las señales de control USB HID para que el DAC no abra el asistente de voz por error"
                         android:textColor="@color/text_muted"
                         android:textSize="11sp"
                         android:lineSpacingExtra="2dp"
@@ -629,7 +673,7 @@
                     android:id="@+id/tvSectionPipeline"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="JALUR PEMROSESAN AUDIO AKTIF"
+                    android:text="PROCESAMIENTO DE AUDIO ACTIVO"
                     android:textColor="@color/lime_primary"
                     android:textSize="10sp"
                     android:fontFamily="sans-serif-bold"
@@ -639,7 +683,7 @@
                     android:id="@+id/tvPipelineChainPreview"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Source → Bit-Perfect → Hi-Res Direct Driver → Internal Audio"
+                    android:text="Origen → Bit-Perfect → Controlador Hi-Res → Teléfono"
                     android:textColor="@color/text_primary"
                     android:textSize="12sp"
                     android:fontFamily="monospace"
@@ -672,7 +716,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="SISTEM VOLUME AUDIOPHILE"
+                    android:text="SISTEMA DE VOLUMEN"
                     android:textColor="@color/lime_primary"
                     android:textSize="13sp"
                     android:fontFamily="sans-serif-bold"
@@ -702,7 +746,7 @@
                 android:id="@+id/tvSectionTampilan"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="TAMPILAN ANTARMUKA"
+                android:text="APARIENCIA"
                 android:textColor="@color/lime_primary"
                 android:textSize="12sp"
                 android:fontFamily="sans-serif-bold"
@@ -731,7 +775,7 @@
                     android:id="@+id/tvThemeDesc"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Gelap"
+                    android:text="Oscuro"
                     android:textColor="@color/text_secondary"
                     android:textSize="14sp" />
 
@@ -757,7 +801,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Palet Warna"
+                    android:text="Tema de color"
                     android:textColor="@color/text_primary"
                     android:textSize="15sp" />
 
@@ -765,7 +809,7 @@
                     android:id="@+id/tvAccentColorDesc"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Zest Terang"
+                    android:text="Cítrico claro"
                     android:textColor="@color/lime_primary"
                     android:textSize="14sp"
                     android:fontFamily="sans-serif-medium" />
@@ -793,7 +837,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Bahasa Aplikasi"
+                    android:text="Idioma"
                     android:textColor="@color/text_primary"
                     android:textSize="15sp" />
 
@@ -801,7 +845,7 @@
                     android:id="@+id/tvLanguageDesc"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Bahasa Indonesia"
+                    android:text="Español"
                     android:textColor="@color/lime_primary"
                     android:textSize="14sp"
                     android:fontFamily="sans-serif-medium" />
@@ -829,7 +873,7 @@
                 android:id="@+id/tvSectionDukungan"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="DUKUNGAN &amp; MASUKAN"
+                android:text="SOPORTE"
                 android:textColor="@color/lime_primary"
                 android:textSize="12sp"
                 android:fontFamily="sans-serif-bold"
@@ -850,7 +894,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Laporkan Bug &amp; Saran"
+                    android:text="Reportar un error"
                     android:textColor="@color/text_primary"
                     android:textSize="15sp" />
 
@@ -858,7 +902,7 @@
                     android:id="@+id/tvReportFeedbackDesc"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Kirim Masukan"
+                    android:text="Enviar comentarios"
                     android:textColor="@color/lime_primary"
                     android:textSize="14sp"
                     android:fontFamily="sans-serif-medium" />
@@ -886,7 +930,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Dukung Pengembang 😄"
+                    android:text="Apoyar al desarrollador"
                     android:textColor="@color/text_primary"
                     android:textSize="15sp" />
 
@@ -913,7 +957,7 @@
                 android:id="@+id/tvSectionTentang"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="TENTANG APLIKASI"
+                android:text="ACERCA DE LA APP"
                 android:textColor="@color/lime_primary"
                 android:textSize="12sp"
                 android:fontFamily="sans-serif-bold"
@@ -934,7 +978,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="GitHub &amp; Pembaruan"
+                    android:text="GitHub y actualizaciones"
                     android:textColor="@color/text_primary"
                     android:textSize="15sp" />
 
@@ -942,7 +986,7 @@
                     android:id="@+id/tvGithubReleasesDesc"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Rilis"
+                    android:text="Versiones"
                     android:textColor="@color/lime_primary"
                     android:textSize="14sp"
                     android:fontFamily="sans-serif-medium" />
@@ -970,7 +1014,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Lisensi Open-Source"
+                    android:text="Licencias de código abierto"
                     android:textColor="@color/text_primary"
                     android:textSize="15sp" />
 
@@ -988,7 +1032,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Hiresia v1.0.0\nMesin Audio Native Hi-Res Bit-Perfect\nDikembangkan oleh RyntDev · Lisensi MIT"
+                android:text="Diapasón"
                 android:textColor="@color/text_muted"
                 android:textSize="13sp"
                 android:lineSpacingExtra="4dp" />

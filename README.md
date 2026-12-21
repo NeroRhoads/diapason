@@ -1,85 +1,26 @@
-<div align="center">
+# Diapasón
 
-# Hiresia
+Reproductor de música para Android con salida **Bit-Perfect** a DAC USB: la canción llega al DAC tal como está en el archivo, sin pasar por la mezcla de Android.
 
-**Standalone Bit-Perfect Hi-Res Audio Player for Android**
+## Qué hace
 
-Powered by a custom **C++20 NDK native audio engine** (`libusbaudioengine.so`) with direct **UAC1/UAC2 USB DAC** output, **AAudio Exclusive HAL**, native lossless & **DSD/DoP 1.1** decoders, and **64-bit DSP**.
+- Controlador USB propio (UAC1/UAC2) con sincronización al reloj del DAC.
+- PCM hasta 384 kHz, FLAC, WAV, ALAC, WavPack, MP3, OGG y DSD (DoP, nativo o convertido a PCM).
+- Volumen por hardware del DAC, con límite de seguridad opcional.
+- Ecualizador paramétrico de 10 bandas (64 bits), importación de AutoEQ, Crossfeed y ReplayGain.
+- Letras sincronizadas: tocar una línea salta a esa parte de la canción.
+- Interfaz en español, sin anuncios ni cuentas.
 
-<p>
-  <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 8.0+" />
-  <img src="https://img.shields.io/badge/Engine-C%2B%2B20%20NDK-00599C?style=flat-square&logo=cplusplus&logoColor=white" alt="C++20 NDK" />
-  <img src="https://img.shields.io/badge/Audio-Bit--Perfect%20UAC1%2FUAC2-F3EAC3?style=flat-square&labelColor=161617" alt="Bit-Perfect UAC1/UAC2" />
-  <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License" />
-</p>
+## Internet
 
-<br />
+La app solo se conecta para buscar letras en [LRCLIB](https://lrclib.net) y únicamente cuando abres la letra de una canción que no la tiene guardada. Lo descargado se queda en el teléfono. Se puede apagar en **Ajustes > Descargar letras**.
 
-<img src="docs/screenshots/hero-showcase.png" alt="Hiresia Obsidian Gold UI Showcase" width="100%" />
+## Compilar
 
-</div>
+GitHub Actions compila en cada cambio a `main` y publica `Diapason.apk` en el release `apk-ultima`. La firma sale de los Secrets `KEYSTORE_BASE64` y `KEYSTORE_PASSWORD`.
 
----
+## Créditos
 
-## What it does
+Diapasón es una versión modificada de [Hiresia](https://github.com/RyntDev/hiresia), de RyntDev, publicada con Licencia MIT. El aviso original se conserva en [LICENSE](LICENSE).
 
-- **Bit-Perfect C++20 Audio Engine** — Bypasses the Android AudioFlinger mixer and software DSP when Bit-Perfect mode is enabled, sending bit-exact PCM/DSD streams straight to your DAC.
-- **Direct USB Audio Class Driver (`UAC1` & `UAC2`)** — Custom userspace native USB driver over Android USB Host / Linux `usbdevfs` with isochronous transfers, automatic hotplug detection, debounced detach recovery, and hardware Feature Unit volume (`UAC_SET_CUR`).
-- **Direct AAudio Exclusive HAL** — Low-latency exclusive output path for internal DACs and wired headphones with automatic stream recovery on route transitions.
-- **Native Lossless & Hi-Res Decoders** — Native C/C++ decoding for **FLAC, WAV, ALAC (MP4/M4A), WavPack (PCM/Float/DSD), TTA, DSD (DSF/DFF), Ogg Vorbis, and MP3**, plus a high-precision windowed **Sinc Resampler**.
-- **DSD & DoP 1.1 Engine** — Choose between **Native DSD**, **DoP 1.1** (`0x05/0xFA` markers), or high-precision FIR **DSD-to-PCM** decimation.
-- **64-Bit Audiophile DSP Suite** — 10-band Orfanidis symmetrical Parametric EQ (`-15 dB` to `+15 dB`) with AutoEQ text import, dynamic **AutoGain** anti-clipping, Bauer / Chu-Moy **Binaural Crossfeed**, Channel Balance, **TPDF Dither**, and **ReplayGain**.
-- **Audiophile Volume System** — Hardware DAC, Software, Auto, and Fixed line-out modes with Linear, Perceptual Cubic, and Logarithmic (`-96 dB` to `0 dB`) curves plus built-in DAC hearing safety limits.
-- **Signal Path Inspector & Stereo VU Meter** — Real-time audio pipeline bottom sheet and LED bargraph stereo VU meter (`VUMeterView`).
-- **Fast SQLite Library & Live Lyrics** — Indexed SQLite library (`Folder`, `Song`, `Album`, `Artist`, `Genre`, `Composer`, `Playlist`), album-grouped Queue, Sleep Timer, Lockscreen `MediaSession`, Home Widget, and HTTPS synced lyrics via [LRCLIB](https://lrclib.net/).
-- **Obsidian Gold UI & Instant Bilingual Support** — Ships with **Obsidian Gold (Dark)**, **Zest Light**, and **Aegean Light** palettes plus instant in-app **English ↔ Bahasa Indonesia** switching.
-
-> For the complete technical breakdown of every module and setting, see **[FEATURES.md](FEATURES.md)**.
-
----
-
-## Tech & Build
-
-**Stack:** Kotlin + AndroidX / ViewBinding + Jetpack Media3 + Glide on top of a custom **C++20 NDK** engine (`libusbaudioengine.so`) targeting `arm64-v8a`, `armeabi-v7a`, and `x86_64` (`minSdk 26`, `targetSdk 34`).
-
-### Prerequisites
-- **JDK 17** (or compatible JDK for Gradle 8.7)
-- **Android SDK 34** + **Android NDK** + **CMake 3.22.1**
-
-### Build from Source
-
-```bash
-git clone https://github.com/RyntDev/hiresia.git
-cd hiresia
-./gradlew assembleDebug
-```
-
-*(On Windows PowerShell: `.\gradlew.bat assembleDebug`)*
-
----
-
-## Documentation
-
-- **[FEATURES.md](FEATURES.md)** — Full feature specification across engine, decoders, DSP, volume system, and UI
-- **[CHANGELOG.md](CHANGELOG.md)** — Version history and release notes
-- **[THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)** — Open-source attributions & license texts (ALAC, WavPack 5.7.0, `dr_libs`, `stb_vorbis`, AndroidX, Glide)
-- **[SECURITY.md](SECURITY.md)** — Offline-first privacy policy and private vulnerability reporting
-
----
-
-## Privacy & Network
-
-Hiresia works **100% offline** for local audio playback with **zero accounts, analytics, or telemetry**. `android:usesCleartextTraffic="false"` is enforced app-wide. When you request online synced lyrics, `LiveLyricsManager` sends only the track **title**, **artist**, and **duration** over HTTPS to [LRCLIB](https://lrclib.net/).
-
----
-
-## Feedback & Support
-
-- **Found a bug or have an idea?** Open a [GitHub Issue](../../issues) or submit a private report (with optional screenshots/audio samples up to 10 MB, no GitHub account needed) via the **[Bug Report & Feedback Form](https://docs.google.com/forms/d/e/1FAIpQLSfe809fZb4Sg_37t5HjpQ0gW2WjYzNYuhyE4QPkKRHKc0DDBw/viewform)**.
-- **Support Development:** [Support RyntDev on SociaBuzz](https://sociabuzz.com/rynodev/tribe)
-
----
-
-## License
-
-Licensed under the **[MIT License](LICENSE)** — Copyright (c) 2026 RyntDev (Hiresia).
+Las bibliotecas de terceros (ALAC, WavPack, dr_libs, stb_vorbis, AndroidX, Media3, Glide) y sus licencias están en [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).

@@ -826,7 +826,7 @@ object MediaRepository {
 
     suspend fun importFromUris(context: Context, uris: List<Uri>): List<AudioTrack> = withContext(Dispatchers.IO) {
         val db = HiresiaLibraryDatabase.getInstance(context)
-        val defaultFolderId = db.addOrGetFolderSearch("content://imported", "Lagu Impor (SAF)", isSaf = true)
+        val defaultFolderId = db.addOrGetFolderSearch("content://imported", "Canciones importadas", isSaf = true)
 
         val imported = mutableListOf<AudioTrack>()
         for (uri in uris) {
@@ -862,9 +862,9 @@ object MediaRepository {
         if (physicalPath != null) {
             val dir = File(physicalPath)
             if (dir.exists() && dir.isDirectory) {
-                val friendlyName = dir.name.ifBlank { "Folder Musik" }
+                val friendlyName = dir.name.ifBlank { "Carpeta de música" }
                 val isNewFolder = dir.absolutePath !in existingPaths
-                onProgress?.invoke(friendlyName, "Menyiapkan folder...", 0)
+                onProgress?.invoke(friendlyName, "Preparando carpeta...", 0)
                 val folder = addLibraryFolder(context, dir.absolutePath, friendlyName, isSaf = false)
                 val folderTracks = mutableListOf<AudioTrack>()
                 scanPhysicalDirectoryRecursive(dir, folder.id, folderTracks) { curFile, count ->
@@ -876,7 +876,7 @@ object MediaRepository {
                     }
                     return@withContext emptyList()
                 }
-                onProgress?.invoke(friendlyName, "Menyimpan ke pustaka...", folderTracks.size)
+                onProgress?.invoke(friendlyName, "Guardando en la biblioteca...", folderTracks.size)
                 db.syncFolderSongs(folder.id, folderTracks)
                 return@withContext folderTracks
             }
@@ -885,7 +885,7 @@ object MediaRepository {
         val treeRoot = DocumentFile.fromTreeUri(context, treeUri) ?: return@withContext emptyList()
         val friendlyName = treeRoot.name ?: "SAF Folder"
         val isNewSafFolder = treeUri.toString() !in existingPaths
-        onProgress?.invoke(friendlyName, "Menyiapkan folder SAF...", 0)
+        onProgress?.invoke(friendlyName, "Preparando carpeta...", 0)
         val folder = addLibraryFolder(context, treeUri.toString(), friendlyName, isSaf = true)
 
         val folderTracks = mutableListOf<AudioTrack>()
@@ -899,14 +899,14 @@ object MediaRepository {
             }
             return@withContext emptyList()
         }
-        onProgress?.invoke(friendlyName, "Menyimpan ke pustaka...", folderTracks.size)
+        onProgress?.invoke(friendlyName, "Guardando en la biblioteca...", folderTracks.size)
         db.syncFolderSongs(folder.id, folderTracks)
         folderTracks
     }
 
     fun saveCustomTracks(context: Context, tracks: List<AudioTrack>) {
         val db = HiresiaLibraryDatabase.getInstance(context)
-        val defaultFolderId = db.addOrGetFolderSearch("content://imported", "Lagu Impor (SAF)", isSaf = true)
+        val defaultFolderId = db.addOrGetFolderSearch("content://imported", "Canciones importadas", isSaf = true)
         db.syncFolderSongs(defaultFolderId, tracks)
     }
 

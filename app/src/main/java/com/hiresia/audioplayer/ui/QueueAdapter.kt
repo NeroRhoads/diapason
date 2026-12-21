@@ -298,7 +298,7 @@ class QueueGroupAdapter(
 
             binding.tvGroupTitle.text = AppLanguageManager.translateString(group.name)
             binding.tvGroupTitle.isSelected = true
-            val typeStr = if (group.type == QueueGroupType.PLAYLIST) "Playlist" else AppLanguageManager.tr("Lagu", "Songs")
+            val typeStr = if (group.type == QueueGroupType.PLAYLIST) "Playlist" else AppLanguageManager.tr("Lagu", "Canciones")
             binding.tvGroupSubtitle.text = "$typeStr • ${AppLanguageManager.formatSongsCount(group.trackCount)}"
 
             // Chevron rotation
@@ -354,7 +354,7 @@ class QueueGroupAdapter(
                     binding.btnAddSongToGroup.visibility = View.VISIBLE
                     binding.btnAddSongToGroup.text = AppLanguageManager.tr(
                         "+ Tampilkan $remaining lagu lainnya (${group.tracks.size} total)",
-                        "+ Show $remaining more songs (${group.tracks.size} total)"
+                        "+ Mostrar $remaining canciones más (${group.tracks.size} en total)"
                     )
                     binding.btnAddSongToGroup.setOnClickListener {
                         val cur = boundGroup ?: group

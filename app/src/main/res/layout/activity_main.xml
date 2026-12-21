@@ -59,7 +59,7 @@
                                 android:id="@+id/tvHomeGreeting"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Selamat malam"
+                                android:text="Buenas noches"
                                 android:textColor="@color/text_secondary"
                                 android:textSize="13sp"
                                 android:fontFamily="sans-serif-medium" />
@@ -68,7 +68,7 @@
                                 android:id="@+id/tvHeaderPlaylist"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Beranda"
+                                android:text="Inicio"
                                 android:textColor="@color/text_primary"
                                 android:textSize="30sp"
                                 android:fontFamily="sans-serif-black"
@@ -90,7 +90,7 @@
                                 android:background="?attr/selectableItemBackgroundBorderless"
                                 android:scaleType="centerInside"
                                 app:tint="@color/text_primary"
-                                android:contentDescription="Pengaturan" />
+                                android:contentDescription="Ajustes" />
 
                         </FrameLayout>
 
@@ -154,7 +154,7 @@
                                     android:id="@+id/tvHeroMixTitle"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:text="Pilih Lagu"
+                                    android:text="Elige una canción"
                                     android:textColor="#FFFFFF"
                                     android:textSize="23sp"
                                     android:maxLines="2"
@@ -170,7 +170,7 @@
                                     android:id="@+id/tvHeroMixArtists"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:text="Artis"
+                                    android:text="Artistas"
                                     android:textColor="#F0F4EF"
                                     android:textSize="13sp"
                                     android:maxLines="1"
@@ -217,7 +217,7 @@
                                             android:id="@+id/tvHeroMixPlayText"
                                             android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
-                                            android:text="Putar"
+                                            android:text="Reproducir"
                                             android:textColor="#142318"
                                             android:textSize="14sp"
                                             android:fontFamily="sans-serif-bold"
@@ -303,7 +303,7 @@
                                     android:id="@+id/tvQuickDisukaiTitle"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="Lagu Disukai"
+                                    android:text="Favoritas"
                                     android:textColor="#182018"
                                     android:textSize="17sp"
                                     android:fontFamily="sans-serif-black" />
@@ -312,7 +312,7 @@
                                     android:id="@+id/tvQuickDisukaiSub"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="Semua favoritmu di satu tempat"
+                                    android:text="Todas tus favoritas en un solo lugar"
                                     android:textColor="#2A221C"
                                     android:textSize="12.5sp"
                                     android:fontFamily="sans-serif-medium"
@@ -355,7 +355,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Terakhir diputar"
+                            android:text="Escuchadas recientemente"
                             android:textColor="@color/text_primary"
                             android:textSize="19sp"
                             android:fontFamily="sans-serif-black" />
@@ -383,7 +383,7 @@
                                 android:id="@+id/tvSeeAllTerakhir"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Lihat semua"
+                                android:text="Ver todo"
                                 android:textColor="@color/text_primary"
                                 android:textSize="13sp"
                                 android:fontFamily="sans-serif-bold" />
@@ -413,7 +413,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Album"
+                            android:text="Álbumes"
                             android:textColor="@color/text_primary"
                             android:textSize="19sp"
                             android:fontFamily="sans-serif-black" />
@@ -441,7 +441,7 @@
                                 android:id="@+id/tvSeeAllAlbum"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Lihat semua"
+                                android:text="Ver todo"
                                 android:textColor="@color/text_primary"
                                 android:textSize="13sp"
                                 android:fontFamily="sans-serif-bold" />
@@ -471,7 +471,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Artis"
+                            android:text="Artistas"
                             android:textColor="@color/text_primary"
                             android:textSize="19sp"
                             android:fontFamily="sans-serif-black" />
@@ -499,7 +499,7 @@
                                 android:id="@+id/tvSeeAllArtis"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Lihat semua"
+                                android:text="Ver todo"
                                 android:textColor="@color/text_primary"
                                 android:textSize="13sp"
                                 android:fontFamily="sans-serif-bold" />
@@ -529,7 +529,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Playlist"
+                            android:text="Listas"
                             android:textColor="@color/text_primary"
                             android:textSize="19sp"
                             android:fontFamily="sans-serif-black" />
@@ -542,7 +542,7 @@
                             android:gravity="center"
                             android:paddingStart="16dp"
                             android:paddingEnd="16dp"
-                            android:text="+ Baru"
+                            android:text="+ Nueva"
                             android:textColor="@color/on_accent"
                             android:textSize="13sp"
                             android:fontFamily="sans-serif-bold"
@@ -591,7 +591,7 @@
                                 android:id="@+id/tvEmptyPlaylistTitle"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Belum ada playlist"
+                                android:text="Aún no hay listas"
                                 android:textColor="@color/text_primary"
                                 android:textSize="16sp"
                                 android:fontFamily="sans-serif-bold" />
@@ -600,7 +600,7 @@
                                 android:id="@+id/tvEmptyPlaylistSub"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Buat playlist pertamamu dari lagu di pustaka."
+                                android:text="Crea tu primera lista con canciones de tu biblioteca."
                                 android:textColor="@color/text_secondary"
                                 android:textSize="12.5sp"
                                 android:layout_marginTop="2dp" />
@@ -673,7 +673,7 @@
                         android:src="@drawable/ic_chevron_right"
                         android:rotation="180"
                         app:tint="@color/text_primary"
-                        android:contentDescription="Kembali" />
+                        android:contentDescription="Atrás" />
 
                     <View
                         android:layout_width="0dp"
@@ -687,7 +687,7 @@
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:src="@android:drawable/ic_menu_more"
                         app:tint="@color/text_primary"
-                        android:contentDescription="Menu Playlist" />
+                        android:contentDescription="Menú de la lista" />
 
                 </LinearLayout>
 
@@ -729,7 +729,7 @@
                             android:id="@+id/tvPlaylistDetailTitle"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Playlist 1"
+                            android:text="Lista 1"
                             android:textColor="@color/text_primary"
                             android:textSize="24sp"
                             android:fontFamily="sans-serif-bold"
@@ -740,7 +740,7 @@
                             android:id="@+id/tvPlaylistDetailStats"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="6 lagu · 22 menit"
+                            android:text="6 canciones · 22 min"
                             android:textColor="@color/text_secondary"
                             android:textSize="14sp"
                             android:layout_marginTop="6dp" />
@@ -772,7 +772,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="40dp"
                             android:background="@drawable/bg_pill_lime"
-                            android:text="Putar"
+                            android:text="Reproducir"
                             android:drawableStart="@drawable/ic_play_small"
                             android:drawablePadding="6dp"
                             android:textColor="@color/on_accent"
@@ -795,7 +795,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="40dp"
                             android:background="@drawable/bg_pill_dark"
-                            android:text="Acak"
+                            android:text="Aleatorio"
                             android:drawableStart="@drawable/ic_shuffle_small"
                             android:drawablePadding="6dp"
                             android:textColor="@color/text_primary"
@@ -818,7 +818,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="40dp"
                             android:background="@drawable/bg_pill_dark"
-                            android:text="Tambah lagu"
+                            android:text="Agregar canciones"
                             android:drawableStart="@drawable/ic_add_small"
                             android:drawablePadding="6dp"
                             android:textColor="@color/text_primary"
@@ -878,13 +878,13 @@
                         android:src="@drawable/ic_chevron_right"
                         android:rotation="180"
                         app:tint="@color/text_primary"
-                        android:contentDescription="Kembali" />
+                        android:contentDescription="Atrás" />
 
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Antrean"
+                        android:text="Cola"
                         android:textColor="@color/text_primary"
                         android:textSize="22sp"
                         android:fontFamily="sans-serif-bold"
@@ -894,7 +894,7 @@
                         android:id="@+id/btnClearAllQueue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Hapus semua"
+                        android:text="Borrar todo"
                         android:textColor="@color/text_secondary"
                         android:textSize="13sp"
                         android:fontFamily="sans-serif-medium"
@@ -929,7 +929,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Antrean kosong"
+                            android:text="La cola está vacía"
                             android:textColor="@color/text_primary"
                             android:textSize="20sp"
                             android:fontFamily="sans-serif-bold"
@@ -938,7 +938,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Tambahkan lagu atau grup playlist untuk diputar berikutnya."
+                            android:text="Agrega canciones o listas para reproducir después."
                             android:textColor="@color/text_secondary"
                             android:textSize="14sp"
                             android:gravity="center" />
@@ -966,7 +966,7 @@
                                 android:id="@+id/tvHeaderNowPlayingQueue"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="SEDANG DIPUTAR"
+                                android:text="REPRODUCIENDO"
                                 android:textColor="@color/lime_primary"
                                 android:textSize="12sp"
                                 android:fontFamily="sans-serif-bold"
@@ -1003,7 +1003,7 @@
                                         android:id="@+id/tvQueueNowPlayingTitle"
                                         android:layout_width="match_parent"
                                         android:layout_height="wrap_content"
-                                        android:text="Midnight Drive"
+                                        android:text="Canción"
                                         android:textColor="@color/lime_primary"
                                         android:textSize="15sp"
                                         android:fontFamily="sans-serif-bold"
@@ -1018,7 +1018,7 @@
                                         android:id="@+id/tvQueueNowPlayingSubtitle"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
-                                        android:text="Nara Vale · dari Playlist A"
+                                        android:text="Artista · de Lista A"
                                         android:textColor="@color/text_secondary"
                                         android:textSize="12sp"
                                         android:fontFamily="sans-serif-medium"
@@ -1035,7 +1035,7 @@
                                 android:id="@+id/tvHeaderNextQueue"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="BERIKUTNYA"
+                                android:text="A CONTINUACIÓN"
                                 android:textColor="@color/lime_primary"
                                 android:textSize="12sp"
                                 android:fontFamily="sans-serif-bold"
@@ -1072,7 +1072,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="48dp"
                             android:background="@drawable/bg_pill_lime"
-                            android:text="+ Tambah antrean"
+                            android:text="+ Agregar a la cola"
                             android:textColor="@color/on_accent"
                             android:textSize="15sp"
                             android:fontFamily="sans-serif-bold"
@@ -1124,12 +1124,12 @@
                         android:src="@drawable/ic_chevron_right"
                         android:rotation="180"
                         app:tint="@color/text_primary"
-                        android:contentDescription="Kembali" />
+                        android:contentDescription="Atrás" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Disukai"
+                        android:text="Favoritas"
                         android:textColor="@color/text_primary"
                         android:textSize="26sp"
                         android:fontFamily="sans-serif-bold"
@@ -1141,7 +1141,7 @@
                     android:id="@+id/tvDisukaiCount"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="0 lagu"
+                    android:text="0 canciones"
                     android:textColor="@color/text_secondary"
                     android:textSize="14sp"
                     android:fontFamily="sans-serif-medium"
@@ -1172,7 +1172,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="42dp"
                             android:background="@drawable/bg_pill_lime"
-                            android:text="Putar"
+                            android:text="Reproducir"
                             android:drawableStart="@drawable/ic_play_small"
                             android:drawablePadding="6dp"
                             android:textColor="@color/on_accent"
@@ -1195,7 +1195,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="42dp"
                             android:background="@drawable/bg_pill_dark"
-                            android:text="Tambah ke antrean"
+                            android:text="Agregar a la cola"
                             android:drawableStart="@drawable/ic_add_small"
                             android:drawablePadding="6dp"
                             android:textColor="@color/text_primary"
@@ -1249,7 +1249,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Belum ada lagu disukai"
+                            android:text="Aún no hay favoritas"
                             android:textColor="@color/text_primary"
                             android:textSize="18sp"
                             android:fontFamily="sans-serif-bold"
@@ -1258,7 +1258,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Sentuh ikon hati pada pemutar lagu untuk menambahkan ke daftar ini."
+                            android:text="Toca el corazón en el reproductor para agregar canciones aquí."
                             android:textColor="@color/text_secondary"
                             android:textSize="14sp"
                             android:gravity="center" />
@@ -1299,13 +1299,13 @@
                         android:src="@drawable/ic_chevron_right"
                         android:rotation="180"
                         app:tint="@color/text_primary"
-                        android:contentDescription="Kembali" />
+                        android:contentDescription="Atrás" />
 
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Terakhir"
+                        android:text="Recientes"
                         android:textColor="@color/text_primary"
                         android:textSize="26sp"
                         android:fontFamily="sans-serif-bold"
@@ -1315,7 +1315,7 @@
                         android:id="@+id/btnClearTerakhirHistory"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Hapus riwayat"
+                        android:text="Borrar historial"
                         android:textColor="@color/text_secondary"
                         android:textSize="14sp"
                         android:fontFamily="sans-serif-medium"
@@ -1356,7 +1356,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Belum ada riwayat"
+                            android:text="Aún no hay historial"
                             android:textColor="@color/text_primary"
                             android:textSize="18sp"
                             android:fontFamily="sans-serif-bold"
@@ -1365,7 +1365,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Lagu yang kamu putar akan tercatat di sini."
+                            android:text="Aquí se guardarán las canciones que escuches."
                             android:textColor="@color/text_secondary"
                             android:textSize="14sp"
                             android:gravity="center" />
@@ -1406,12 +1406,12 @@
                         android:src="@drawable/ic_chevron_right"
                         android:rotation="180"
                         app:tint="@color/text_primary"
-                        android:contentDescription="Kembali" />
+                        android:contentDescription="Atrás" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Playlist baru"
+                        android:text="Lista nueva"
                         android:textColor="@color/text_primary"
                         android:textSize="24sp"
                         android:fontFamily="sans-serif-bold"
@@ -1457,7 +1457,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Nama playlist"
+                            android:text="Nombre de la lista"
                             android:textColor="@color/text_secondary"
                             android:textSize="13sp"
                             android:fontFamily="sans-serif-medium"
@@ -1471,7 +1471,7 @@
                             android:background="@drawable/bg_search_input"
                             android:paddingStart="16dp"
                             android:paddingEnd="16dp"
-                            android:hint="Contoh: Lagu malam"
+                            android:hint="Ejemplo: Para la noche"
                             android:textColorHint="@color/text_secondary"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp"
@@ -1509,7 +1509,7 @@
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="Tambah lagu"
+                                    android:text="Agregar canciones"
                                     android:textColor="@color/text_primary"
                                     android:textSize="15sp"
                                     android:fontFamily="sans-serif-bold" />
@@ -1518,7 +1518,7 @@
                                     android:id="@+id/tvNewPlaylistTracksSubtitle"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="Belum ada lagu dipilih"
+                                    android:text="No hay canciones seleccionadas"
                                     android:textColor="@color/text_secondary"
                                     android:textSize="13sp"
                                     android:layout_marginTop="2dp" />
@@ -1544,7 +1544,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="52dp"
                             android:background="@drawable/bg_pill_lime"
-                            android:text="Buat playlist"
+                            android:text="Crear lista"
                             android:textColor="@color/on_accent"
                             android:textSize="15sp"
                             android:fontFamily="sans-serif-bold"
@@ -1592,7 +1592,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Pustaka"
+                            android:text="Biblioteca"
                             android:textColor="@color/text_primary"
                             android:textSize="26sp"
                             android:fontFamily="sans-serif-bold" />
@@ -1601,7 +1601,7 @@
                             android:id="@+id/tvLibraryStats"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="248 lagu · 14 jam"
+                            android:text="248 canciones · 14 h"
                             android:textColor="@color/text_secondary"
                             android:textSize="13sp"
                             android:layout_marginTop="2dp" />
@@ -1631,7 +1631,7 @@
                             android:id="@+id/tvTambahFolderText"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Pindai folder"
+                            android:text="Escanear carpeta"
                             android:textColor="@color/on_accent"
                             android:textSize="13sp"
                             android:fontFamily="sans-serif-medium"
@@ -1647,7 +1647,7 @@
                         android:src="@drawable/ic_sun_theme"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         app:tint="@color/text_primary"
-                        android:contentDescription="Pengaturan" />
+                        android:contentDescription="Ajustes" />
 
                 </LinearLayout>
 
@@ -1682,7 +1682,7 @@
                             android:paddingStart="18dp"
                             android:paddingEnd="18dp"
                             android:layout_marginEnd="8dp"
-                            android:text="Lagu" />
+                            android:text="Canciones" />
 
                         <TextView
                             android:id="@+id/chipTabAlbum"
@@ -1697,7 +1697,7 @@
                             android:paddingStart="18dp"
                             android:paddingEnd="18dp"
                             android:layout_marginEnd="8dp"
-                            android:text="Album"
+                            android:text="Álbumes"
                             android:visibility="gone" />
 
                         <TextView
@@ -1713,7 +1713,7 @@
                             android:paddingStart="18dp"
                             android:paddingEnd="18dp"
                             android:layout_marginEnd="8dp"
-                            android:text="Artis"
+                            android:text="Artistas"
                             android:visibility="gone" />
 
                         <TextView
@@ -1728,7 +1728,7 @@
                             android:singleLine="true"
                             android:paddingStart="18dp"
                             android:paddingEnd="18dp"
-                            android:text="Folder" />
+                            android:text="Carpetas" />
 
                     </LinearLayout>
 
@@ -1759,7 +1759,7 @@
                         android:layout_height="match_parent"
                         android:layout_weight="1"
                         android:background="@null"
-                        android:hint="Cari judul atau artis"
+                        android:hint="Buscar título o artista"
                         android:textColorHint="@color/text_secondary"
                         android:textColor="@color/text_primary"
                         android:textSize="14sp"
@@ -1808,13 +1808,13 @@
                             android:rotation="180"
                             android:background="?attr/selectableItemBackgroundBorderless"
                             app:tint="@color/lime_primary"
-                            android:contentDescription="Kembali" />
+                            android:contentDescription="Atrás" />
 
                         <TextView
                             android:id="@+id/tvFolderBackLabel"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Kembali"
+                            android:text="Atrás"
                             android:textColor="@color/lime_primary"
                             android:textSize="13sp"
                             android:fontFamily="sans-serif-bold"
@@ -1862,7 +1862,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Cari"
+                    android:text="Buscar"
                     android:textColor="@color/text_primary"
                     android:textSize="26sp"
                     android:fontFamily="sans-serif-bold"
@@ -1891,7 +1891,7 @@
                         android:layout_height="match_parent"
                         android:layout_weight="1"
                         android:background="@null"
-                        android:hint="Cari lagu, artis, atau album..."
+                        android:hint="Busca canciones, artistas o álbumes..."
                         android:textColorHint="@color/text_secondary"
                         android:textColor="@color/text_primary"
                         android:textSize="14sp"
@@ -1976,7 +1976,7 @@
                     android:scrollHorizontally="true"
                     android:focusable="true"
                     android:focusableInTouchMode="true"
-                    android:text="Pilih Lagu untuk Diputar" />
+                    android:text="Elige una canción para reproducir" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -1994,7 +1994,7 @@
                         android:textSize="12sp"
                         android:singleLine="true"
                         android:ellipsize="end"
-                        android:text="Hiresia Audio" />
+                        android:text="Diapasón" />
 
                     <LinearLayout
                         android:id="@+id/layoutMiniBadge"
@@ -2037,7 +2037,7 @@
                 android:src="@drawable/ic_play_black"
                 app:tint="@color/on_accent"
                 android:scaleType="centerInside"
-                android:contentDescription="Play/Pause" />
+                android:contentDescription="Reproducir o pausar" />
 
         </LinearLayout>
 
@@ -2082,7 +2082,7 @@
                     android:id="@+id/tvNavBeranda"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Beranda"
+                    android:text="Inicio"
                     android:textColor="#142318"
                     android:textSize="13sp"
                     android:fontFamily="sans-serif-bold"
@@ -2112,7 +2112,7 @@
                     android:id="@+id/tvNavAntrean"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Antrean"
+                    android:text="Cola"
                     android:textColor="#142318"
                     android:textSize="13sp"
                     android:fontFamily="sans-serif-bold"
@@ -2143,7 +2143,7 @@
                     android:id="@+id/tvNavCari"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Cari"
+                    android:text="Buscar"
                     android:textColor="#142318"
                     android:textSize="13sp"
                     android:fontFamily="sans-serif-bold"
@@ -2174,7 +2174,7 @@
                     android:id="@+id/tvNavPustaka"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Pustaka"
+                    android:text="Biblioteca"
                     android:textColor="#142318"
                     android:textSize="13sp"
                     android:fontFamily="sans-serif-bold"
@@ -2237,7 +2237,7 @@
                 android:src="@drawable/ic_chevron_down"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 app:tint="@color/text_primary"
-                android:contentDescription="Tutup" />
+                android:contentDescription="Cerrar" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -2250,7 +2250,7 @@
                     android:id="@+id/tvNowPlayingSubHeader"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Sedang diputar dari"
+                    android:text="Reproduciendo desde"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp"
                     android:fontFamily="sans-serif-medium" />
@@ -2259,7 +2259,7 @@
                     android:id="@+id/tvNowPlayingPlaylistOrigin"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Playlist A"
+                    android:text="Lista A"
                     android:textColor="@color/text_primary"
                     android:textSize="15sp"
                     android:fontFamily="sans-serif-bold" />
@@ -2273,7 +2273,7 @@
                 android:src="@drawable/ic_more_vert"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 app:tint="@color/text_primary"
-                android:contentDescription="Menu" />
+                android:contentDescription="Menú" />
 
         </LinearLayout>
 
@@ -2334,7 +2334,7 @@
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="LIRIK"
+                                android:text="LETRA"
                                 android:textColor="@color/lime_primary"
                                 android:textSize="11sp"
                                 android:fontFamily="sans-serif-black"
@@ -2343,7 +2343,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="✕ Tutup"
+                                android:text="✕ Cerrar"
                                 android:textColor="@color/text_muted"
                                 android:textSize="11sp"
                                 android:fontFamily="sans-serif-medium" />
@@ -2380,7 +2380,7 @@
                             android:id="@+id/tvNowPlayingTitle"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Midnight Drive"
+                            android:text="Canción"
                             android:textColor="@color/text_primary"
                             android:textSize="24sp"
                             android:fontFamily="sans-serif-black"
@@ -2396,7 +2396,7 @@
                             android:id="@+id/tvNowPlayingArtist"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Nara Vale"
+                            android:text="Artista"
                             android:textColor="@color/text_secondary"
                             android:textSize="15sp"
                             android:fontFamily="sans-serif-medium"
@@ -2413,7 +2413,7 @@
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:src="@drawable/ic_heart_outline"
                         app:tint="@color/lime_primary"
-                        android:contentDescription="Sukai Lagu" />
+                        android:contentDescription="Favorita" />
 
                 </LinearLayout>
 
@@ -2455,7 +2455,7 @@
                             android:id="@+id/tvAudioOutputInfo"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Output: Internal"
+                            android:text="Salida: teléfono"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp"
                             android:fontFamily="sans-serif-medium"
@@ -2555,7 +2555,7 @@
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:scaleType="centerInside"
                         app:tint="@color/lime_primary"
-                        android:contentDescription="Previous" />
+                        android:contentDescription="Anterior" />
 
                     <!-- Huge Circular Lime Play/Pause Button -->
                     <ImageButton
@@ -2568,7 +2568,7 @@
                         app:tint="@color/on_accent"
                         android:layout_marginStart="36dp"
                         android:layout_marginEnd="36dp"
-                        android:contentDescription="Play/Pause" />
+                        android:contentDescription="Reproducir o pausar" />
 
                     <ImageButton
                         android:id="@+id/btnNowPlayingNext"
@@ -2578,7 +2578,7 @@
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:scaleType="centerInside"
                         app:tint="@color/lime_primary"
-                        android:contentDescription="Next" />
+                        android:contentDescription="Siguiente" />
 
                     <!-- Hidden legacy shuffle button for binding compatibility -->
                     <ImageButton
@@ -2705,7 +2705,7 @@
                             android:id="@+id/tvNowPlayingRepeatText"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Ulangi"
+                            android:text="Repetir"
                             android:textColor="@color/text_primary"
                             android:textSize="12sp"
                             android:fontFamily="sans-serif-bold"
@@ -2741,7 +2741,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Antrean"
+                            android:text="Cola"
                             android:textColor="@color/text_primary"
                             android:textSize="12sp"
                             android:fontFamily="sans-serif-bold"

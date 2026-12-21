@@ -27,14 +27,14 @@
             android:rotation="180"
             android:background="?attr/selectableItemBackgroundBorderless"
             app:tint="@color/text_primary"
-            android:contentDescription="Kembali" />
+            android:contentDescription="Atrás" />
 
         <TextView
             android:id="@+id/tvTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Equalizer 64-bit PEQ"
+            android:text="Ecualizador paramétrico de 64 bits"
             android:textColor="@color/text_primary"
             android:textSize="22sp"
             android:fontFamily="sans-serif-bold"
@@ -105,7 +105,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Mode Bit-Perfect Aktif"
+                        android:text="Modo Bit-Perfect activo"
                         android:textColor="@color/lime_primary"
                         android:textSize="13sp"
                         android:fontFamily="sans-serif-bold" />
@@ -113,7 +113,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Nyalakan switch Equalizer untuk menerapkan 64-bit Parametric EQ dan efek DSP."
+                        android:text="Enciende el ecualizador para aplicar el EQ paramétrico y los efectos DSP de 64 bits."
                         android:textColor="@color/text_secondary"
                         android:textSize="11sp"
                         android:layout_marginTop="2dp" />
@@ -175,7 +175,7 @@
                         android:singleLine="true"
                         android:paddingStart="16dp"
                         android:paddingEnd="16dp"
-                        android:text="Vokal"
+                        android:text="Voz"
                         android:textColor="@color/text_primary"
                         android:textSize="13sp"
                         android:fontFamily="sans-serif-medium"
@@ -235,7 +235,7 @@
                         android:singleLine="true"
                         android:paddingStart="16dp"
                         android:paddingEnd="16dp"
-                        android:text="Kustom"
+                        android:text="Personalizado"
                         android:textColor="@color/text_primary"
                         android:textSize="13sp"
                         android:fontFamily="sans-serif-medium"
@@ -263,7 +263,7 @@
                     android:layout_weight="1"
                     android:layout_marginEnd="6dp"
                     android:background="@drawable/bg_pill_dark"
-                    android:text="Import AutoEQ"
+                    android:text="Importar AutoEQ"
                     android:textAllCaps="false"
                     android:textSize="12sp"
                     android:fontFamily="sans-serif-bold"
@@ -286,7 +286,7 @@
                     android:layout_marginStart="3dp"
                     android:layout_marginEnd="3dp"
                     android:background="@drawable/bg_pill_dark"
-                    android:text="Simpan Preset"
+                    android:text="Guardar preajuste"
                     android:textAllCaps="false"
                     android:textSize="12sp"
                     android:fontFamily="sans-serif-bold"
@@ -308,7 +308,7 @@
                     android:layout_weight="1"
                     android:layout_marginStart="6dp"
                     android:background="@drawable/bg_pill_dark"
-                    android:text="Preset Saya"
+                    android:text="Mis preajustes"
                     android:textAllCaps="false"
                     android:textSize="12sp"
                     android:fontFamily="sans-serif-bold"
@@ -534,7 +534,7 @@
                 android:id="@+id/tvPresetInfo"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Preset: Normal. Ketuk label frekuensi/Q di bawah pita untuk atur Filter, Fc &amp; Q."
+                android:text="Perfil: Normal. Toca la frecuencia/Q bajo cualquier banda para editar filtro, Fc y Q."
                 android:textColor="@color/text_muted"
                 android:textSize="12sp"
                 android:layout_marginTop="10dp"
@@ -555,7 +555,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Fitur DSP Lanjutan (AutoGain, Crossfeed, Balance)"
+                    android:text="DSP avanzado (AutoGain, Crossfeed, Balance)"
                     android:textColor="@color/lime_primary"
                     android:textSize="13sp"
                     android:fontFamily="sans-serif-bold" />
@@ -603,7 +603,7 @@
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="AutoGain (Anti-Clipping)"
+                                android:text="AutoGain (anti-saturación)"
                                 android:textColor="@color/text_primary"
                                 android:textSize="14sp"
                                 android:textStyle="bold" />
@@ -620,7 +620,7 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Mencegah distorsi digital berdasarkan puncak kurva biquad gabungan + limiter transparan."
+                            android:text="Evita la distorsión digital calculando los picos del EQ, con un limitador transparente."
                             android:textColor="@color/text_muted"
                             android:textSize="11sp"
                             android:layout_marginTop="4dp" />
@@ -655,7 +655,7 @@
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="Binaural Crossfeed (Bauer Filter)"
+                                android:text="Crossfeed binaural (filtro Bauer)"
                                 android:textColor="@color/text_primary"
                                 android:textSize="14sp"
                                 android:textStyle="bold" />
@@ -679,7 +679,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Intensitas: "
+                                android:text="Intensidad: "
                                 android:textColor="@color/text_secondary"
                                 android:textSize="13sp" />
 
@@ -725,7 +725,7 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Stereo Balance"
+                            android:text="Balance estéreo"
                             android:textColor="@color/text_primary"
                             android:textSize="14sp"
                             android:textStyle="bold" />
@@ -755,7 +755,7 @@
                                 android:id="@+id/tvBalanceValue"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Tengah (Center)"
+                                android:text="Centro (0%)"
                                 android:textColor="@color/lime_primary"
                                 android:textSize="11sp"
                                 android:textStyle="bold" />
@@ -803,7 +803,7 @@
             android:id="@+id/btnResetEq"
             android:layout_width="match_parent"
             android:layout_height="46dp"
-            android:text="Atur ulang"
+            android:text="Restablecer"
             android:textAllCaps="false"
             android:textColor="@color/text_primary"
             android:textSize="14sp"

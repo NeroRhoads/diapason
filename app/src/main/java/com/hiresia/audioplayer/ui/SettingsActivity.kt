@@ -52,15 +52,15 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun getDsdModeLabels(): Array<String> = arrayOf(
-        tr("Konversi DSD ke PCM (176.4 kHz / 24-bit)", "DSD to PCM Conversion (176.4 kHz / 24-bit)"),
-        tr("DoP (DSD di Atas PCM) [Standar DAC]", "DoP (DSD over PCM) [DAC Standard]"),
-        tr("DSD Murni (Native Bitstream)", "Native DSD (Raw Bitstream)")
+        tr("Konversi DSD ke PCM (176.4 kHz / 24-bit)", "Conversión de DSD a PCM (176.4 kHz / 24 bits)"),
+        tr("DoP (DSD di Atas PCM) [Standar DAC]", "DoP (DSD sobre PCM) [estándar]"),
+        tr("DSD Murni (Native Bitstream)", "DSD nativo (flujo directo)")
     )
 
     private fun getPaletteLabels(): Array<String> = arrayOf(
-        tr("Obsidian Gold (Gelap)", "Obsidian Gold (Dark)"),
-        tr("Zest Terang", "Zest Light"),
-        tr("Aegean Terang", "Aegean Light")
+        tr("Obsidian Gold (Gelap)", "Acero (oscuro)"),
+        tr("Zest Terang", "Cítrico claro"),
+        tr("Aegean Terang", "Egeo claro")
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -82,7 +82,7 @@ class SettingsActivity : AppCompatActivity() {
         binding.rowMusicFolders.setOnClickListener {
             Toast.makeText(
                 this,
-                tr("Kelola folder musik melalui menu Pustaka", "Manage music folders via the Library tab"),
+                tr("Kelola folder musik melalui menu Pustaka", "Administra tus carpetas de música desde Biblioteca"),
                 Toast.LENGTH_SHORT
             ).show()
         }
@@ -99,9 +99,9 @@ class SettingsActivity : AppCompatActivity() {
             AudioPlayerController.setBitPerfectMode(isChecked)
             updatePipelinePreview()
             val msg = if (isChecked) {
-                tr("Mode Bit-Perfect diaktifkan (DSP & EQ dilewati)", "Bit-Perfect mode enabled (DSP & EQ bypassed)")
+                tr("Mode Bit-Perfect diaktifkan (DSP & EQ dilewati)", "Modo Bit-Perfect activado (sin DSP ni EQ)")
             } else {
-                tr("Mode Bit-Perfect dinonaktifkan", "Bit-Perfect mode disabled")
+                tr("Mode Bit-Perfect dinonaktifkan", "Modo Bit-Perfect desactivado")
             }
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         }
@@ -112,9 +112,9 @@ class SettingsActivity : AppCompatActivity() {
             AudioPlayerController.setHiResDriverMode(isChecked)
             updatePipelinePreview()
             val msg = if (isChecked) {
-                tr("Driver Hi-Res Langsung diaktifkan (lewati AudioFlinger)", "Direct Hi-Res Driver enabled (AudioFlinger bypassed)")
+                tr("Driver Hi-Res Langsung diaktifkan (lewati AudioFlinger)", "Controlador Hi-Res directo activado (sin mezclador de Android)")
             } else {
-                tr("Driver Hi-Res Langsung dinonaktifkan", "Direct Hi-Res Driver disabled")
+                tr("Driver Hi-Res Langsung dinonaktifkan", "Controlador Hi-Res directo desactivado")
             }
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         }
@@ -125,9 +125,9 @@ class SettingsActivity : AppCompatActivity() {
             AudioSettingsRepository.isDsdHiResWhenPossible = isChecked
             AudioPlayerController.onDsdSettingChanged()
             val msg = if (isChecked) {
-                tr("DoP / DSD Murni diaktifkan (pemutaran DSD bit-exact)", "DoP / Native DSD enabled (bit-exact DSD playback)")
+                tr("DoP / DSD Murni diaktifkan (pemutaran DSD bit-exact)", "DoP / DSD nativo activado (DSD sin cambios)")
             } else {
-                tr("Konversi DSD ke PCM diaktifkan (EQ & DSP dapat digunakan)", "DSD to PCM conversion enabled (EQ & DSP available)")
+                tr("Konversi DSD ke PCM diaktifkan (EQ & DSP dapat digunakan)", "Conversión de DSD a PCM activada (EQ y DSP disponibles)")
             }
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         }
@@ -138,9 +138,9 @@ class SettingsActivity : AppCompatActivity() {
             AudioPlayerController.setUsbExclusiveMode(isChecked)
             updatePipelinePreview()
             val msg = if (isChecked) {
-                tr("Mode Eksklusif USB DAC diaktifkan (notifikasi ponsel dibisukan)", "USB DAC Exclusive mode enabled (phone notifications muted)")
+                tr("Mode Eksklusif USB DAC diaktifkan (notifikasi ponsel dibisukan)", "Modo exclusivo del DAC USB activado (notificaciones silenciadas)")
             } else {
-                tr("Mode Eksklusif USB DAC dinonaktifkan", "USB DAC Exclusive mode disabled")
+                tr("Mode Eksklusif USB DAC dinonaktifkan", "Modo exclusivo del DAC USB desactivado")
             }
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         }
@@ -150,14 +150,14 @@ class SettingsActivity : AppCompatActivity() {
             val labels = getDsdModeLabels()
             val currentIdx = AudioSettingsRepository.usbDsdMode.coerceIn(0, labels.size - 1)
             MaterialAlertDialogBuilder(this)
-                .setTitle(tr("Mode Pemutaran DSD (USB DAC)", "DSD Playback Mode (USB DAC)"))
+                .setTitle(tr("Mode Pemutaran DSD (USB DAC)", "Modo de reproducción DSD (DAC USB)"))
                 .setSingleChoiceItems(labels, currentIdx) { dialog, which ->
                     AudioSettingsRepository.usbDsdMode = which
                     refreshDynamicLabels()
                     AudioPlayerController.onDsdSettingChanged()
                     dialog.dismiss()
                 }
-                .setNegativeButton(tr("Batal", "Cancel"), null)
+                .setNegativeButton(tr("Batal", "Cancelar"), null)
                 .show()
         }
 
@@ -166,9 +166,9 @@ class SettingsActivity : AppCompatActivity() {
         binding.switchBlockUsbHid.setOnCheckedChangeListener { _, isChecked ->
             AudioSettingsRepository.isBlockUsbHidEnabled = isChecked
             val msg = if (isChecked) {
-                tr("Blokir USB HID diaktifkan (pemicu palsu & asisten suara diblokir)", "Block USB HID enabled (phantom triggers & voice assistant blocked)")
+                tr("Blokir USB HID diaktifkan (pemicu palsu & asisten suara diblokir)", "Bloqueo de USB HID activado (sin activaciones fantasma del asistente)")
             } else {
-                tr("Blokir USB HID dinonaktifkan", "Block USB HID disabled")
+                tr("Blokir USB HID dinonaktifkan", "Bloqueo de USB HID desactivado")
             }
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         }
@@ -195,7 +195,7 @@ class SettingsActivity : AppCompatActivity() {
                     binding.tvSleepTimer.text = SleepTimerManager.getFormattedTime()
                     binding.tvSleepTimer.setTextColor(scheme.accent)
                 } else {
-                    binding.tvSleepTimer.text = tr("Mati", "Off")
+                    binding.tvSleepTimer.text = tr("Mati", "Apagado")
                     binding.tvSleepTimer.setTextColor(ContextCompat.getColor(this@SettingsActivity, R.color.text_secondary))
                 }
             }
@@ -212,7 +212,7 @@ class SettingsActivity : AppCompatActivity() {
                 else -> 1
             }
             MaterialAlertDialogBuilder(this)
-                .setTitle(tr("Pilih Palet Warna", "Select Color Palette"))
+                .setTitle(tr("Pilih Palet Warna", "Elige el tema de color"))
                 .setSingleChoiceItems(labels, currentChoice) { dialog, which ->
                     val prevThemeMode = AudioSettingsRepository.themeMode
                     when (which) {
@@ -237,40 +237,44 @@ class SettingsActivity : AppCompatActivity() {
                         applyThemePalette()
                     }
                 }
-                .setNegativeButton(tr("Batal", "Cancel"), null)
+                .setNegativeButton(tr("Batal", "Cancelar"), null)
                 .show()
         }
 
         // 6. Bahasa Aplikasi / App Language (Indonesia & English)
-        val languageLabels = arrayOf("Bahasa Indonesia", "English")
+        // Diapasón: solo español; se oculta la opción de idioma.
+        binding.rowLanguage.visibility = android.view.View.GONE
+        val languageLabels = arrayOf("Español")
         binding.rowLanguage.setOnClickListener {
             val currentLangIdx = if (AudioSettingsRepository.isEnglish) 1 else 0
             MaterialAlertDialogBuilder(this)
-                .setTitle(tr("Pilih Bahasa Aplikasi", "Select App Language"))
+                .setTitle(tr("Pilih Bahasa Aplikasi", "Elige el idioma"))
                 .setSingleChoiceItems(languageLabels, currentLangIdx) { dialog, which ->
                     AudioSettingsRepository.appLanguage = if (which == 1) "en" else "id"
                     refreshDynamicLabels()
                     AppLanguageManager.applyLanguageToViewTree(binding.root)
                     dialog.dismiss()
-                    val msg = tr("Bahasa diubah ke Bahasa Indonesia", "Language changed to English")
+                    val msg = tr("Bahasa diubah ke Bahasa Indonesia", "Idioma cambiado a español")
                     Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
                 }
-                .setNegativeButton(tr("Batal", "Cancel"), null)
+                .setNegativeButton(tr("Batal", "Cancelar"), null)
                 .show()
         }
 
         // 7. Dukungan & Masukan (Report Bug / Improve Hiresia & Donate)
-        binding.rowReportFeedback.setOnClickListener {
-            openExternalUrl("https://docs.google.com/forms/d/e/1FAIpQLSfe809fZb4Sg_37t5HjpQ0gW2WjYzNYuhyE4QPkKRHKc0DDBw/viewform")
+        binding.switchOnlineLyrics.isChecked = AudioSettingsRepository.isOnlineLyricsEnabled
+        binding.switchOnlineLyrics.setOnCheckedChangeListener { _, checked ->
+            AudioSettingsRepository.isOnlineLyricsEnabled = checked
         }
 
-        binding.rowDonate.setOnClickListener {
-            openExternalUrl("https://sociabuzz.com/rynodev/tribe")
-        }
+        // Diapasón: sin formulario ni donaciones del autor original.
+        binding.tvSectionDukungan.visibility = android.view.View.GONE
+        binding.rowReportFeedback.visibility = android.view.View.GONE
+        binding.rowDonate.visibility = android.view.View.GONE
 
         // 8. Tentang Aplikasi (GitHub Releases & Open-Source Licenses)
         binding.rowGithubReleases.setOnClickListener {
-            openExternalUrl("https://github.com/RyntDev/hiresia/releases")
+            openExternalUrl("https://github.com/NeroRhoads/diapason/releases/tag/apk-ultima")
         }
 
         binding.rowOpenSourceLicenses.setOnClickListener {
@@ -300,22 +304,19 @@ class SettingsActivity : AppCompatActivity() {
                 "• AndroidX, Material & Jetpack Media3 — Apache License 2.0\n" +
                 "• Glide — BSD / MIT / Apache License 2.0\n" +
                 "• LRCLIB — Layanan Lirik Sinkron Terbuka",
-            "Hiresia incorporates the following open-source libraries:\n\n" +
+            "Diapasón está basado en Hiresia de RyntDev (Licencia MIT) y usa estas bibliotecas de código abierto:\n\n" +
                 "• Apple ALAC Decoder — Apache License 2.0\n" +
                 "• WavPack 5.7.0 (David Bryant) — BSD 3-Clause\n" +
                 "• dr_libs (dr_flac, dr_mp3, dr_wav) — Public Domain / MIT-0\n" +
                 "• stb_vorbis (Sean Barrett) — MIT / Public Domain\n" +
                 "• AndroidX, Material & Jetpack Media3 — Apache License 2.0\n" +
                 "• Glide — BSD / MIT / Apache License 2.0\n" +
-                "• LRCLIB — Open Synced Lyrics API"
+                "• LRCLIB — servicio abierto de letras sincronizadas"
         )
         MaterialAlertDialogBuilder(this)
-            .setTitle(tr("Lisensi Open-Source", "Open-Source Licenses"))
+            .setTitle(tr("Lisensi Open-Source", "Licencias de código abierto"))
             .setMessage(summary)
-            .setPositiveButton(tr("Tutup", "Close"), null)
-            .setNeutralButton(tr("Lihat Lengkap", "View Full")) { _, _ ->
-                openExternalUrl("https://github.com/RyntDev/hiresia/blob/main/THIRD_PARTY_LICENSES.md")
-            }
+            .setPositiveButton(tr("Tutup", "Cerrar"), null)
             .show()
     }
 
@@ -325,7 +326,7 @@ class SettingsActivity : AppCompatActivity() {
         } catch (_: Exception) {
             Toast.makeText(
                 this,
-                tr("Tidak ada browser untuk membuka tautan", "No browser found to open the link"),
+                tr("Tidak ada browser untuk membuka tautan", "No hay navegador para abrir el enlace"),
                 Toast.LENGTH_SHORT
             ).show()
         }
@@ -340,11 +341,7 @@ class SettingsActivity : AppCompatActivity() {
     private fun refreshDynamicLabels() {
         val db = HiresiaLibraryDatabase.getInstance(this)
         val folderCount = db.getFolderSearches().size
-        binding.tvFolderCount.text = if (AudioSettingsRepository.isEnglish) {
-            if (folderCount == 1) "1 folder" else "$folderCount folders"
-        } else {
-            "$folderCount folder"
-        }
+        binding.tvFolderCount.text = if (folderCount == 1) "1 carpeta" else "$folderCount carpetas"
 
         val dsdLabels = getDsdModeLabels()
         val dsdIdx = AudioSettingsRepository.usbDsdMode.coerceIn(0, dsdLabels.size - 1)
@@ -352,24 +349,24 @@ class SettingsActivity : AppCompatActivity() {
 
         val scheme = AudioSettingsRepository.getCurrentScheme()
         binding.tvAccentColorDesc.text = when (AudioSettingsRepository.paletteIndex) {
-            AudioSettingsRepository.PALETTE_D_OBSIDIAN_GOLD -> tr("Obsidian Gold (Gelap)", "Obsidian Gold (Dark)")
-            AudioSettingsRepository.PALETTE_C_AEGEAN -> tr("Aegean Terang", "Aegean Light")
-            else -> tr("Zest Terang", "Zest Light")
+            AudioSettingsRepository.PALETTE_D_OBSIDIAN_GOLD -> tr("Obsidian Gold (Gelap)", "Acero (oscuro)")
+            AudioSettingsRepository.PALETTE_C_AEGEAN -> tr("Aegean Terang", "Egeo claro")
+            else -> tr("Zest Terang", "Cítrico claro")
         }
         binding.tvAccentColorDesc.setTextColor(scheme.accent)
 
-        binding.tvLanguageDesc.text = if (AudioSettingsRepository.isEnglish) "English" else "Bahasa Indonesia"
+        binding.tvLanguageDesc.text = "Español"
         binding.tvLanguageDesc.setTextColor(scheme.accent)
 
         val ver = getAppVersionName()
         binding.tvAppInfo.text = tr(
             "Hiresia v$ver\nMesin Audio Native Hi-Res Bit-Perfect\nDikembangkan oleh RyntDev · Lisensi MIT",
-            "Hiresia v$ver\nBit-Perfect Native Hi-Res Audio Engine\nDeveloped by RyntDev · MIT License"
+            "Diapasón v$ver\nReproductor Hi-Res con salida Bit-Perfect\nBasado en Hiresia de RyntDev · Licencia MIT"
         )
 
         updateEqualizerSummaryText()
         if (!SleepTimerManager.isActive.value) {
-            binding.tvSleepTimer.text = tr("Mati", "Off")
+            binding.tvSleepTimer.text = tr("Mati", "Apagado")
         }
     }
 
@@ -378,7 +375,7 @@ class SettingsActivity : AppCompatActivity() {
         binding.tvEqualizer.text = if (eqOn) {
             AppLanguageManager.translateString(AudioSettingsRepository.activeEqPresetName)
         } else {
-            tr("Mati", "Off")
+            tr("Mati", "Apagado")
         }
     }
 
@@ -387,16 +384,16 @@ class SettingsActivity : AppCompatActivity() {
         val dlgBinding = DialogScanLoadingBinding.inflate(layoutInflater)
         dlgBinding.rootScanLoadingDialog.setBackgroundColor(scheme.surface)
         dlgBinding.tvScanLoadingTitle.setTextColor(scheme.text)
-        dlgBinding.tvScanLoadingTitle.text = tr("Memindai Ulang Pustaka...", "Rescanning Library...")
+        dlgBinding.tvScanLoadingTitle.text = tr("Memindai Ulang Pustaka...", "Escaneando biblioteca...")
         dlgBinding.tvScanLoadingCount.setTextColor(scheme.accent)
-        dlgBinding.tvScanLoadingCount.text = tr("0 lagu ditemukan", "0 songs found")
+        dlgBinding.tvScanLoadingCount.text = tr("0 lagu ditemukan", "0 canciones encontradas")
         dlgBinding.tvScanLoadingFile.setTextColor(scheme.muted)
-        dlgBinding.tvScanLoadingFile.text = tr("Menyiapkan daftar folder...", "Preparing folder list...")
+        dlgBinding.tvScanLoadingFile.text = tr("Menyiapkan daftar folder...", "Preparando lista de carpetas...")
         dlgBinding.pbScanSpinner.indeterminateTintList = ColorStateList.valueOf(scheme.accent)
         dlgBinding.pbScanBar.indeterminateTintList = ColorStateList.valueOf(scheme.accent)
         dlgBinding.btnCancelScanLoading.backgroundTintList = ColorStateList.valueOf(scheme.surface2)
         dlgBinding.btnCancelScanLoading.setTextColor(scheme.text)
-        dlgBinding.btnCancelScanLoading.text = tr("Batal", "Cancel")
+        dlgBinding.btnCancelScanLoading.text = tr("Batal", "Cancelar")
 
         val dialog = MaterialAlertDialogBuilder(this)
             .setView(dlgBinding.root)
@@ -406,7 +403,7 @@ class SettingsActivity : AppCompatActivity() {
         dlgBinding.btnCancelScanLoading.setOnClickListener {
             MediaRepository.abortScan()
             dlgBinding.btnCancelScanLoading.isEnabled = false
-            dlgBinding.tvScanLoadingFile.text = tr("Menghentikan pemindaian...", "Stopping scan...")
+            dlgBinding.tvScanLoadingFile.text = tr("Menghentikan pemindaian...", "Deteniendo escaneo...")
         }
         dialog.show()
 
@@ -421,8 +418,8 @@ class SettingsActivity : AppCompatActivity() {
                         lastUiUpdate = now
                         runOnUiThread {
                             if (!isFinishing && !isDestroyed && dialog.isShowing) {
-                                dlgBinding.tvScanLoadingTitle.text = tr("Memindai: $folderName", "Scanning: $folderName")
-                                dlgBinding.tvScanLoadingCount.text = tr("$totalCount lagu ditemukan", "$totalCount songs found")
+                                dlgBinding.tvScanLoadingTitle.text = tr("Memindai: $folderName", "Escaneando: $folderName")
+                                dlgBinding.tvScanLoadingCount.text = tr("$totalCount lagu ditemukan", "$totalCount canciones encontradas")
                                 dlgBinding.tvScanLoadingFile.text = curFile
                             }
                         }
@@ -436,9 +433,9 @@ class SettingsActivity : AppCompatActivity() {
                     }
                     refreshDynamicLabels()
                     val msg = if (MediaRepository.isScanAborted) {
-                        tr("Pemindaian dihentikan ($totalTracks lagu tersimpan)", "Scan stopped ($totalTracks songs saved)")
+                        tr("Pemindaian dihentikan ($totalTracks lagu tersimpan)", "Escaneo detenido ($totalTracks canciones guardadas)")
                     } else {
-                        tr("Pustaka diperbarui ($totalTracks lagu)", "Library updated ($totalTracks songs)")
+                        tr("Pustaka diperbarui ($totalTracks lagu)", "Biblioteca actualizada ($totalTracks canciones)")
                     }
                     Toast.makeText(this@SettingsActivity, msg, Toast.LENGTH_SHORT).show()
                 }
@@ -521,6 +518,7 @@ class SettingsActivity : AppCompatActivity() {
         val switches = listOf(
             binding.switchHideShortTracks,
             binding.switchGapless,
+            binding.switchOnlineLyrics,
             binding.switchBitPerfect,
             binding.switchHiResDriver,
             binding.switchDsdHiResWhenPossible,
@@ -536,21 +534,21 @@ class SettingsActivity : AppCompatActivity() {
     private fun showSleepTimerDialog() {
         if (SleepTimerManager.isActive.value) {
             val finishTrackText = if (SleepTimerManager.finishTrackBeforeSleep) {
-                tr("• Selesaikan lagu saat ini: Aktif", "• Finish current track: Active")
+                tr("• Selesaikan lagu saat ini: Aktif", "• Terminar canción actual: sí")
             } else {
-                tr("• Selesaikan lagu saat ini: Tidak (langsung berhenti)", "• Finish current track: No (stop immediately)")
+                tr("• Selesaikan lagu saat ini: Tidak (langsung berhenti)", "• Terminar canción actual: no (detener de inmediato)")
             }
             MaterialAlertDialogBuilder(this)
-                .setTitle(tr("Pengatur Waktu Tidur Aktif", "Sleep Timer Active"))
-                .setMessage(tr("Sisa waktu: ${SleepTimerManager.getFormattedTime()}\n$finishTrackText", "Remaining time: ${SleepTimerManager.getFormattedTime()}\n$finishTrackText"))
-                .setPositiveButton(tr("Matikan", "Turn Off")) { _, _ ->
+                .setTitle(tr("Pengatur Waktu Tidur Aktif", "Temporizador activo"))
+                .setMessage(tr("Sisa waktu: ${SleepTimerManager.getFormattedTime()}\n$finishTrackText", "Tiempo restante: ${SleepTimerManager.getFormattedTime()}\n$finishTrackText"))
+                .setPositiveButton(tr("Matikan", "Apagar")) { _, _ ->
                     SleepTimerManager.cancel()
-                    Toast.makeText(this, tr("Pengatur waktu tidur dimatikan", "Sleep timer turned off"), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, tr("Pengatur waktu tidur dimatikan", "Temporizador apagado"), Toast.LENGTH_SHORT).show()
                 }
-                .setNegativeButton(tr("Ubah Durasi", "Change Duration")) { _, _ ->
+                .setNegativeButton(tr("Ubah Durasi", "Cambiar duración")) { _, _ ->
                     showSleepTimerOptionsDialog()
                 }
-                .setNeutralButton(tr("Tutup", "Close"), null)
+                .setNeutralButton(tr("Tutup", "Cerrar"), null)
                 .show()
         } else {
             showSleepTimerOptionsDialog()
@@ -559,16 +557,16 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun showSleepTimerOptionsDialog() {
         val options = arrayOf(
-            tr("15 Menit", "15 Minutes"),
-            tr("30 Menit", "30 Minutes"),
-            tr("45 Menit", "45 Minutes"),
-            tr("60 Menit", "60 Minutes"),
-            tr("Kustom (tentukan durasi sendiri)", "Custom (enter minutes)")
+            tr("15 Menit", "15 minutos"),
+            tr("30 Menit", "30 minutos"),
+            tr("45 Menit", "45 minutos"),
+            tr("60 Menit", "60 minutos"),
+            tr("Kustom (tentukan durasi sendiri)", "Personalizado (minutos)")
         )
         val durations = intArrayOf(15, 30, 45, 60, -1)
 
         MaterialAlertDialogBuilder(this)
-            .setTitle(tr("Atur Waktu Tidur", "Set Sleep Timer"))
+            .setTitle(tr("Atur Waktu Tidur", "Programar temporizador"))
             .setItems(options) { _, which ->
                 val chosenMinutes = durations[which]
                 if (chosenMinutes > 0) {
@@ -577,13 +575,13 @@ class SettingsActivity : AppCompatActivity() {
                     showCustomSleepTimerDialog()
                 }
             }
-            .setNegativeButton(tr("Batal", "Cancel"), null)
+            .setNegativeButton(tr("Batal", "Cancelar"), null)
             .show()
     }
 
     private fun showSleepTimerConfirmationDialog(minutes: Int) {
         val checkView = android.widget.CheckBox(this).apply {
-            text = tr("Selesaikan lagu yang sedang diputar sebelum berhenti", "Finish currently playing song before stopping")
+            text = tr("Selesaikan lagu yang sedang diputar sebelum berhenti", "Terminar la canción actual antes de detener")
             isChecked = SleepTimerManager.finishTrackBeforeSleep
             setPadding(32, 24, 32, 24)
         }
@@ -593,17 +591,17 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         MaterialAlertDialogBuilder(this)
-            .setTitle(tr("Mulai Waktu Tidur ($minutes menit)", "Start Sleep Timer ($minutes mins)"))
+            .setTitle(tr("Mulai Waktu Tidur ($minutes menit)", "Iniciar temporizador ($minutes min)"))
             .setView(container)
-            .setPositiveButton(tr("Mulai", "Start")) { _, _ ->
+            .setPositiveButton(tr("Mulai", "Iniciar")) { _, _ ->
                 SleepTimerManager.start(this, minutes, checkView.isChecked)
                 Toast.makeText(
                     this,
-                    tr("Pengatur waktu tidur diatur ke $minutes menit", "Sleep timer set to $minutes minutes"),
+                    tr("Pengatur waktu tidur diatur ke $minutes menit", "Temporizador de $minutes minutos"),
                     Toast.LENGTH_SHORT
                 ).show()
             }
-            .setNegativeButton(tr("Batal", "Cancel"), null)
+            .setNegativeButton(tr("Batal", "Cancelar"), null)
             .show()
     }
 
@@ -614,13 +612,13 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         val input = android.widget.EditText(this).apply {
-            hint = tr("Contoh: 20 atau 90 menit", "Example: 20 or 90 minutes")
+            hint = tr("Contoh: 20 atau 90 menit", "Ejemplo: 20 o 90 minutos")
             inputType = android.text.InputType.TYPE_CLASS_NUMBER
             setText(SleepTimerManager.selectedMinutes.value.toString())
             setSelectAllOnFocus(true)
         }
         val checkBox = android.widget.CheckBox(this).apply {
-            text = tr("Selesaikan lagu yang sedang diputar sebelum berhenti", "Finish currently playing song before stopping")
+            text = tr("Selesaikan lagu yang sedang diputar sebelum berhenti", "Terminar la canción actual antes de detener")
             isChecked = SleepTimerManager.finishTrackBeforeSleep
             layoutParams = android.widget.LinearLayout.LayoutParams(
                 android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
@@ -634,26 +632,26 @@ class SettingsActivity : AppCompatActivity() {
         layout.addView(checkBox)
 
         MaterialAlertDialogBuilder(this)
-            .setTitle(tr("Masukkan Durasi Waktu Tidur", "Enter Sleep Timer Duration"))
+            .setTitle(tr("Masukkan Durasi Waktu Tidur", "Duración del temporizador"))
             .setView(layout)
-            .setPositiveButton(tr("Mulai", "Start")) { _, _ ->
+            .setPositiveButton(tr("Mulai", "Iniciar")) { _, _ ->
                 val mins = input.text.toString().trim().toIntOrNull()
                 if (mins != null && mins in 1..720) {
                     SleepTimerManager.start(this, mins, checkBox.isChecked)
                     Toast.makeText(
                         this,
-                        tr("Pengatur waktu tidur diatur ke $mins menit", "Sleep timer set to $mins minutes"),
+                        tr("Pengatur waktu tidur diatur ke $mins menit", "Temporizador de $mins minutos"),
                         Toast.LENGTH_SHORT
                     ).show()
                 } else {
                     Toast.makeText(
                         this,
-                        tr("Masukkan durasi antara 1 hingga 720 menit", "Please enter a duration between 1 and 720 minutes"),
+                        tr("Masukkan durasi antara 1 hingga 720 menit", "Escribe una duración de 1 a 720 minutos"),
                         Toast.LENGTH_SHORT
                     ).show()
                 }
             }
-            .setNegativeButton(tr("Batal", "Cancel"), null)
+            .setNegativeButton(tr("Batal", "Cancelar"), null)
             .show()
     }
 }

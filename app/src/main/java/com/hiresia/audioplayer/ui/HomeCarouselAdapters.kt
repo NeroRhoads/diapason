@@ -109,12 +109,12 @@ private fun getPastelStyles(isAegean: Boolean, isObsidian: Boolean = AudioSettin
             PastelStyle(
                 bg = Color.parseColor("#262628"),
                 sub = Color.parseColor("#323236"),
-                ring = Color.parseColor("#F3EAC3")
+                ring = Color.parseColor("#6DB3FF")
             ),
             PastelStyle(
                 bg = Color.parseColor("#2B2922"),
                 sub = Color.parseColor("#3A362B"),
-                ring = Color.parseColor("#F3EAC3")
+                ring = Color.parseColor("#6DB3FF")
             ),
             PastelStyle(
                 bg = Color.parseColor("#222225"),
@@ -124,7 +124,7 @@ private fun getPastelStyles(isAegean: Boolean, isObsidian: Boolean = AudioSettin
             PastelStyle(
                 bg = Color.parseColor("#2E2C27"),
                 sub = Color.parseColor("#3D3A31"),
-                ring = Color.parseColor("#F3EAC3")
+                ring = Color.parseColor("#6DB3FF")
             )
         )
     }
@@ -233,7 +233,7 @@ class HomeRecentCarouselAdapter(
 
         holder.tvTitle.text = track.title
         holder.tvTitle.setTextColor(scheme.text)
-        holder.tvArtist.text = if (track.artist.isBlank() || track.artist.equals("Unknown Artist", true)) tr("Tidak diketahui", "Unknown") else track.artist
+        holder.tvArtist.text = if (track.artist.isBlank() || track.artist.equals("Unknown Artist", true)) tr("Tidak diketahui", "Desconocido") else track.artist
         holder.tvArtist.setTextColor(scheme.muted)
 
         holder.artView.cardBgColor = style.bg
@@ -346,7 +346,7 @@ class HomeAlbumCarouselAdapter(
 
         holder.tvTitle.text = album.title
         holder.tvTitle.setTextColor(scheme.text)
-        holder.tvArtist.text = if (album.artist.isBlank() || album.artist.equals("Unknown Artist", true)) tr("Tidak diketahui", "Unknown") else album.artist
+        holder.tvArtist.text = if (album.artist.isBlank() || album.artist.equals("Unknown Artist", true)) tr("Tidak diketahui", "Desconocido") else album.artist
         holder.tvArtist.setTextColor(scheme.muted)
 
         val isObsidian = AudioSettingsRepository.isObsidianGold
@@ -363,7 +363,7 @@ class HomeAlbumCarouselAdapter(
             else -> Color.parseColor("#2C4E37")
         }
         holder.artView.vinylLabelColor = when {
-            isObsidian -> Color.parseColor("#F3EAC3")
+            isObsidian -> Color.parseColor("#6DB3FF")
             isAegean -> Color.parseColor("#82C4FF")
             else -> Color.parseColor("#C8EE6B")
         }
@@ -490,7 +490,7 @@ class HomeArtistCarouselAdapter(
 
         val avatarColors = listOf(
             when {
-                isObsidian -> Color.parseColor("#F3EAC3")
+                isObsidian -> Color.parseColor("#6DB3FF")
                 isAegean -> Color.parseColor("#82C4FF")
                 else -> Color.parseColor("#C8EE6B")
             },
@@ -504,7 +504,7 @@ class HomeArtistCarouselAdapter(
             cleanName.isEmpty() || cleanName.equals("Unknown Artist", true) || cleanName.equals("Tidak diketahui", true) -> "?"
             else -> cleanName.first().uppercaseChar().toString()
         }
-        val displayName = if (cleanName.equals("Unknown Artist", true) || cleanName.equals("Tidak diketahui", true)) tr("Tidak diketahui", "Unknown") else cleanName
+        val displayName = if (cleanName.equals("Unknown Artist", true) || cleanName.equals("Tidak diketahui", true)) tr("Tidak diketahui", "Desconocido") else cleanName
 
         holder.circleView.circleColor = avatarColors[position % avatarColors.size]
         holder.circleView.textColor = Color.parseColor("#182018")

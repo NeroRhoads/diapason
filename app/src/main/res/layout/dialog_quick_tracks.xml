@@ -41,7 +41,7 @@
                 android:id="@+id/tvQuickTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Disukai"
+                android:text="Favoritas"
                 android:textColor="@color/text_primary"
                 android:textSize="20sp"
                 android:fontFamily="sans-serif-bold" />
@@ -50,7 +50,7 @@
                 android:id="@+id/tvQuickSubtitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="0 lagu"
+                android:text="0 canciones"
                 android:textColor="@color/text_secondary"
                 android:textSize="13sp"
                 android:layout_marginTop="2dp" />
@@ -65,7 +65,7 @@
             android:src="@android:drawable/ic_menu_close_clear_cancel"
             app:tint="@color/text_secondary"
             android:padding="8dp"
-            android:contentDescription="Tutup" />
+            android:contentDescription="Cerrar" />
 
     </LinearLayout>
 
@@ -90,7 +90,7 @@
             android:layout_width="wrap_content"
             android:layout_height="38dp"
             android:background="@drawable/bg_pill_lime"
-            android:text="▶  Putar Semua"
+            android:text="▶  Reproducir todo"
             android:textColor="@color/black"
             android:textSize="13sp"
             android:fontFamily="sans-serif-bold"
@@ -113,7 +113,7 @@
             android:id="@+id/tvQuickEmptyTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Belum ada lagu yang disukai"
+            android:text="Aún no hay favoritas"
             android:textColor="@color/text_primary"
             android:textSize="16sp"
             android:fontFamily="sans-serif-bold" />
@@ -122,7 +122,7 @@
             android:id="@+id/tvQuickEmptyMessage"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Tahan lagu di pustaka untuk menyukainya."
+            android:text="Toca el corazón de una canción para agregarla aquí."
             android:textColor="@color/text_secondary"
             android:textSize="13sp"
             android:layout_marginTop="6dp"

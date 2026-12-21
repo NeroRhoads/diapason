@@ -52,30 +52,30 @@ class VolumeSettingsActivity : AppCompatActivity() {
     }
 
     private fun getVolumeModeLabels(): Array<String> = arrayOf(
-        tr("Otomatis (DAC = Perangkat Keras, Internal = Perangkat Lunak)", "Automatic (DAC = Hardware, Internal = Software)"),
-        tr("Volume Perangkat Keras (Prioritas Mixer DAC)", "Hardware Volume (DAC Mixer Priority)"),
-        tr("Volume Perangkat Lunak (Atenuasi DSP 64-bit)", "Software Volume (64-bit DSP Attenuation)"),
-        tr("Tanpa Kontrol Volume (Kunci Murni 100% / 0 dB)", "No Volume Control (Bit-Exact Lock 100% / 0 dB)")
+        tr("Otomatis (DAC = Perangkat Keras, Internal = Perangkat Lunak)", "Automático (DAC = hardware, interno = software)"),
+        tr("Volume Perangkat Keras (Prioritas Mixer DAC)", "Volumen por hardware (prioridad al DAC)"),
+        tr("Volume Perangkat Lunak (Atenuasi DSP 64-bit)", "Volumen por software (DSP de 64 bits)"),
+        tr("Tanpa Kontrol Volume (Kunci Murni 100% / 0 dB)", "Sin control de volumen (fijo al 100% / 0 dB)")
     )
 
     private val stepDbValues = floatArrayOf(0.5f, 1.0f, 1.5f, 2.0f)
     private fun getStepDbLabels(): Array<String> = arrayOf(
-        tr("0.5 dB per langkah (Sangat Halus)", "0.5 dB per step (Ultra Fine)"),
-        tr("1.0 dB per langkah (Standar Audiofil)", "1.0 dB per step (Audiophile Standard)"),
-        tr("1.5 dB per langkah (Seimbang)", "1.5 dB per step (Balanced)"),
-        tr("2.0 dB per langkah (Cepat)", "2.0 dB per step (Fast)")
+        tr("0.5 dB per langkah (Sangat Halus)", "0.5 dB por paso (ultrafino)"),
+        tr("1.0 dB per langkah (Standar Audiofil)", "1.0 dB por paso (estándar audiófilo)"),
+        tr("1.5 dB per langkah (Seimbang)", "1.5 dB por paso (equilibrado)"),
+        tr("2.0 dB per langkah (Cepat)", "2.0 dB por paso (rápido)")
     )
 
     private fun getHwCurveLabels(): Array<String> = arrayOf(
-        tr("Linear dB Bawaan (Presisi Asli DAC)", "Native Linear dB (True DAC Precision)"),
-        tr("Perseptual Halus (Rentang Atas Lebih Lebar)", "Smooth Perceptual (Wider Upper Range)"),
-        tr("Khusus IEM Sensitif (Kendali Halus di Volume Rendah)", "Sensitive IEM (Fine Low-Level Control)")
+        tr("Linear dB Bawaan (Presisi Asli DAC)", "dB lineales (precisión del DAC)"),
+        tr("Perseptual Halus (Rentang Atas Lebih Lebar)", "Perceptual suave (más rango arriba)"),
+        tr("Khusus IEM Sensitif (Kendali Halus di Volume Rendah)", "IEM sensible (control fino a volumen bajo)")
     )
 
     private fun getVolumeCurveLabels(): Array<String> = arrayOf(
-        tr("Linear (Proporsional Langsung)", "Linear (Direct Proportional)"),
-        tr("Perseptual Kubik (Transisi Alami)", "Perceptual Cubic (Natural Taper)"),
-        tr("Logaritmik (-96 dB hingga 0 dB)", "Logarithmic (-96 dB to 0 dB)")
+        tr("Linear (Proporsional Langsung)", "Lineal (proporcional)"),
+        tr("Perseptual Kubik (Transisi Alami)", "Cúbica perceptual (natural)"),
+        tr("Logaritmik (-96 dB hingga 0 dB)", "Logarítmica (-96 dB a 0 dB)")
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -97,14 +97,14 @@ class VolumeSettingsActivity : AppCompatActivity() {
             val labels = getVolumeModeLabels()
             val currentIdx = AudioSettingsRepository.volumeModePref.coerceIn(0, labels.size - 1)
             MaterialAlertDialogBuilder(this)
-                .setTitle(tr("Mode Kontrol Volume", "Volume Control Mode"))
+                .setTitle(tr("Mode Kontrol Volume", "Modo de volumen"))
                 .setSingleChoiceItems(labels, currentIdx) { dialog, which ->
                     AudioSettingsRepository.volumeModePref = which
                     AudioPlayerController.syncVolumeToNative()
                     refreshAllDescriptions()
                     dialog.dismiss()
                 }
-                .setNegativeButton(tr("Batal", "Cancel"), null)
+                .setNegativeButton(tr("Batal", "Cancelar"), null)
                 .show()
         }
 
@@ -114,13 +114,13 @@ class VolumeSettingsActivity : AppCompatActivity() {
             val cur = AudioSettingsRepository.volumeStepDb
             val curIdx = stepDbValues.indices.minByOrNull { abs(stepDbValues[it] - cur) } ?: 1
             MaterialAlertDialogBuilder(this)
-                .setTitle(tr("Langkah Perubahan Volume", "Volume Step Size"))
+                .setTitle(tr("Langkah Perubahan Volume", "Tamaño del paso de volumen"))
                 .setSingleChoiceItems(labels, curIdx) { dialog, which ->
                     AudioSettingsRepository.volumeStepDb = stepDbValues[which]
                     refreshAllDescriptions()
                     dialog.dismiss()
                 }
-                .setNegativeButton(tr("Batal", "Cancel"), null)
+                .setNegativeButton(tr("Batal", "Cancelar"), null)
                 .show()
         }
 
@@ -129,9 +129,9 @@ class VolumeSettingsActivity : AppCompatActivity() {
         binding.switchInterceptVolumeKeys.setOnCheckedChangeListener { _, isChecked ->
             AudioSettingsRepository.isInterceptVolumeKeys = isChecked
             val msg = if (isChecked) {
-                tr("Kendali tombol volume fisik diaktifkan", "Physical volume key control enabled")
+                tr("Kendali tombol volume fisik diaktifkan", "Control con botones de volumen activado")
             } else {
-                tr("Kendali tombol volume fisik dinonaktifkan", "Physical volume key control disabled")
+                tr("Kendali tombol volume fisik dinonaktifkan", "Control con botones de volumen desactivado")
             }
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         }
@@ -141,9 +141,9 @@ class VolumeSettingsActivity : AppCompatActivity() {
         binding.switchVolumeAutoFade.setOnCheckedChangeListener { _, isChecked ->
             AudioSettingsRepository.isVolumeDialogAutoFade = isChecked
             val msg = if (isChecked) {
-                tr("Panel volume tertutup otomatis setelah 2,5 detik", "Volume panel auto-dismisses after 2.5 seconds")
+                tr("Panel volume tertutup otomatis setelah 2,5 detik", "El panel de volumen se oculta a los 2.5 segundos")
             } else {
-                tr("Panel volume tetap terbuka hingga ditutup manual", "Volume panel stays open until closed manually")
+                tr("Panel volume tetap terbuka hingga ditutup manual", "El panel de volumen queda abierto hasta que lo cierres")
             }
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         }
@@ -153,14 +153,14 @@ class VolumeSettingsActivity : AppCompatActivity() {
             val labels = getHwCurveLabels()
             val cur = AudioSettingsRepository.hardwareVolumeCurve.coerceIn(0, labels.size - 1)
             MaterialAlertDialogBuilder(this)
-                .setTitle(tr("Kurva Volume Perangkat Keras DAC", "DAC Hardware Volume Curve"))
+                .setTitle(tr("Kurva Volume Perangkat Keras DAC", "Curva de volumen del DAC"))
                 .setSingleChoiceItems(labels, cur) { dialog, which ->
                     AudioSettingsRepository.hardwareVolumeCurve = which
                     AudioPlayerController.syncVolumeToNative()
                     refreshAllDescriptions()
                     dialog.dismiss()
                 }
-                .setNegativeButton(tr("Batal", "Cancel"), null)
+                .setNegativeButton(tr("Batal", "Cancelar"), null)
                 .show()
         }
 
@@ -171,9 +171,9 @@ class VolumeSettingsActivity : AppCompatActivity() {
             AudioPlayerController.syncVolumeToNative()
             updateHeroStatusCard()
             val msg = if (isChecked) {
-                tr("Batas aman volume DAC 80% diaktifkan", "DAC 80% safe volume limit enabled")
+                tr("Batas aman volume DAC 80% diaktifkan", "Límite de seguridad del DAC al 80% activado")
             } else {
-                tr("Batas penuh volume DAC 100% (0.0 dB) dibuka", "Full 100% (0.0 dB) DAC volume limit unlocked")
+                tr("Batas penuh volume DAC 100% (0.0 dB) dibuka", "Volumen del DAC desbloqueado al 100% (0.0 dB)")
             }
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         }
@@ -184,9 +184,9 @@ class VolumeSettingsActivity : AppCompatActivity() {
             AudioSettingsRepository.isForceVolumeSync = isChecked
             AudioPlayerController.syncVolumeToNative()
             val msg = if (isChecked) {
-                tr("Sinkronisasi paksa volume USB DAC diaktifkan", "Force USB DAC volume sync enabled")
+                tr("Sinkronisasi paksa volume USB DAC diaktifkan", "Sincronía forzada del volumen del DAC activada")
             } else {
-                tr("Sinkronisasi paksa volume USB DAC dinonaktifkan", "Force USB DAC volume sync disabled")
+                tr("Sinkronisasi paksa volume USB DAC dinonaktifkan", "Sincronía forzada del volumen del DAC desactivada")
             }
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         }
@@ -196,9 +196,9 @@ class VolumeSettingsActivity : AppCompatActivity() {
         binding.switchAndroid12VolumeFix.setOnCheckedChangeListener { _, isChecked ->
             AudioSettingsRepository.isAndroid12ScreenOffVolumeFix = isChecked
             val msg = if (isChecked) {
-                tr("Kendali volume saat layar mati diaktifkan", "Screen-off volume control enabled")
+                tr("Kendali volume saat layar mati diaktifkan", "Volumen con pantalla apagada activado")
             } else {
-                tr("Kendali volume saat layar mati dinonaktifkan", "Screen-off volume control disabled")
+                tr("Kendali volume saat layar mati dinonaktifkan", "Volumen con pantalla apagada desactivado")
             }
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         }
@@ -208,14 +208,14 @@ class VolumeSettingsActivity : AppCompatActivity() {
             val labels = getVolumeCurveLabels()
             val currentIdx = AudioSettingsRepository.volumeCurve.coerceIn(0, labels.size - 1)
             MaterialAlertDialogBuilder(this)
-                .setTitle(tr("Kurva Volume Perangkat Lunak", "Software Volume Curve"))
+                .setTitle(tr("Kurva Volume Perangkat Lunak", "Curva de volumen por software"))
                 .setSingleChoiceItems(labels, currentIdx) { dialog, which ->
                     AudioSettingsRepository.volumeCurve = which
                     AudioPlayerController.syncVolumeToNative()
                     refreshAllDescriptions()
                     dialog.dismiss()
                 }
-                .setNegativeButton(tr("Batal", "Cancel"), null)
+                .setNegativeButton(tr("Batal", "Cancelar"), null)
                 .show()
         }
 
@@ -225,9 +225,9 @@ class VolumeSettingsActivity : AppCompatActivity() {
             AudioSettingsRepository.isDitherEnabled = isChecked
             updateHeroStatusCard()
             val msg = if (isChecked) {
-                tr("Penghalus kuantisasi (TPDF Dithering) diaktifkan", "Quantization smoothing (TPDF Dithering) enabled")
+                tr("Penghalus kuantisasi (TPDF Dithering) diaktifkan", "Dithering TPDF activado")
             } else {
-                tr("Penghalus kuantisasi (TPDF Dithering) dinonaktifkan", "Quantization smoothing (TPDF Dithering) disabled")
+                tr("Penghalus kuantisasi (TPDF Dithering) dinonaktifkan", "Dithering TPDF desactivado")
             }
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         }
@@ -274,18 +274,18 @@ class VolumeSettingsActivity : AppCompatActivity() {
         binding.tvVolumeCurveDesc.text = swLabels[AudioSettingsRepository.volumeCurve.coerceIn(0, swLabels.size - 1)]
 
         val modeName = when (AudioSettingsRepository.replayGainMode) {
-            1 -> tr("Per Lagu", "Track Gain")
-            2 -> tr("Per Album", "Album Gain")
-            else -> tr("Nonaktif", "Off")
+            1 -> tr("Per Lagu", "Ganancia por canción")
+            2 -> tr("Per Album", "Ganancia por álbum")
+            else -> tr("Nonaktif", "Apagado")
         }
         val preamp = String.format(Locale.US, "%+.1f dB", AudioSettingsRepository.replayGainPreampDb)
         val clipStr = if (AudioSettingsRepository.isReplayGainPreventClipping) {
-            tr("Anti-Kliping", "Anti-Clipping")
+            tr("Anti-Kliping", "Anti-saturación")
         } else {
-            tr("Tanpa Pembatas", "Unclamped")
+            tr("Tanpa Pembatas", "Sin límite")
         }
         binding.tvReplayGainDesc.text = if (AudioSettingsRepository.replayGainMode == 0) {
-            tr("Nonaktif • Penguatan Awal $preamp", "Off • Preamp $preamp")
+            tr("Nonaktif • Penguatan Awal $preamp", "Apagado • Preamp $preamp")
         } else {
             tr("$modeName • Penguatan Awal $preamp • $clipStr", "$modeName • Preamp $preamp • $clipStr")
         }
@@ -302,10 +302,10 @@ class VolumeSettingsActivity : AppCompatActivity() {
         val pct = round(vol * 100f).toInt().coerceIn(0, 100)
 
         binding.tvActiveVolumeModeTitle.text = when (effType) {
-            EffectiveVolumeType.HARDWARE_DAC -> tr("Volume Perangkat Keras USB DAC", "USB DAC Hardware Volume")
-            EffectiveVolumeType.SOFTWARE -> tr("Volume Perangkat Lunak (DSP 64-bit)", "Software Volume (64-bit DSP)")
-            EffectiveVolumeType.INTERNAL_SYSTEM -> tr("Volume Sistem Internal (Bit-Perfect 0.0 dB)", "Internal System Volume (Bit-Perfect 0.0 dB)")
-            EffectiveVolumeType.BIT_PERFECT_LOCKED -> tr("Terkunci Bit-Perfect Murni (0.0 dB)", "Bit-Perfect Locked (0.0 dB)")
+            EffectiveVolumeType.HARDWARE_DAC -> tr("Volume Perangkat Keras USB DAC", "Volumen del DAC USB")
+            EffectiveVolumeType.SOFTWARE -> tr("Volume Perangkat Lunak (DSP 64-bit)", "Volumen por software (DSP de 64 bits)")
+            EffectiveVolumeType.INTERNAL_SYSTEM -> tr("Volume Sistem Internal (Bit-Perfect 0.0 dB)", "Volumen interno (Bit-Perfect 0.0 dB)")
+            EffectiveVolumeType.BIT_PERFECT_LOCKED -> tr("Terkunci Bit-Perfect Murni (0.0 dB)", "Bit-Perfect fijo (0.0 dB)")
         }
 
         binding.tvActiveVolumeLevelBadge.text = when (effType) {
@@ -327,19 +327,19 @@ class VolumeSettingsActivity : AppCompatActivity() {
         }
 
         val limitStr = if (AudioSettingsRepository.isDacSafeLimitEnabled) {
-            tr("Maks. DAC 80%", "DAC Max 80%")
+            tr("Maks. DAC 80%", "DAC máx. 80%")
         } else {
-            tr("DAC Penuh 100%", "DAC Full 100%")
+            tr("DAC Penuh 100%", "DAC al 100%")
         }
         val stepStr = String.format(
             Locale.US,
-            tr("%.1f dB/langkah", "%.1f dB/step"),
+            tr("%.1f dB/langkah", "%.1f dB/paso"),
             AudioSettingsRepository.volumeStepDb
         )
         val ditherStr = if (AudioSettingsRepository.isDitherEnabled) {
-            tr("TPDF Aktif", "TPDF On")
+            tr("TPDF Aktif", "TPDF encendido")
         } else {
-            tr("TPDF Mati", "TPDF Off")
+            tr("TPDF Mati", "TPDF apagado")
         }
         binding.tvActiveVolumeDetail.text = "$limitStr • $stepStr • $ditherStr"
     }
@@ -429,14 +429,14 @@ class VolumeSettingsActivity : AppCompatActivity() {
         val radioGroup = android.widget.RadioGroup(this).apply {
             orientation = android.widget.RadioGroup.VERTICAL
         }
-        val rbOff = android.widget.RadioButton(this).apply { id = View.generateViewId(); text = tr("Nonaktif", "Off") }
+        val rbOff = android.widget.RadioButton(this).apply { id = View.generateViewId(); text = tr("Nonaktif", "Apagado") }
         val rbTrack = android.widget.RadioButton(this).apply {
             id = View.generateViewId()
-            text = tr("Per Lagu (Samakan Kenyaringan Antarlagu)", "Track Gain (Normalize Each Song)")
+            text = tr("Per Lagu (Samakan Kenyaringan Antarlagu)", "Ganancia por canción (iguala cada canción)")
         }
         val rbAlbum = android.widget.RadioButton(this).apply {
             id = View.generateViewId()
-            text = tr("Per Album (Pertahankan Dinamika Asli Album)", "Album Gain (Preserve Album Dynamics)")
+            text = tr("Per Album (Pertahankan Dinamika Asli Album)", "Ganancia por álbum (conserva la dinámica del disco)")
         }
         radioGroup.addView(rbOff)
         radioGroup.addView(rbTrack)
@@ -449,7 +449,7 @@ class VolumeSettingsActivity : AppCompatActivity() {
 
         var selectedPreamp = AudioSettingsRepository.replayGainPreampDb
         val tvPreampLabel = android.widget.TextView(this).apply {
-            text = String.format(Locale.US, tr("Penguatan Awal (Preamp): %+.1f dB", "Preamp Offset: %+.1f dB"), selectedPreamp)
+            text = String.format(Locale.US, tr("Penguatan Awal (Preamp): %+.1f dB", "Preamp: %+.1f dB"), selectedPreamp)
             textSize = 14f
             setPadding(0, 24, 0, 8)
             setTextColor(scheme.accent)
@@ -463,14 +463,14 @@ class VolumeSettingsActivity : AppCompatActivity() {
         seekPreamp.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: android.widget.SeekBar?, progress: Int, fromUser: Boolean) {
                 selectedPreamp = (progress - 24) * 0.5f
-                tvPreampLabel.text = String.format(Locale.US, tr("Penguatan Awal (Preamp): %+.1f dB", "Preamp Offset: %+.1f dB"), selectedPreamp)
+                tvPreampLabel.text = String.format(Locale.US, tr("Penguatan Awal (Preamp): %+.1f dB", "Preamp: %+.1f dB"), selectedPreamp)
             }
             override fun onStartTrackingTouch(seekBar: android.widget.SeekBar?) {}
             override fun onStopTrackingTouch(seekBar: android.widget.SeekBar?) {}
         })
 
         val checkPreventClip = android.widget.CheckBox(this).apply {
-            text = tr("Cegah Distorsi Puncak Otomatis (Pembatas Puncak Sejati)", "Prevent Peak Clipping Automatically (True-Peak Limiting)")
+            text = tr("Cegah Distorsi Puncak Otomatis (Pembatas Puncak Sejati)", "Evitar saturación automáticamente (limitador True-Peak)")
             isChecked = AudioSettingsRepository.isReplayGainPreventClipping
             setPadding(8, 20, 8, 8)
         }
@@ -481,9 +481,9 @@ class VolumeSettingsActivity : AppCompatActivity() {
         container.addView(checkPreventClip)
 
         MaterialAlertDialogBuilder(this)
-            .setTitle(tr("Pengaturan Normalisasi ReplayGain", "ReplayGain Normalization Settings"))
+            .setTitle(tr("Pengaturan Normalisasi ReplayGain", "Ajustes de ReplayGain"))
             .setView(container)
-            .setPositiveButton(tr("Simpan", "Save")) { _, _ ->
+            .setPositiveButton(tr("Simpan", "Guardar")) { _, _ ->
                 val mode = when (radioGroup.checkedRadioButtonId) {
                     rbTrack.id -> 1
                     rbAlbum.id -> 2
@@ -496,11 +496,11 @@ class VolumeSettingsActivity : AppCompatActivity() {
                 onUpdated()
                 Toast.makeText(
                     this,
-                    tr("Pengaturan ReplayGain disimpan", "ReplayGain settings saved"),
+                    tr("Pengaturan ReplayGain disimpan", "Ajustes de ReplayGain guardados"),
                     Toast.LENGTH_SHORT
                 ).show()
             }
-            .setNegativeButton(tr("Batal", "Cancel"), null)
+            .setNegativeButton(tr("Batal", "Cancelar"), null)
             .show()
     }
 }

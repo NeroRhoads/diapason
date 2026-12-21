@@ -27,7 +27,7 @@
             android:src="@drawable/ic_drag_handle"
             app:tint="@color/text_secondary"
             android:layout_marginEnd="4dp"
-            android:contentDescription="Geser urutan grup" />
+            android:contentDescription="Mover grupo" />
 
         <!-- Group Thumbnail -->
         <ImageView
@@ -49,7 +49,7 @@
                 android:id="@+id/tvGroupTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Playlist A"
+                android:text="Lista A"
                 android:textColor="@color/text_primary"
                 android:textSize="15sp"
                 android:fontFamily="sans-serif-bold"
@@ -60,7 +60,7 @@
                 android:id="@+id/tvGroupSubtitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Playlist  4 lagu"
+                android:text="Lista · 4 canciones"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp"
                 android:fontFamily="sans-serif"
@@ -85,7 +85,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_more_vert"
             app:tint="@color/text_secondary"
-            android:contentDescription="Opsi grup" />
+            android:contentDescription="Opciones del grupo" />
 
     </LinearLayout>
 
@@ -108,7 +108,7 @@
             android:id="@+id/btnAddSongToGroup"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="+ Tambah lagu"
+            android:text="+ Agregar canciones"
             android:textColor="@color/lime_primary"
             android:textSize="13sp"
             android:fontFamily="sans-serif-bold"

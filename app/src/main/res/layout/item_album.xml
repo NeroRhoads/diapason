@@ -31,7 +31,7 @@
         android:maxLines="1"
         android:ellipsize="end"
         android:layout_marginTop="8dp"
-        android:text="Album Title" />
+        android:text="Álbum" />
 
     <TextView
         android:id="@+id/tvAlbumArtist"
@@ -43,7 +43,7 @@
         android:layout_marginTop="2dp"
         android:maxLines="1"
         android:ellipsize="end"
-        android:text="Artist · 10 lagu" />
+        android:text="Artista · 10 canciones" />
 
     <TextView
         android:id="@+id/tvTrackCount"

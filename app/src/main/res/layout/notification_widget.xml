@@ -33,7 +33,7 @@
             android:textStyle="bold"
             android:maxLines="1"
             android:ellipsize="end"
-            android:text="Hiresia Audio" />
+            android:text="Diapasón" />
 
         <TextView
             android:id="@+id/widgetTrackArtist"
@@ -43,7 +43,7 @@
             android:textSize="11sp"
             android:maxLines="1"
             android:ellipsize="end"
-            android:text="Bit-Perfect Playback" />
+            android:text="Reproducción Bit-Perfect" />
 
     </LinearLayout>
 
@@ -54,7 +54,7 @@
         android:src="@android:drawable/ic_media_previous"
         android:background="?attr/selectableItemBackgroundBorderless"
         app:tint="@color/text_primary"
-        android:contentDescription="Previous" />
+        android:contentDescription="Anterior" />
 
     <ImageButton
         android:id="@+id/widgetBtnPlay"
@@ -63,7 +63,7 @@
         android:src="@android:drawable/ic_media_play"
         android:background="?attr/selectableItemBackgroundBorderless"
         app:tint="@color/gold_accent"
-        android:contentDescription="Play/Pause" />
+        android:contentDescription="Reproducir o pausar" />
 
     <ImageButton
         android:id="@+id/widgetBtnNext"
@@ -72,6 +72,6 @@
         android:src="@android:drawable/ic_media_next"
         android:background="?attr/selectableItemBackgroundBorderless"
         app:tint="@color/text_primary"
-        android:contentDescription="Next" />
+        android:contentDescription="Siguiente" />
 
 </LinearLayout>

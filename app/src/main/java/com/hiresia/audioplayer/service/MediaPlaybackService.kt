@@ -259,8 +259,8 @@ class MediaPlaybackService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val action = intent?.action ?: return START_NOT_STICKY
-        val title = intent.getStringExtra(EXTRA_TITLE) ?: "Hiresia"
-        val artist = intent.getStringExtra(EXTRA_ARTIST) ?: "Bit-Perfect Audio Engine"
+        val title = intent.getStringExtra(EXTRA_TITLE) ?: "Diapasón"
+        val artist = intent.getStringExtra(EXTRA_ARTIST) ?: "Reproductor Hi-Res"
 
         when (action) {
             ACTION_PLAY -> {
@@ -299,12 +299,12 @@ class MediaPlaybackService : Service() {
             val pauseIntent = PendingIntent.getService(this, 2, Intent(this, MediaPlaybackService::class.java).apply {
                 this.action = ACTION_PAUSE
             }, flags)
-            NotificationCompat.Action(android.R.drawable.ic_media_pause, "Pause", pauseIntent)
+            NotificationCompat.Action(android.R.drawable.ic_media_pause, "Pausar", pauseIntent)
         } else {
             val playIntent = PendingIntent.getService(this, 2, Intent(this, MediaPlaybackService::class.java).apply {
                 this.action = ACTION_PLAY
             }, flags)
-            NotificationCompat.Action(android.R.drawable.ic_media_play, "Play", playIntent)
+            NotificationCompat.Action(android.R.drawable.ic_media_play, "Reproducir", playIntent)
         }
 
         val nextIntent = PendingIntent.getService(this, 3, Intent(this, MediaPlaybackService::class.java).apply {
@@ -346,13 +346,13 @@ class MediaPlaybackService : Service() {
         return NotificationCompat.Builder(this, HiresiaApplication.CHANNEL_ID)
             .setContentTitle(title)
             .setContentText(artist)
-            .setSubText("Hiresia Bit-Perfect Engine")
+            .setSubText("Diapasón")
             .setSmallIcon(android.R.drawable.ic_media_play)
             .setContentIntent(contentPendingIntent)
-            .addAction(android.R.drawable.ic_media_previous, "Previous", prevIntent)
+            .addAction(android.R.drawable.ic_media_previous, "Anterior", prevIntent)
             .addAction(playPauseAction)
-            .addAction(android.R.drawable.ic_media_next, "Next", nextIntent)
-            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Stop", stopIntent)
+            .addAction(android.R.drawable.ic_media_next, "Siguiente", nextIntent)
+            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Detener", stopIntent)
             .setStyle(style)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOngoing(isPlaying)

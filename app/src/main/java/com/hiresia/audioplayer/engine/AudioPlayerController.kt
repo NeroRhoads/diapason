@@ -53,8 +53,8 @@ data class PlaybackState(
     val isBitPerfect: Boolean = true,
     val isHiResDriver: Boolean = true,
     val isUsbExclusive: Boolean = false,
-    val pipelineChain: String = "Source → Bit-Perfect → Hi-Res Direct → DAC",
-    val outputDeviceName: String = "Internal Audio",
+    val pipelineChain: String = "Origen → Bit-Perfect → Hi-Res directo → DAC",
+    val outputDeviceName: String = "Teléfono",
     val outputRateStr: String = "44.1 kHz / 16-bit",
     val isShuffle: Boolean = false,
     val repeatMode: RepeatMode = RepeatMode.OFF,
@@ -231,7 +231,7 @@ object AudioPlayerController {
         tracks: List<AudioTrack>,
         startIndex: Int = 0,
         autoPlay: Boolean = true,
-        groupName: String = "Daftar Putar",
+        groupName: String = "Lista",
         playlistId: Long? = null
     ) {
         playlist.clear()
@@ -659,7 +659,7 @@ object AudioPlayerController {
         val pct = (clamped * 100f).roundToInt()
         _volumeFraction.value = clamped
         _dacVolume.value = clamped
-        _volumeDbText.value = "System $pct% (0.0 dB)"
+        _volumeDbText.value = "Sistema $pct% (0.0 dB)"
         AudioUtilsJNI.AudioServer_setSoftwareVolume(1.0f)
     }
 
@@ -715,7 +715,7 @@ object AudioPlayerController {
             com.hiresia.audioplayer.repository.EffectiveVolumeType.BIT_PERFECT_LOCKED -> {
                 _volumeFraction.value = 1.0f
                 _dacVolume.value = 1.0f
-                _volumeDbText.value = "0.0 dB (Locked)"
+                _volumeDbText.value = "0.0 dB (fijo)"
                 AudioUtilsJNI.AudioServer_setSoftwareVolume(1.0f)
                 if (isUsb && isHwSupported) {
                     AudioUtilsJNI.AudioServer_setHardwareVolume(maxLimit)
@@ -769,7 +769,7 @@ object AudioPlayerController {
             com.hiresia.audioplayer.repository.EffectiveVolumeType.BIT_PERFECT_LOCKED -> {
                 _volumeFraction.value = 1.0f
                 _dacVolume.value = 1.0f
-                _volumeDbText.value = "0.0 dB (Locked)"
+                _volumeDbText.value = "0.0 dB (fijo)"
                 AudioUtilsJNI.AudioServer_setSoftwareVolume(1.0f)
                 Log.i(TAG, "Volume Locked (0 dB Bit-Exact): attenuation disabled.")
             }
@@ -877,7 +877,7 @@ object AudioPlayerController {
                     minRaw = getHardwareVolumeMin(),
                     maxRaw = getHardwareVolumeMax()
                 )
-                if (isDsd && dsdBadge.isNotEmpty()) "DAC Vol: $db ($dsdBadge)" else "DAC Vol: $db ($pct%)"
+                if (isDsd && dsdBadge.isNotEmpty()) "Vol. DAC: $db ($dsdBadge)" else "Vol. DAC: $db ($pct%)"
             }
             com.hiresia.audioplayer.repository.EffectiveVolumeType.SOFTWARE -> {
                 val db = AudioSettingsRepository.formatDecibel(vol, isHardware = false)
@@ -888,8 +888,8 @@ object AudioPlayerController {
                 else "Vol: $pct% (Bit-Perfect)"
             }
             com.hiresia.audioplayer.repository.EffectiveVolumeType.BIT_PERFECT_LOCKED -> {
-                if (isDsd && dsdBadge.isNotEmpty()) "$dsdBadge: 0.0 dB (Locked)"
-                else if (isUsb) "DAC: 0.0 dB (Locked)" else "Vol: 0.0 dB (Locked)"
+                if (isDsd && dsdBadge.isNotEmpty()) "$dsdBadge: 0.0 dB (fijo)"
+                else if (isUsb) "DAC: 0.0 dB (fijo)" else "Vol: 0.0 dB (fijo)"
             }
         }
     }
@@ -954,7 +954,7 @@ object AudioPlayerController {
         }
 
         // Clean & concise labels: "DAC" when using external DAC, "Internal" when using phone audio
-        val deviceName = if (isUsb) "DAC" else "Internal"
+        val deviceName = if (isUsb) "DAC" else "Teléfono"
 
         val chain = AudioSettingsRepository.getPipelineChain(isUsb)
 
@@ -1129,7 +1129,7 @@ object AudioPlayerController {
         routeDebounceJob?.cancel()
         val shouldResume = forceResume || wasPlayingBeforeUsbAttach
         wasPlayingBeforeUsbAttach = false
-        val notice = if (isRecovered) "Koneksi USB DAC dipulihkan otomatis" else null
+        val notice = if (isRecovered) "Conexión con el DAC USB recuperada" else null
         reloadAudioPipeline(reason = "usb_attach", autoResume = shouldResume, emitNotice = notice)
     }
 
@@ -1140,7 +1140,7 @@ object AudioPlayerController {
         reloadAudioPipeline(
             reason = "usb_detach",
             autoResume = false,
-            emitNotice = "DAC USB terputus — dialihkan ke Audio Internal"
+            emitNotice = "DAC USB desconectado: se cambió al audio del teléfono"
         )
     }
 

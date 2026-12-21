@@ -1,6 +1,6 @@
 # Third-Party Licenses & Notices
 
-Hiresia (`com.hiresia.audioplayer`) incorporates the following open-source native libraries, Android dependencies, and services. Each component remains subject to its respective original license.
+Diapasón (basado en Hiresia) incorporates the following open-source native libraries, Android dependencies, and services. Each component remains subject to its respective original license.
 
 ---
 

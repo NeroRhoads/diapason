@@ -127,7 +127,7 @@ object SleepTimerManager {
 
     fun getFormattedTime(): String {
         val totalSec = _remainingSeconds.value
-        if (totalSec <= 0) return "Mati"
+        if (totalSec <= 0) return "Apagado"
         val mins = totalSec / 60
         val secs = totalSec % 60
         return if (mins >= 60) {
