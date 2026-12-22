@@ -28,7 +28,6 @@ import com.hiresia.audioplayer.repository.MediaRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
 
 /** Diapasón: canciones repetidas. Las que no se quedan solo se ocultan; ningún archivo se borra. */
 class DuplicatesActivity : AppCompatActivity() {
@@ -154,7 +153,7 @@ class DuplicatesActivity : AppCompatActivity() {
 
     private fun showHidden() {
         val list = hidden
-        val names = list.map { "${it.title} — ${it.artist}\n${it.technicalFormatString} · ${folder(it)}" }.toTypedArray()
+        val names = list.map { "${it.title} — ${it.artist}\n${it.technicalFormatString} \n${fullPath(it)}" }.toTypedArray()
         val checked = BooleanArray(list.size)
         fun unhide(ids: List<Long>) {
             if (ids.isEmpty()) return
@@ -174,7 +173,9 @@ class DuplicatesActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun folder(t: AudioTrack) = File(t.rawPath.ifEmpty { t.path }).parentFile?.name ?: ""
+    /** Ruta completa; "/storage/emulated/0" se muestra como "Interno" para que quepa mejor. */
+    private fun fullPath(t: AudioTrack) =
+        t.rawPath.ifEmpty { t.path }.replaceFirst("/storage/emulated/0/", "Interno/").replaceFirst("/storage/", "")
 
     private fun size(b: Long) = if (b > 0) " · %.1f MB".format(b / 1048576.0) else ""
 
@@ -212,7 +213,7 @@ class DuplicatesActivity : AppCompatActivity() {
                 col.addView(label(14f, scheme.text).apply {
                     text = t.technicalFormatString + size(t.sizeBytes) + (if (i == 0 && !tie) "  · mejor calidad" else "") + (if (t.isLiked) "  ♥" else "")
                 })
-                col.addView(label(12f, scheme.muted).apply { text = "${t.album}\nCarpeta: ${folder(t)}" })
+                col.addView(label(12f, scheme.muted).apply { text = "Álbum: ${t.album}\n${fullPath(t)}" })
                 row.addView(col, LinearLayout.LayoutParams(0, -2, 1f))
                 h.box.addView(row)
             }

@@ -838,6 +838,7 @@ object MediaRepository {
         val db = HiresiaLibraryDatabase.getInstance(context)
         db.migrateSafPathsToPhysical(context)
         ensureDefaultFoldersRegistered(context)
+        try { db.mergeRepeatedFiles() } catch (e: Exception) { Log.w(TAG, "Uniendo archivos repetidos", e) }
         // Diapasón: datos de un respaldo que esperaban a que se escaneara su canción
         try { LibraryBackup.applyPending(context) } catch (e: Exception) { Log.w(TAG, "Respaldo pendiente", e) }
         // Diapasón: correcciones guardadas en la app (no modifican los archivos)

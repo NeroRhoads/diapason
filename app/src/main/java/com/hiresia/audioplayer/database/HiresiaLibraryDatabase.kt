@@ -807,6 +807,61 @@ class HiresiaLibraryDatabase private constructor(context: Context) :
         }
     }
 
+    /**
+     * Diapasón: si una carpeta registrada está dentro de otra, el mismo archivo quedaba dos veces.
+     * Deja solo la carpeta de arriba y une las filas de un mismo archivo sin perder favoritas,
+     * reproducciones ni listas. Devuelve cuántas filas sobraban.
+     */
+    fun mergeRepeatedFiles(): Int {
+        val db = writableDatabase
+        val folders = getFolderSearches().filter { it.pathOrUri.startsWith("/") }
+            .map { it.id to it.pathOrUri.trimEnd('/') }
+        val nested = folders.mapNotNull { (id, path) ->
+            folders.filter { (o, parent) -> o != id && path.startsWith("$parent/") }
+                .minByOrNull { it.second.length }?.let { id to it.first }
+        }
+        val rows = mutableListOf<Pair<Long, String>>()
+        db.rawQuery(
+            "SELECT _id, FileName FROM Song WHERE FileName IN (SELECT FileName FROM Song GROUP BY FileName HAVING COUNT(*) > 1) ORDER BY _id", null
+        ).use { c -> while (c.moveToNext()) rows += c.getLong(0) to c.getString(1) }
+        if (nested.isEmpty() && rows.isEmpty()) return 0
+
+        val playlists = if (rows.isEmpty()) emptyList() else getAllPlaylists()
+        val replace = HashMap<Long, Long>()
+        db.beginTransaction()
+        try {
+            for ((child, parent) in nested) {
+                for (t in listOf("Song", "Album", "Artist", "Genre", "Composer")) {
+                    db.execSQL("UPDATE $t SET FolderSearchEntryID = $parent WHERE FolderSearchEntryID = $child")
+                }
+                db.delete("FolderSearch", "_id = ?", arrayOf(child.toString()))
+            }
+            for (same in rows.groupBy { it.second }.values) {
+                val keep = same.first().first
+                val all = same.joinToString(",") { it.first.toString() }
+                db.execSQL(
+                    "UPDATE Song SET IsLiked = (SELECT MAX(COALESCE(IsLiked,0)) FROM Song WHERE _id IN ($all)), " +
+                        "PlayCount = (SELECT SUM(COALESCE(PlayCount,0)) FROM Song WHERE _id IN ($all)), " +
+                        "LastTimePlayed = (SELECT MAX(COALESCE(LastTimePlayed,0)) FROM Song WHERE _id IN ($all)), " +
+                        "Active = (SELECT MAX(COALESCE(Active,1)) FROM Song WHERE _id IN ($all)) WHERE _id = $keep"
+                )
+                same.drop(1).forEach { (id, _) ->
+                    replace[id] = keep
+                    db.delete("Song", "_id = ?", arrayOf(id.toString()))
+                }
+            }
+            for (pl in playlists) if (pl.trackIds.any { it in replace }) {
+                setPlaylistTrackIds(pl.id, pl.trackIds.map { replace[it] ?: it }.distinct())
+            }
+            db.execSQL("UPDATE FolderSearch SET TrackCount = (SELECT COUNT(*) FROM Song WHERE FolderSearchEntryID = FolderSearch._id)")
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+        Log.i(TAG, "Carpetas dentro de otra: ${nested.size}; archivos registrados de más: ${replace.size}")
+        return replace.size
+    }
+
     fun unhideTracks(ids: List<Long>) {
         if (ids.isNotEmpty()) writableDatabase.execSQL("UPDATE Song SET Active = 1 WHERE _id IN (${ids.joinToString(",")})")
     }
