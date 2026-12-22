@@ -3,6 +3,7 @@ name: Compilar APK
 on:
   push:
     branches: [main]
+    paths-ignore: ['**.md']
   workflow_dispatch:
 
 permissions:
@@ -45,8 +46,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          { git log -1 --format=%B; echo; echo "Compilado desde ${GITHUB_SHA::7} el $(date -u '+%Y-%m-%d %H:%M') UTC."; } > notas.md
           gh release delete apk-ultima --cleanup-tag --yes || true
+          # El título es solo el número de versión: Obtainium lo compara con la versión instalada
           gh release create apk-ultima Diapason.apk \
-            --title "Diapasón (última compilación)" \
-            --notes "Compilado desde ${GITHUB_SHA::7} el $(date -u '+%Y-%m-%d %H:%M') UTC." \
+            --title "$VERSION" \
+            --notes-file notas.md \
             --target "$GITHUB_SHA"
