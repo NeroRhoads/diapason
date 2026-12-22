@@ -157,7 +157,7 @@ class MediaWidgetProvider : AppWidgetProvider() {
                 if (Build.VERSION.SDK_INT >= 31) v.setColorStateList(R.id.widgetProgress, "setProgressTintList", android.content.res.ColorStateList.valueOf(accent))
                 // El sistema hace avanzar este contador solo, sin despertar a la app
                 v.setChronometer(R.id.widgetPosition, SystemClock.elapsedRealtime() - pos, null, playing)
-                v.setTextViewText(R.id.widgetDuration, "%d:%02d".format(total / 60000, total / 1000 % 60))
+                v.setTextViewText(R.id.widgetDuration, "%02d:%02d".format(total / 60000, total / 1000 % 60))
                 v.setImageViewResource(R.id.widgetLike, if (t?.isLiked == true) R.drawable.ic_card_heart else R.drawable.ic_heart_outline)
                 v.setInt(R.id.widgetLike, "setColorFilter", accent)
                 v.setOnClickPendingIntent(R.id.widgetLike, action(ctx, LIKE, 4))

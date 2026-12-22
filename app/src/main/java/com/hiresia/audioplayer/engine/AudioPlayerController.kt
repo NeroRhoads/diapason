@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlin.math.abs
@@ -367,6 +368,15 @@ object AudioPlayerController {
 
     // Diapasón: una reproducción cuenta a los 30 s (o a la mitad, si la canción es corta)
     private var lastProgressTick = 0L
+
+    // Diapasón: al cambiar de canción el motor conserva la posición de la anterior hasta que se
+    // reinicia; mientras tanto no se le hace caso.
+    @Volatile private var enginePositionStale = false
+
+    private fun releaseEnginePosition(job: Job?) {
+        if (job === playbackJob) enginePositionStale = false
+    }
+
     @Volatile private var playCounted = false
     @Volatile private var playSeenStart = false
 
@@ -401,6 +411,7 @@ object AudioPlayerController {
         val dsdBadge = computeDsdBadge(track.isDsd, effectiveDsd)
         val rateStr = computeRateString(track, effectiveDsd, dsdBadge)
 
+        enginePositionStale = true
         // 1. Immediately update UI state with complete pipeline routing info
         _playbackState.value = _playbackState.value.copy(
             currentTrack = track,
@@ -447,6 +458,8 @@ object AudioPlayerController {
                     finalTrack.dsdRate
                 )
 
+                releaseEnginePosition(coroutineContext[Job])
+
                 if (success && isActive) {
                     applyReplayGainSettings()
                     AudioUtilsJNI.AudioServer_play()
@@ -466,6 +479,8 @@ object AudioPlayerController {
                             totalDurationMs = finalTrack.durationMs,
                             outputRateStr = actualRateStr
                         )
+                        // La notificación y el widget arrancan su reloj cuando ya empezó a sonar
+                        updatePlaybackNotification(_playbackState.value.isPlaying, finalTrack)
                     }
                 } else if (!success) {
                     Log.e(TAG, "Native AudioServer_preparePlayback failed for ${track.title}")
@@ -1142,7 +1157,7 @@ object AudioPlayerController {
         val capturedTrack = _playbackState.value.currentTrack
         val capturedPosMs = maxOf(
             _playbackState.value.currentPositionMs,
-            try { AudioUtilsJNI.AudioServer_getCurrentPosition() } catch (_: Exception) { 0L }
+            if (enginePositionStale) 0L else try { AudioUtilsJNI.AudioServer_getCurrentPosition() } catch (_: Exception) { 0L }
         ).coerceAtLeast(0L)
 
         Log.i(TAG, "reloadAudioPipeline(reason=$reason, autoResume=$autoResume, track=${capturedTrack?.title}, pos=${capturedPosMs}ms)")
@@ -1154,6 +1169,7 @@ object AudioPlayerController {
 
                 AudioDecoder.stopAndJoin()
                 AudioUtilsJNI.AudioServer_stop()
+                releaseEnginePosition(coroutineContext[Job])
                 if (!isActive) return@withLock
 
                 val routing = getCurrentRouting()
@@ -1369,9 +1385,12 @@ object AudioPlayerController {
                 }
 
                 val curState = _playbackState.value
-                if (curState.isPlaying) {
+                if (curState.isPlaying && enginePositionStale) {
+                    delay(50)
+                } else if (curState.isPlaying) {
                     val pos = AudioUtilsJNI.AudioServer_getCurrentPosition()
                     val total = AudioUtilsJNI.AudioServer_getTotalLengthMillisecondsOfCurrentTrack()
+                    if (enginePositionStale || _playbackState.value.currentTrack?.id != curState.currentTrack?.id) continue
                     countPlayIfHeard(curState.currentTrack, pos, total)
                     // Diapasón: cada 5 s se guarda la posición y avanza la barra del widget
                     val now = android.os.SystemClock.elapsedRealtime()
@@ -1383,21 +1402,22 @@ object AudioPlayerController {
                     val vuL = AudioUtilsJNI.AudioServer_getCurrentLeftVolumePostAll()
                     val vuR = AudioUtilsJNI.AudioServer_getCurrentRightVolumePostAll()
 
-                    _playbackState.value = curState.copy(
-                        currentPositionMs = pos,
-                        totalDurationMs = if (total > 0) total else curState.totalDurationMs,
-                        vuLeft = vuL,
-                        vuRight = vuR
-                    )
+                    // Solo se tocan estos datos, y solo si la canción sigue siendo la misma
+                    _playbackState.update {
+                        if (enginePositionStale || it.currentTrack?.id != curState.currentTrack?.id) it
+                        else it.copy(
+                            currentPositionMs = pos,
+                            totalDurationMs = if (total > 0) total else it.totalDurationMs,
+                            vuLeft = vuL,
+                            vuRight = vuR
+                        )
+                    }
                     delay(50)
                 } else {
                     if (curState.vuLeft > 0.002f || curState.vuRight > 0.002f) {
                         val nextL = if (curState.vuLeft > 0.002f) curState.vuLeft * 0.75f else 0f
                         val nextR = if (curState.vuRight > 0.002f) curState.vuRight * 0.75f else 0f
-                        _playbackState.value = curState.copy(
-                            vuLeft = nextL,
-                            vuRight = nextR
-                        )
+                        _playbackState.update { it.copy(vuLeft = nextL, vuRight = nextR) }
                         delay(50)
                     } else {
                         delay(120)
