@@ -13,4 +13,5 @@
     <string name="pause">Pausar</string>
     <string name="next">Siguiente</string>
     <string name="previous">Anterior</string>
+    <string name="widget_descripcion">Controla la música. Hazlo más alto para ver la portada grande.</string>
 </resources>

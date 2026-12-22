@@ -122,7 +122,8 @@
         <!-- App Widget Provider -->
         <receiver
             android:name=".service.MediaWidgetProvider"
-            android:exported="true">
+            android:exported="false"
+            android:label="Diapasón">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>

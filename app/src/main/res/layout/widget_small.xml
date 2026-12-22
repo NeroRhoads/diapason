@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widgetRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg">
+
+    <ImageView
+        android:id="@+id/widgetTint"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_tint"
+        android:contentDescription="@null" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="8dp">
+
+        <ImageView
+            android:id="@+id/widgetCover"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:maxWidth="64dp"
+            android:adjustViewBounds="true"
+            android:scaleType="fitCenter"
+            android:src="@mipmap/ic_launcher"
+            android:contentDescription="Portada" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="10dp"
+            android:orientation="vertical">
+            <TextView
+                android:id="@+id/widgetTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:singleLine="true"
+                android:text="Diapasón"
+                android:textColor="#F5F5F7"
+                android:textSize="14sp" android:textStyle="bold" />
+            <TextView
+                android:id="@+id/widgetArtist"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:singleLine="true"
+                android:text="Toca para elegir música"
+                android:textColor="#C4C6CC"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+            <ImageView
+                android:id="@+id/widgetPrev"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_skip_prev_white"
+                android:contentDescription="Anterior" />
+            <FrameLayout
+                android:id="@+id/widgetPlay"
+                android:layout_width="42dp"
+                android:layout_height="42dp">
+                <ImageView
+                    android:id="@+id/widgetPlayCircle"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:src="@drawable/widget_circle"
+                    android:contentDescription="@null" />
+                <ImageView
+                    android:id="@+id/widgetPlayIcon"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:padding="10dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_play_black"
+                    android:contentDescription="@null" />
+            </FrameLayout>
+            <ImageView
+                android:id="@+id/widgetNext"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_skip_next_white"
+                android:contentDescription="Siguiente" />
+    </LinearLayout>
+</FrameLayout>

@@ -20,5 +20,6 @@ App Android (Kotlin + motor nativo C++20) derivada de Hiresia. El paquete intern
 - `repository/OnlineMetadata.kt`: correcciones de etiquetas (`filesDir/correcciones.json`), MusicBrainz (máx. 1 petición/s) y fotos de artistas (`filesDir/artistas`).
 - `repository/LibraryBackup.kt`: respaldo y restauración (.zip). `repository/DuplicateFinder.kt` + `ui/DuplicatesActivity.kt`: canciones repetidas. `repository/AutoLists.kt`: listas automáticas.
 - `engine/QueueManager.kt`: cola por bloques. `engine/WaveformCache.kt` + `ui/views/WaveformView.kt`: forma de onda (`filesDir/ondas`). `ui/KaraokeActivity.kt`: karaoke a pantalla completa.
+- `engine/PlaybackSession.kt`: última cola y posición (`filesDir/sesion.json`). `service/MediaWidgetProvider.kt`: widget (`widget_small.xml` / `widget_large.xml`).
 - `ui/views/KaraokeLineView.kt`, `ui/views/VuMeterView.kt`: letra en vivo con barrido y medidor de nivel.
 - `ui/`: pantallas (MainActivity, Settings, Equalizer, VolumeSettings, AudioOutputBottomSheet).

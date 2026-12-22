@@ -41,6 +41,19 @@ object QueueManager {
         shuffleGroupId = null
     }
 
+    /** Diapasón: estado de la cola para guardarlo. */
+    fun snapshot(): Triple<List<QueueGroup>, Int, Int> = Triple(_groups.value, currentGroupIndex, currentTrackIndexInGroup)
+
+    /** Diapasón: pone una cola guardada sin empezar a reproducir. */
+    fun restore(groups: List<QueueGroup>, group: Int, index: Int) {
+        _groups.value = groups
+        currentGroupIndex = group
+        currentTrackIndexInGroup = index
+        _currentGroup.value = groups[group]
+        _currentTrack.value = groups[group].tracks[index]
+        resetShuffleHistory()
+    }
+
     /**
      * Initializes the queue with a starting playlist or track collection.
      */

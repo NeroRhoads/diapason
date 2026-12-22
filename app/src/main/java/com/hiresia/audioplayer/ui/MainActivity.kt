@@ -462,6 +462,7 @@ class MainActivity : AppCompatActivity() {
         checkPermissionsAndLoad()
         handleUsbIntent(intent)
         handleIncomingAudioIntent(intent)
+        handleWidgetIntent(intent)
         binding.root.post { maybeShowFirstLaunchAboutPopup() }
     }
 
@@ -553,6 +554,18 @@ class MainActivity : AppCompatActivity() {
         setIntent(intent)
         handleUsbIntent(intent)
         handleIncomingAudioIntent(intent)
+        handleWidgetIntent(intent)
+    }
+
+    /** Diapasón: al tocar el widget se abre la pantalla de reproducción. */
+    private var openPlayerPending = false
+
+    private fun handleWidgetIntent(intent: Intent?) {
+        val key = com.hiresia.audioplayer.service.MediaWidgetProvider.EXTRA_OPEN_PLAYER
+        if (intent?.getBooleanExtra(key, false) != true) return
+        intent.removeExtra(key)
+        if (AudioPlayerController.playbackState.value.currentTrack != null) binding.root.post { showNowPlayingSheet() }
+        else openPlayerPending = true
     }
 
     /* -------------------------------------------------------------
@@ -2169,6 +2182,7 @@ class MainActivity : AppCompatActivity() {
             lifecycleScope.launch(Dispatchers.IO) {
                 val db = HiresiaLibraryDatabase.getInstance(this@MainActivity)
                 db.setTrackLiked(cur.id, newLiked)
+                AudioPlayerController.saveSessionAndWidget()
                 allTracks = MediaRepository.loadLocalTracks(this@MainActivity)
                 withContext(Dispatchers.Main) {
                     binding.btnNowPlayingHeart.setImageResource(
@@ -2920,6 +2934,15 @@ class MainActivity : AppCompatActivity() {
                 loadPlaylists()
                 refreshHomeCarousels()
                 refreshLibraryView()
+
+                // Diapasón: dejar lista, en pausa, la última canción y su cola
+                if (AudioPlayerController.playbackState.value.currentTrack == null && intent?.data == null) {
+                    AudioPlayerController.restoreSession()
+                }
+                if (openPlayerPending) {
+                    openPlayerPending = false
+                    if (AudioPlayerController.playbackState.value.currentTrack != null) binding.root.post { showNowPlayingSheet() }
+                }
             }
         }
     }

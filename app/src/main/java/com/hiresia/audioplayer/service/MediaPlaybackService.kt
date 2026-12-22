@@ -42,6 +42,8 @@ class MediaPlaybackService : Service() {
         const val ACTION_PAUSE = "com.hiresia.audioplayer.ACTION_PAUSE"
         const val ACTION_NEXT = "com.hiresia.audioplayer.ACTION_NEXT"
         const val ACTION_PREV = "com.hiresia.audioplayer.ACTION_PREV"
+        // Botón de la notificación: PLAY y PAUSE solo redibujan la notificación, no cambian la reproducción
+        const val ACTION_TOGGLE = "com.hiresia.audioplayer.ACTION_TOGGLE"
         const val ACTION_STOP = "com.hiresia.audioplayer.ACTION_STOP"
         const val EXTRA_TITLE = "extra_title"
         const val EXTRA_ARTIST = "extra_artist"
@@ -78,6 +80,10 @@ class MediaPlaybackService : Service() {
 
                 override fun onSkipToPrevious() {
                     AudioPlayerController.previous()
+                }
+
+                override fun onSeekTo(pos: Long) {
+                    AudioPlayerController.seekTo(pos)
                 }
 
                 override fun onStop() {
@@ -269,9 +275,11 @@ class MediaPlaybackService : Service() {
             ACTION_PAUSE -> {
                 startForeground(NOTIFICATION_ID, buildNotification(title, artist, false))
             }
+            ACTION_TOGGLE -> AudioPlayerController.togglePlayPause()
             ACTION_NEXT -> AudioPlayerController.next()
             ACTION_PREV -> AudioPlayerController.previous()
             ACTION_STOP -> {
+                AudioPlayerController.stop()
                 stopForeground(true)
                 stopSelf()
             }
@@ -297,12 +305,12 @@ class MediaPlaybackService : Service() {
 
         val playPauseAction = if (isPlaying) {
             val pauseIntent = PendingIntent.getService(this, 2, Intent(this, MediaPlaybackService::class.java).apply {
-                this.action = ACTION_PAUSE
+                this.action = ACTION_TOGGLE
             }, flags)
             NotificationCompat.Action(android.R.drawable.ic_media_pause, "Pausar", pauseIntent)
         } else {
             val playIntent = PendingIntent.getService(this, 2, Intent(this, MediaPlaybackService::class.java).apply {
-                this.action = ACTION_PLAY
+                this.action = ACTION_TOGGLE
             }, flags)
             NotificationCompat.Action(android.R.drawable.ic_media_play, "Reproducir", playIntent)
         }
@@ -318,7 +326,7 @@ class MediaPlaybackService : Service() {
         // Diapasón: portada, álbum y duración en la sesión multimedia. Los fondos animados
         // (p. ej. Diffuse), la pantalla de bloqueo y el coche toman la portada de aquí.
         val cur = AudioPlayerController.playbackState.value.currentTrack
-        val art = cur?.let { coverBitmapFor(it) }
+        val art = cur?.let { com.hiresia.audioplayer.engine.TrackCover.load(this, it) }
         val md = MediaMetadataCompat.Builder()
             .putString(MediaMetadataCompat.METADATA_KEY_TITLE, title)
             .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, artist)
@@ -368,42 +376,6 @@ class MediaPlaybackService : Service() {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOngoing(isPlaying)
             .build()
-    }
-
-    private var coverCacheKey: String? = null
-    private var coverCacheBitmap: android.graphics.Bitmap? = null
-
-    /** Portada de la canción, reducida a 512 px y guardada mientras no cambie. */
-    private fun coverBitmapFor(track: com.hiresia.audioplayer.model.AudioTrack): android.graphics.Bitmap? {
-        val key = track.path + "|" + (track.albumArtUri?.toString() ?: "")
-        if (key == coverCacheKey) return coverCacheBitmap
-        val bmp = try {
-            val uri = track.albumArtUri
-            val bytes: ByteArray? = when {
-                uri != null -> contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                else -> {
-                    val mmr = android.media.MediaMetadataRetriever()
-                    try {
-                        val p = listOf(track.rawPath, track.path).firstOrNull { it.startsWith("/") && java.io.File(it).canRead() }
-                        if (p != null) { mmr.setDataSource(p); mmr.embeddedPicture } else null
-                    } finally { try { mmr.release() } catch (_: Exception) {} }
-                }
-            }
-            bytes?.let { b ->
-                val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                android.graphics.BitmapFactory.decodeByteArray(b, 0, b.size, o)
-                var sample = 1
-                while (o.outWidth / (sample * 2) >= 512 && o.outHeight / (sample * 2) >= 512) sample *= 2
-                android.graphics.BitmapFactory.decodeByteArray(b, 0, b.size,
-                    android.graphics.BitmapFactory.Options().apply { inSampleSize = sample })
-            }
-        } catch (e: Exception) {
-            Log.w(TAG, "Sin portada para la notificación: ${e.message}")
-            null
-        }
-        coverCacheKey = key
-        coverCacheBitmap = bmp
-        return bmp
     }
 
     override fun onDestroy() {

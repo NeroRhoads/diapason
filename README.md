@@ -24,6 +24,7 @@ Requiere Android 8 o posterior y un teléfono de 64 bits (arm64).
 - Corrección de título, artista, álbum y portada con MusicBrainz, sin modificar los archivos.
 - Canciones repetidas: ocultarlas o borrarlas, siempre con confirmación.
 - Respaldo y restauración en un archivo `.zip`.
+- Widget de una fila o con portada grande, y al abrir la app retoma la última canción donde se quedó.
 
 ## Instalar y actualizar
 

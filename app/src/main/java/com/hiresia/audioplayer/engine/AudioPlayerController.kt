@@ -366,6 +366,7 @@ object AudioPlayerController {
     }
 
     // Diapasón: una reproducción cuenta a los 30 s (o a la mitad, si la canción es corta)
+    private var lastProgressTick = 0L
     @Volatile private var playCounted = false
     @Volatile private var playSeenStart = false
 
@@ -562,6 +563,51 @@ object AudioPlayerController {
         Log.i(TAG, "Updated current track format dynamically: ${sampleRate} Hz, ${bitDepth}-bit, ${channels} ch")
     }
 
+    /**
+     * Diapasón: deja lista la última cola y canción, en pausa y en el punto donde se quedó.
+     * Devuelve true si hay una canción cargada al terminar.
+     */
+    suspend fun restoreSession(): Boolean {
+        if (_playbackState.value.currentTrack != null) return true
+        val s = withContext(Dispatchers.IO) { PlaybackSession.load(appContext) }
+        return withContext(Dispatchers.Main) {
+            if (_playbackState.value.currentTrack != null) return@withContext true
+            if (s == null) return@withContext false
+            QueueManager.restore(s.groups, s.group, s.index)
+            playlist.clear()
+            s.groups.forEach { playlist.addAll(it.tracks) }
+            val t = s.groups[s.group].tracks[s.index]
+            currentIndex = playlist.indexOfFirst { it.id == t.id }
+            playCounted = true // ya se contó, o se contará en la siguiente reproducción
+            _playbackState.value = _playbackState.value.copy(
+                currentTrack = t, isPlaying = false, currentPositionMs = s.positionMs, totalDurationMs = t.durationMs,
+                isShuffle = s.shuffle, repeatMode = s.repeat
+            )
+            true
+        }
+    }
+
+    /** Diapasón: agrega o quita de Favoritas la canción actual (widget). */
+    suspend fun toggleLikeCurrent() {
+        val cur = _playbackState.value.currentTrack ?: return
+        val liked = !cur.isLiked
+        withContext(Dispatchers.IO) {
+            com.hiresia.audioplayer.database.HiresiaLibraryDatabase.getInstance(appContext).setTrackLiked(cur.id, liked)
+        }
+        QueueManager.groups.value.forEach { g -> g.tracks.forEach { if (it.id == cur.id && it !== cur) it.isLiked = liked } }
+        if (_playbackState.value.currentTrack?.id == cur.id)
+            _playbackState.value = _playbackState.value.copy(currentTrack = cur.copy(isLiked = liked))
+        com.hiresia.audioplayer.repository.MediaRepository.libraryDirty = true
+        saveSessionAndWidget()
+    }
+
+    fun saveSessionAndWidget() {
+        scope.launch(Dispatchers.IO) {
+            PlaybackSession.save(appContext)
+            com.hiresia.audioplayer.service.MediaWidgetProvider.updateAllWidgets(appContext)
+        }
+    }
+
     fun togglePlayPause() {
         if (_playbackState.value.isPlaying) {
             pause()
@@ -617,6 +663,7 @@ object AudioPlayerController {
             vuLeft = 0f,
             vuRight = 0f
         )
+        saveSessionAndWidget()
     }
 
     fun next() {
@@ -674,6 +721,9 @@ object AudioPlayerController {
         AudioUtilsJNI.AudioServer_seek(positionMs)
         AudioDecoder.seekTo(positionMs)
         _playbackState.value = _playbackState.value.copy(currentPositionMs = positionMs)
+        // Diapasón: la notificación, la pantalla de bloqueo y el widget siguen el salto
+        val t = _playbackState.value.currentTrack
+        if (t != null && AudioDecoder.isRunning()) updatePlaybackNotification(_playbackState.value.isPlaying, t)
     }
 
     fun getCurrentReplayGainInfo(): ReplayGainInfo = currentReplayGainInfo
@@ -1300,10 +1350,10 @@ object AudioPlayerController {
                 } else {
                     appContext.startService(intent)
                 }
-                com.hiresia.audioplayer.service.MediaWidgetProvider.updateAllWidgets(appContext)
             } catch (e: Exception) {
                 Log.e(TAG, "Error starting foreground service", e)
             }
+            saveSessionAndWidget()
         }
     }
 
@@ -1322,6 +1372,13 @@ object AudioPlayerController {
                     val pos = AudioUtilsJNI.AudioServer_getCurrentPosition()
                     val total = AudioUtilsJNI.AudioServer_getTotalLengthMillisecondsOfCurrentTrack()
                     countPlayIfHeard(curState.currentTrack, pos, total)
+                    // Diapasón: cada 5 s se guarda la posición y avanza la barra del widget
+                    val now = android.os.SystemClock.elapsedRealtime()
+                    if (now - lastProgressTick > 5000L) {
+                        lastProgressTick = now
+                        curState.currentTrack?.let { PlaybackSession.savePosition(appContext, it.id, pos) }
+                        com.hiresia.audioplayer.service.MediaWidgetProvider.updateProgress(appContext)
+                    }
                     val vuL = AudioUtilsJNI.AudioServer_getCurrentLeftVolumePostAll()
                     val vuR = AudioUtilsJNI.AudioServer_getCurrentRightVolumePostAll()
 

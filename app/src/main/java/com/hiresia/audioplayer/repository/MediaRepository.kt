@@ -835,6 +835,10 @@ object MediaRepository {
      * Main Data Queries (Replacing Old MediaStore & JSON)
      * ------------------------------------------------------------- */
 
+    /** Diapasón: canciones con sus correcciones, sin revisar carpetas ni archivos. Bloqueante. */
+    fun quickTracks(context: Context): List<AudioTrack> =
+        AlbumCovers.apply(context, TagOverrides.apply(context, HiresiaLibraryDatabase.getInstance(context).getAllSongs()))
+
     /**
      * Diapasón: quita de la biblioteca las canciones cuyo archivo ya no existe. No hace nada si falta el
      * permiso o si la carpeta no se puede leer (microSD fuera). Las favoritas, conteos y listas de lo que

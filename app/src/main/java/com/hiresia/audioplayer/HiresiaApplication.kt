@@ -40,6 +40,8 @@ class HiresiaApplication : Application() {
         AudioPlayerController.init(this)
         UsbAudioDeviceManager.init(this)
         com.hiresia.audioplayer.engine.SleepTimerManager.init(this)
+        // Diapasón: si la app se cerró de golpe, el widget pudo quedarse en "reproduciendo"
+        com.hiresia.audioplayer.service.MediaWidgetProvider.refresh(this)
     }
 
     private fun createNotificationChannel() {
