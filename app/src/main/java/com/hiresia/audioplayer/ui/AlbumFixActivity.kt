@@ -425,7 +425,7 @@ class AlbumFixActivity : AppCompatActivity() {
             h.box.addView(col, LinearLayout.LayoutParams(0, -2, 1f))
             h.box.setOnClickListener(if (r.remote == null) null else View.OnClickListener {
                 r.on = !r.on
-                val p = h.bindingAdapterPosition
+                val p = shown.indexOf(r)
                 if (p >= 0) notifyItemChanged(p)
                 refreshApply()
             })
