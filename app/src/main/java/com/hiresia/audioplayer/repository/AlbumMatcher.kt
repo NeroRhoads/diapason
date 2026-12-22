@@ -33,6 +33,11 @@ object AlbumMatcher {
     /** true si vale la pena proponer el cambio. */
     fun worthChange(mine: String, theirs: String): Boolean = !sameButCase(plain(mine), theirs)
 
+    /** Títulos: además, no se propone nada si solo cambia lo que va entre paréntesis ("(live)", "(Remastered)"). */
+    fun worthTitle(mine: String, theirs: String): Boolean =
+        worthChange(mine, theirs) && !(stripExtra(mine) != mine != (stripExtra(theirs) != theirs) &&
+            sameButCase(plain(stripExtra(mine)), stripExtra(theirs)))
+
     /** Artistas propuestos, o null si no aportan nada. Conserva la escritura del usuario en los que ya tiene. */
     fun newArtists(mine: List<String>, theirs: List<String>): List<String>? {
         if (theirs.isEmpty()) return null

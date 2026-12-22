@@ -46,7 +46,10 @@ class AlbumFixActivity : AppCompatActivity() {
         const val EXTRA_MSG = "mensaje"
     }
 
-    private class Row(val track: AudioTrack, val remote: AlbumMatcher.Remote?, val sure: Boolean) { var on = sure }
+    private class Row(val track: AudioTrack, val remote: AlbumMatcher.Remote?, val sure: Boolean) {
+        var on = sure
+        val off = mutableSetOf<String>() // cambios que el usuario quitó en esta canción
+    }
     private class Change(val label: String, val before: String, val after: String)
 
     private val scheme by lazy { AudioSettingsRepository.getCurrentScheme() }
@@ -139,7 +142,7 @@ class AlbumFixActivity : AppCompatActivity() {
         btnItunes = button("Buscar en iTunes", false) { search(itunes = true) }.apply { visibility = View.GONE }
         head.addView(btnItunes, LinearLayout.LayoutParams(-1, -2))
         cbTitle = check("Títulos", true); cbArtist = check("Artistas", true)
-        cbNumber = check("Pista y año", true); cbAlbum = check("Nombre del álbum", false)
+        cbNumber = check("N.º de pista y año", true); cbAlbum = check("Nombre del álbum", false)
         fields = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
         for (pair in listOf(cbTitle to cbArtist, cbNumber to cbAlbum)) {
             fields.addView(LinearLayout(this).apply {
@@ -257,15 +260,20 @@ class AlbumFixActivity : AppCompatActivity() {
     }
 
     private fun editionLabel(r: MusicBrainz.Release) =
-        listOf(r.title, r.artist, listOf(r.year, r.country, r.format).filter { it.isNotBlank() }.joinToString(" "), "${r.trackCount} canciones")
+        listOf(r.title, r.artist, listOf(if (r.year.isBlank()) "" else "edición ${r.year}", if (r.country == "XW") "mundial" else if (r.country == "XE") "Europa" else r.country, r.format).filter { it.isNotBlank() }.joinToString(" "), "${r.trackCount} canciones")
             .filter { it.isNotBlank() }.joinToString(" · ")
 
     private fun chooseEdition() {
         if (releases.isEmpty()) { askQuery(); return }
-        val names = releases.map { (if (it.id == current?.id) "✓ " else "") + editionLabel(it) + (if (it.note.isNotBlank()) " (${it.note})" else "") }.toTypedArray()
+        val names = releases.map { (if (it.id == current?.id) "✓ " else "") + editionLabel(it) + (if (it.note.isNotBlank()) " (${it.note})" else "") }.toMutableList()
+        val onItunes = MusicBrainz.isItunes(releases.first())
+        names += if (onItunes) "Buscar en MusicBrainz →" else "Buscar en iTunes →"
         MaterialAlertDialogBuilder(this)
             .setTitle("Tu álbum tiene ${tracks.size} canciones")
-            .setItems(names) { _, i -> job?.cancel(); job = lifecycleScope.launch { load(releases[i]) } }
+            .setItems(names.toTypedArray()) { _, i ->
+                if (i >= releases.size) search(itunes = !onItunes)
+                else { job?.cancel(); job = lifecycleScope.launch { load(releases[i]) } }
+            }
             .setNeutralButton("Buscar otro nombre") { _, _ -> askQuery() }
             .setNegativeButton("Cancelar", null)
             .show()
@@ -304,14 +312,14 @@ class AlbumFixActivity : AppCompatActivity() {
         val m = r.remote ?: return emptyList()
         val t = r.track
         val out = mutableListOf<Change>()
-        if (cbTitle.isChecked && AlbumMatcher.worthChange(t.title, m.title)) out += Change("Título", t.title, m.title)
+        if (cbTitle.isChecked && AlbumMatcher.worthTitle(t.title, m.title)) out += Change("Título", t.title, m.title)
         if (cbArtist.isChecked) newArtist(r)?.let { out += Change("Artista", t.artist, it) }
         if (cbNumber.isChecked) {
             val multi = (current?.discs ?: 1) > 1
             fun pos(d: Int, n: Int) = if (n <= 0) "sin número" else if (multi) "disco ${maxOf(d, 1)}, pista $n" else "$n"
             if (t.trackNumber != m.track || (multi && maxOf(t.discNumber, 1) != m.disc))
-                out += Change("Pista", pos(t.discNumber, t.trackNumber), pos(m.disc, m.track))
-            val y = current?.year?.toIntOrNull() ?: 0
+                out += Change("N.º de pista", pos(t.discNumber, t.trackNumber), pos(m.disc, m.track))
+            val y = discYear()
             if (t.year <= 0 && y > 0) out += Change("Año", "sin año", "$y")
         }
         val al = current?.title ?: ""
@@ -319,7 +327,11 @@ class AlbumFixActivity : AppCompatActivity() {
         return out
     }
 
-    private fun selected() = rows.filter { it.on && changes(it).isNotEmpty() }
+    private fun discYear() = current?.let { MusicBrainz.originalYear[it.id] ?: it.year.toIntOrNull() } ?: 0
+
+    private fun active(r: Row) = changes(r).filter { it.label !in r.off }
+
+    private fun selected() = rows.filter { it.on && active(it).isNotEmpty() }
 
     private fun refresh() {
         if (rows.isEmpty()) return
@@ -331,7 +343,7 @@ class AlbumFixActivity : AppCompatActivity() {
         parts += if (withChanges.size == 1) "1 con cambios" else "${withChanges.size} con cambios"
         if (same > 0) parts += if (same == 1) "1 ya está bien" else "$same ya están bien"
         if (missing.isNotEmpty()) parts += if (missing.size == 1) "1 no está en esta edición" else "${missing.size} no están en esta edición"
-        tvStatus.text = parts.joinToString(" · ") + "\nSolo cambia en Diapasón; tus archivos no se tocan."
+        tvStatus.text = parts.joinToString(" · ") + "\nToca un cambio para quitar solo ese. Tus archivos no se tocan."
         adapter.notifyDataSetChanged()
         refreshApply()
     }
@@ -364,15 +376,15 @@ class AlbumFixActivity : AppCompatActivity() {
         val map = LinkedHashMap<AudioTrack, TagOverrides.Override?>()
         for (r in sel) {
             val m = r.remote ?: continue
-            val kinds = changes(r).map { it.label }.toSet()
+            val kinds = active(r).map { it.label }.toSet()
             val o = TagOverrides.get(this, r.track) ?: TagOverrides.Override(null, null, null)
             map[r.track] = o.copy(
                 title = if ("Título" in kinds) m.title else o.title,
                 artist = if ("Artista" in kinds) newArtist(r) else o.artist,
                 album = if ("Álbum" in kinds) rel.title else o.album,
-                track = if ("Pista" in kinds) m.track else o.track,
-                disc = if ("Pista" in kinds) m.disc else o.disc,
-                year = if ("Año" in kinds) rel.year.toIntOrNull() ?: 0 else o.year
+                track = if ("N.º de pista" in kinds) m.track else o.track,
+                disc = if ("N.º de pista" in kinds) m.disc else o.disc,
+                year = if ("Año" in kinds) discYear() else o.year
             )
         }
         if (renameRest) for (r in rows) if (r !in sel && r.track.album != rel.title)
@@ -447,9 +459,18 @@ class AlbumFixActivity : AppCompatActivity() {
                     val s = SpannableStringBuilder("${c.label}: ${c.before} → ")
                     val from = s.length
                     s.append(c.after)
-                    s.setSpan(ForegroundColorSpan(scheme.accent), from, s.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    val off = c.label in r.off
+                    if (off) s.setSpan(android.text.style.StrikethroughSpan(), 0, s.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    else s.setSpan(ForegroundColorSpan(scheme.accent), from, s.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                     text = s
-                    setPadding(0, dp(2), 0, 0)
+                    alpha = if (off) 0.6f else 1f
+                    setPadding(0, dp(5), 0, dp(5))
+                    setOnClickListener {
+                        if (!r.off.add(c.label)) r.off.remove(c.label)
+                        val p = shown.indexOf(r)
+                        if (p >= 0) notifyItemChanged(p)
+                        refreshApply()
+                    }
                 })
                 if (!r.sure) col.addView(label(12f, android.graphics.Color.parseColor("#FFB74D")).apply {
                     text = "Revisar: no estoy seguro de que sea la misma (${time(r.track.durationMs)} contra ${time(r.remote.durationMs)})"

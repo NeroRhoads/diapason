@@ -355,14 +355,19 @@ object MusicBrainz {
         return out.sortedWith(compareBy({ it.disc }, { it.track }))
     }
 
+    /** Año en que salió el disco por primera vez; el de la edición puede ser el de una reedición. */
+    val originalYear = java.util.concurrent.ConcurrentHashMap<String, Int>()
+
     /** Canciones de una edición, en orden. */
     suspend fun releaseTracks(id: String): List<AlbumMatcher.Remote> {
         if (id.startsWith(IT)) return itunesTracks(id.removePrefix(IT))
         lastNetworkFailed = false
-        val body = mbGet("https://musicbrainz.org/ws/2/release/$id?fmt=json&inc=recordings+artist-credits") ?: return emptyList()
+        val body = mbGet("https://musicbrainz.org/ws/2/release/$id?fmt=json&inc=recordings+artist-credits+release-groups") ?: return emptyList()
         val out = mutableListOf<AlbumMatcher.Remote>()
         try {
-            val media = JSONObject(body).optJSONArray("media") ?: return emptyList()
+            val root = JSONObject(body)
+            root.optJSONObject("release-group")?.optString("first-release-date")?.take(4)?.toIntOrNull()?.let { originalYear[id] = it }
+            val media = root.optJSONArray("media") ?: return emptyList()
             for (m in 0 until media.length()) {
                 val disc = media.getJSONObject(m)
                 val list = disc.optJSONArray("tracks") ?: continue
