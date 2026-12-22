@@ -62,6 +62,7 @@ import com.hiresia.audioplayer.repository.AudioSettingsRepository
 import com.hiresia.audioplayer.repository.FolderSortOrder
 import com.hiresia.audioplayer.repository.MediaRepository
 import com.hiresia.audioplayer.repository.AlbumCovers
+import com.hiresia.audioplayer.repository.AutoLists
 import android.widget.LinearLayout
 import com.hiresia.audioplayer.repository.MusicBrainz
 import com.hiresia.audioplayer.repository.TagOverrides
@@ -174,6 +175,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateQuickCardCounts() {
+        updateAutoCardCounts()
         val liked = allTracks.count { it.isLiked }
         val hr = allTracks.count { MediaRepository.isHiRes(it) }
         binding.tvQuickDisukaiSub.text = if (liked == 1) "1 canción" else "$liked canciones"
@@ -188,6 +190,26 @@ class MainActivity : AppCompatActivity() {
             return
         }
         startActivity(Intent(this, KaraokeActivity::class.java).putExtra(KaraokeActivity.EXTRA_ACCENT, npAccent()))
+    }
+
+    private fun openAutoList(title: String, subtitle: String, emptyMsg: String, build: (List<AudioTrack>) -> List<AudioTrack>) {
+        lifecycleScope.launch {
+            val list = withContext(Dispatchers.IO) { build(allTracks) }
+            if (list.isEmpty()) Toast.makeText(this@MainActivity, emptyMsg, Toast.LENGTH_LONG).show()
+            else openCollectionDetail(title, subtitle, null, list, kind = "lista")
+        }
+    }
+
+    private fun updateAutoCardCounts() {
+        lifecycleScope.launch {
+            val n = withContext(Dispatchers.IO) {
+                listOf(AutoLists.mostPlayed(this@MainActivity, allTracks), AutoLists.dailyMix(this@MainActivity, allTracks), AutoLists.forgotten(allTracks)).map { it.size }
+            }
+            fun txt(c: Int) = when (c) { 0 -> "Aún vacía"; 1 -> "1 canción"; else -> "$c canciones" }
+            binding.tvAutoMostSub.text = txt(n[0])
+            binding.tvAutoMixSub.text = txt(n[1])
+            binding.tvAutoOldSub.text = txt(n[2])
+        }
     }
 
     private fun openHiResList(play: Boolean) {
@@ -921,6 +943,16 @@ class MainActivity : AppCompatActivity() {
             openDisukaiScreen()
         }
         binding.cardQuickHiRes.setOnClickListener { openHiResList(play = false) }
+        binding.cardAutoMost.setOnClickListener {
+            openAutoList("Más escuchadas", "Lo que más pones", "Aún no hay datos: una canción cuenta cuando la escuchas al menos 30 segundos") { AutoLists.mostPlayed(this, it) }
+        }
+        binding.cardAutoMix.setOnClickListener {
+            openAutoList("Mix del día", "Cambia cada día", "Primero escanea una carpeta de música en Biblioteca") { AutoLists.dailyMix(this, it) }
+        }
+        binding.cardAutoOld.setOnClickListener {
+            openAutoList("Hace tiempo que no", "Sin escuchar hace ${AutoLists.FORGOTTEN_DAYS} días o más",
+                "Aquí saldrán las canciones que lleves ${AutoLists.FORGOTTEN_DAYS} días sin escuchar") { AutoLists.forgotten(it) }
+        }
         binding.btnQuickHiResPlay.setOnClickListener { openHiResList(play = true) }
         binding.btnQuickDisukaiPlay.setOnClickListener {
             lifecycleScope.launch(Dispatchers.IO) {
@@ -3053,6 +3085,7 @@ class MainActivity : AppCompatActivity() {
         currentOpenedPlaylist != null -> "Lista"
         currentCollectionKind == "album" -> "Álbum"
         currentCollectionKind == "artist" -> "Artista"
+        currentCollectionKind == "lista" -> "Lista"
         else -> ""
     }
 

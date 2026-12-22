@@ -258,7 +258,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
-                        android:layout_marginBottom="24dp">
+                        android:layout_marginBottom="12dp">
                         <FrameLayout
                             android:id="@+id/cardQuickDisukai"
                             android:layout_width="0dp"
@@ -397,6 +397,107 @@
                                 </LinearLayout>
                             </FrameLayout>
                         </FrameLayout>
+                    </LinearLayout>
+
+                    <!-- Diapasón: listas automáticas -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:layout_marginBottom="24dp">
+                        <LinearLayout
+                            android:id="@+id/cardAutoMost"
+                            android:layout_width="0dp"
+                            android:layout_height="84dp"
+                            android:layout_weight="1"
+                            android:layout_marginStart="0dp"
+                            android:layout_marginEnd="4dp"
+                            android:background="@drawable/bg_auto_most"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:foreground="?attr/selectableItemBackground"
+                            android:gravity="bottom"
+                            android:orientation="vertical"
+                            android:padding="11dp">
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Más escuchadas"
+                                android:textColor="#FFFFFF"
+                                android:textSize="14sp"
+                                android:fontFamily="sans-serif-black"
+                                android:maxLines="2" />
+                            <TextView
+                                android:id="@+id/tvAutoMostSub"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:textColor="#D9FFFFFF"
+                                android:textSize="11sp"
+                                android:singleLine="true"
+                                android:ellipsize="end" />
+                        </LinearLayout>
+                        <LinearLayout
+                            android:id="@+id/cardAutoMix"
+                            android:layout_width="0dp"
+                            android:layout_height="84dp"
+                            android:layout_weight="1"
+                            android:layout_marginStart="4dp"
+                            android:layout_marginEnd="4dp"
+                            android:background="@drawable/bg_auto_mix"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:foreground="?attr/selectableItemBackground"
+                            android:gravity="bottom"
+                            android:orientation="vertical"
+                            android:padding="11dp">
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Mix del día"
+                                android:textColor="#FFFFFF"
+                                android:textSize="14sp"
+                                android:fontFamily="sans-serif-black"
+                                android:maxLines="2" />
+                            <TextView
+                                android:id="@+id/tvAutoMixSub"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:textColor="#D9FFFFFF"
+                                android:textSize="11sp"
+                                android:singleLine="true"
+                                android:ellipsize="end" />
+                        </LinearLayout>
+                        <LinearLayout
+                            android:id="@+id/cardAutoOld"
+                            android:layout_width="0dp"
+                            android:layout_height="84dp"
+                            android:layout_weight="1"
+                            android:layout_marginStart="4dp"
+                            android:layout_marginEnd="0dp"
+                            android:background="@drawable/bg_auto_old"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:foreground="?attr/selectableItemBackground"
+                            android:gravity="bottom"
+                            android:orientation="vertical"
+                            android:padding="11dp">
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Hace tiempo que no"
+                                android:textColor="#FFFFFF"
+                                android:textSize="14sp"
+                                android:fontFamily="sans-serif-black"
+                                android:maxLines="2" />
+                            <TextView
+                                android:id="@+id/tvAutoOldSub"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:textColor="#D9FFFFFF"
+                                android:textSize="11sp"
+                                android:singleLine="true"
+                                android:ellipsize="end" />
+                        </LinearLayout>
                     </LinearLayout>
 
                     <!-- SECTION 1: Terakhir diputar -->

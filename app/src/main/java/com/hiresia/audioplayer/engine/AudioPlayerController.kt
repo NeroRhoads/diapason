@@ -365,7 +365,24 @@ object AudioPlayerController {
         return "${(track?.sampleRate ?: 48000) / 1000.0} kHz / ${track?.bitDepth ?: 16}-bit"
     }
 
+    // Diapasón: una reproducción cuenta a los 30 s (o a la mitad, si la canción es corta)
+    @Volatile private var playCounted = false
+    @Volatile private var playSeenStart = false
+
+    private fun countPlayIfHeard(track: AudioTrack?, pos: Long, total: Long) {
+        if (playCounted || track == null || total <= 0) return
+        val threshold = minOf(30_000L, total / 2)
+        // Justo al cambiar, la posición puede ser todavía la de la canción anterior
+        if (pos < threshold) { playSeenStart = true; return }
+        if (!playSeenStart) return
+        playCounted = true
+        scope.launch(Dispatchers.IO) {
+            try { com.hiresia.audioplayer.database.HiresiaLibraryDatabase.getInstance(appContext).countPlay(track.id) } catch (_: Exception) {}
+        }
+    }
+
     private fun executePlayTrack(track: AudioTrack) {
+        playCounted = false; playSeenStart = false
         lastTransition = pendingAutoTransition ?: "elegida a mano"
         pendingAutoTransition = null
         track.lastTimePlayed = System.currentTimeMillis()
@@ -493,6 +510,7 @@ object AudioPlayerController {
 
     fun onGaplessTransition(decoded: AudioTrack) {
         lastTransition = "sin pausas"
+        playCounted = false; playSeenStart = false
         QueueManager.commitGaplessAdvance(decoded)
         val track = decoded
         val foundIdx = playlist.indexOfFirst { it.id == track.id }
@@ -1303,6 +1321,7 @@ object AudioPlayerController {
                 if (curState.isPlaying) {
                     val pos = AudioUtilsJNI.AudioServer_getCurrentPosition()
                     val total = AudioUtilsJNI.AudioServer_getTotalLengthMillisecondsOfCurrentTrack()
+                    countPlayIfHeard(curState.currentTrack, pos, total)
                     val vuL = AudioUtilsJNI.AudioServer_getCurrentLeftVolumePostAll()
                     val vuR = AudioUtilsJNI.AudioServer_getCurrentRightVolumePostAll()
 

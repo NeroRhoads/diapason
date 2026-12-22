@@ -766,6 +766,7 @@ object MediaRepository {
 
         // Only scan folders explicitly added by the owner
         ensureDefaultFoldersRegistered(context)
+        try { removeMissingFiles(context, force = true) } catch (e: Exception) { Log.w(TAG, "Buscando archivos borrados", e) }
         folders = db.getFolderSearches()
 
         var cumulativeCount = 0
@@ -834,11 +835,38 @@ object MediaRepository {
      * Main Data Queries (Replacing Old MediaStore & JSON)
      * ------------------------------------------------------------- */
 
+    /**
+     * Diapasón: quita de la biblioteca las canciones cuyo archivo ya no existe. No hace nada si falta el
+     * permiso o si la carpeta no se puede leer (microSD fuera). Las favoritas, conteos y listas de lo que
+     * se quita se guardan aparte por si el archivo solo cambió de lugar. Sin [force], si de golpe falta
+     * más de la mitad de la biblioteca se deja todo igual hasta que el usuario vuelva a escanear.
+     */
+    fun removeMissingFiles(context: Context, force: Boolean): Int {
+        val perm = if (android.os.Build.VERSION.SDK_INT >= 33) android.Manifest.permission.READ_MEDIA_AUDIO
+            else android.Manifest.permission.READ_EXTERNAL_STORAGE
+        if (context.checkSelfPermission(perm) != android.content.pm.PackageManager.PERMISSION_GRANTED) return 0
+        val db = HiresiaLibraryDatabase.getInstance(context)
+        val roots = db.getFolderSearches().map { it.pathOrUri.trimEnd('/') }
+            .filter { it.startsWith("/") && File(it).listFiles()?.isNotEmpty() == true }
+        val states = db.getSongStates()
+        val missing = states.filter { s -> roots.any { s.path.startsWith("$it/") } && !File(s.path).exists() }
+        if (missing.isEmpty()) return 0
+        if (!force && missing.size > 20 && missing.size * 2 > states.size) {
+            Log.w(TAG, "Faltan ${missing.size} de ${states.size} archivos; no se quita nada")
+            return 0
+        }
+        LibraryBackup.remember(context, missing)
+        db.deleteSongs(missing.map { it.id })
+        Log.i(TAG, "Se quitaron ${missing.size} canciones cuyo archivo ya no existe")
+        return missing.size
+    }
+
     suspend fun loadLocalTracks(context: Context): List<AudioTrack> = withContext(Dispatchers.IO) {
         val db = HiresiaLibraryDatabase.getInstance(context)
         db.migrateSafPathsToPhysical(context)
         ensureDefaultFoldersRegistered(context)
         try { db.mergeRepeatedFiles() } catch (e: Exception) { Log.w(TAG, "Uniendo archivos repetidos", e) }
+        try { removeMissingFiles(context, force = false) } catch (e: Exception) { Log.w(TAG, "Buscando archivos borrados", e) }
         // Diapasón: datos de un respaldo que esperaban a que se escaneara su canción
         try { LibraryBackup.applyPending(context) } catch (e: Exception) { Log.w(TAG, "Respaldo pendiente", e) }
         // Diapasón: correcciones guardadas en la app (no modifican los archivos)

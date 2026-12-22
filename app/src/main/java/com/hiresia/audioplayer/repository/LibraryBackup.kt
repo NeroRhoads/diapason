@@ -212,6 +212,24 @@ object LibraryBackup {
         pendingFile(ctx).takeIf { it.exists() }?.let { JSONObject(it.readText()) }
     } catch (e: Exception) { Log.w(TAG, "Pendientes ilegibles", e); null }
 
+    /** Guarda favoritas, conteos y listas de canciones que se van a quitar, por si su archivo solo se movió. */
+    @Synchronized
+    fun remember(ctx: Context, songs: List<HiresiaLibraryDatabase.SongState>) {
+        val visible = songs.filter { it.active }
+        val byId = visible.associateBy { it.id }
+        val p = readPending(ctx) ?: JSONObject()
+        val arr = p.optJSONArray("canciones") ?: JSONArray()
+        visible.filter { it.liked || it.plays > 0 || it.lastPlayed > 0 }.forEach { arr.put(songJson(it, true)) }
+        val lists = p.optJSONArray("listas") ?: JSONArray()
+        HiresiaLibraryDatabase.getInstance(ctx).getAllPlaylists().forEach { pl ->
+            val items = JSONArray()
+            pl.trackIds.forEach { id -> byId[id]?.let { items.put(songJson(it, false)) } }
+            if (items.length() > 0) lists.put(JSONObject().put("nombre", pl.name).put("canciones", items))
+        }
+        if (arr.length() > 0 || lists.length() > 0)
+            pendingFile(ctx).writeText(JSONObject().put("canciones", arr).put("listas", lists).toString())
+    }
+
     /** Entradas del respaldo cuya canción todavía no está en la biblioteca. */
     fun pendingCount(ctx: Context): Int {
         val p = readPending(ctx) ?: return 0
@@ -255,6 +273,7 @@ object LibraryBackup {
         }
         val restLists = JSONArray()
         val playlists = db.getAllPlaylists()
+        val current = playlists.associate { it.id to it.trackIds }.toMutableMap()
         p.optJSONArray("listas")?.let { a ->
             for (i in 0 until a.length()) {
                 val o = a.getJSONObject(i)
@@ -262,7 +281,11 @@ object LibraryBackup {
                 val items = o.optJSONArray("canciones") ?: continue
                 val found = mutableListOf<Long>(); val rest = JSONArray()
                 for (j in 0 until items.length()) items.getJSONObject(j).let { x -> find(x)?.let { found += it.id } ?: rest.put(x) }
-                if (found.isNotEmpty()) db.setPlaylistTrackIds(pl.id, (pl.trackIds + found).distinct())
+                if (found.isNotEmpty()) {
+                    val ids = ((current[pl.id] ?: emptyList()) + found).distinct()
+                    current[pl.id] = ids
+                    db.setPlaylistTrackIds(pl.id, ids)
+                }
                 if (rest.length() > 0) restLists.put(JSONObject(o.toString()).put("canciones", rest))
             }
         }

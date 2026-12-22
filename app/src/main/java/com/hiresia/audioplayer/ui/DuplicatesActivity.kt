@@ -21,6 +21,8 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.hiresia.audioplayer.R
 import com.hiresia.audioplayer.database.HiresiaLibraryDatabase
+import com.hiresia.audioplayer.engine.AudioPlayerController
+import com.hiresia.audioplayer.engine.QueueManager
 import com.hiresia.audioplayer.model.AudioTrack
 import com.hiresia.audioplayer.repository.AudioSettingsRepository
 import com.hiresia.audioplayer.repository.DuplicateFinder
@@ -28,6 +30,7 @@ import com.hiresia.audioplayer.repository.MediaRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 
 /** Diapasón: canciones repetidas. Las que no se quedan solo se ocultan; ningún archivo se borra. */
 class DuplicatesActivity : AppCompatActivity() {
@@ -151,6 +154,92 @@ class DuplicatesActivity : AppCompatActivity() {
         }
     }
 
+    /* ---------- Borrar el archivo: siempre con la confirmación de Android ---------- */
+
+    private class PendingDelete(val keep: AudioTrack, val rest: List<AudioTrack>)
+    private var pendingDelete: PendingDelete? = null
+
+    private val deleteLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartIntentSenderForResult()
+    ) { finishDelete() }
+
+    private fun askDelete(g: Group) {
+        val keep = g.tracks[g.keep]
+        fun canon(t: AudioTrack) = try { File(t.path).canonicalPath } catch (_: Exception) { t.path }
+        val rest = g.tracks.filterIndexed { i, t -> i != g.keep && canon(t) != canon(keep) }
+        val playing = AudioPlayerController.playbackState.value.currentTrack
+        val problem = when {
+            rest.isEmpty() -> "Es el mismo archivo; no hay nada que borrar"
+            !File(keep.path).exists() -> "No encuentro el archivo que se quedaría, así que no borro el otro"
+            playing != null && rest.any { it.path == playing.path } -> "Esa canción está sonando; pon otra y vuelve a intentar"
+            else -> null
+        }
+        if (problem != null) { Toast.makeText(this, problem, Toast.LENGTH_LONG).show(); return }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(if (rest.size == 1) "¿Borrar este archivo?" else "¿Borrar estos ${rest.size} archivos?")
+            .setMessage("Se borra del teléfono:\n" + rest.joinToString("\n") { "• " + fullPath(it) } +
+                "\n\nSe queda:\n• " + fullPath(keep) +
+                "\n\nNo se puede deshacer. Si solo no quieres verla dos veces, basta con ocultarla.")
+            .setPositiveButton("Borrar") { _, _ -> startDelete(PendingDelete(keep, rest)) }
+            .setNegativeButton("Cancelar", null)
+            .show()
+    }
+
+    private fun mediaUri(t: AudioTrack): android.net.Uri? {
+        val base = android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
+        @Suppress("DEPRECATION")
+        val data = android.provider.MediaStore.Audio.Media.DATA
+        return contentResolver.query(base, arrayOf(android.provider.MediaStore.Audio.Media._ID), "$data = ?", arrayOf(t.path), null)
+            ?.use { if (it.moveToFirst()) android.content.ContentUris.withAppendedId(base, it.getLong(0)) else null }
+    }
+
+    private fun startDelete(p: PendingDelete) {
+        lifecycleScope.launch {
+            val uris = withContext(Dispatchers.IO) { p.rest.map { mediaUri(it) } }
+            if (uris.any { it == null }) {
+                Toast.makeText(this@DuplicatesActivity, "Android no reconoce ese archivo como música; bórralo con tu explorador de archivos", Toast.LENGTH_LONG).show()
+                return@launch
+            }
+            pendingDelete = p
+            try {
+                if (android.os.Build.VERSION.SDK_INT >= 30) {
+                    val req = android.provider.MediaStore.createDeleteRequest(contentResolver, uris.filterNotNull())
+                    deleteLauncher.launch(androidx.activity.result.IntentSenderRequest.Builder(req.intentSender).build())
+                } else {
+                    withContext(Dispatchers.IO) { uris.filterNotNull().forEach { try { contentResolver.delete(it, null, null) } catch (_: SecurityException) {} } }
+                    finishDelete()
+                }
+            } catch (e: Exception) {
+                android.util.Log.w("Repetidas", "Borrar", e)
+                Toast.makeText(this@DuplicatesActivity, "Android no permitió borrar ese archivo", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    /** Solo se da por borrado lo que de verdad ya no existe. */
+    private fun finishDelete() {
+        val p = pendingDelete ?: return reload()
+        pendingDelete = null
+        lifecycleScope.launch {
+            val gone = withContext(Dispatchers.IO) {
+                val list = p.rest.filter { !File(it.path).exists() }
+                if (list.isNotEmpty()) {
+                    val db = HiresiaLibraryDatabase.getInstance(this@DuplicatesActivity)
+                    db.hideDuplicates(p.keep.id, list.map { it.id }) // pasa favorita y listas a la que se queda
+                    db.deleteSongs(list.map { it.id })
+                }
+                list
+            }
+            if (gone.isNotEmpty()) {
+                QueueManager.removeTracksById(gone.map { it.id }.toSet())
+                MediaRepository.libraryDirty = true
+            }
+            val msg = when (gone.size) { 0 -> "No se borró nada"; 1 -> "Archivo borrado"; else -> "${gone.size} archivos borrados" }
+            Toast.makeText(this@DuplicatesActivity, msg, Toast.LENGTH_SHORT).show()
+            reload()
+        }
+    }
+
     private fun showHidden() {
         val list = hidden
         val names = list.map { "${it.title} — ${it.artist}\n${it.technicalFormatString} \n${fullPath(it)}" }.toTypedArray()
@@ -219,6 +308,10 @@ class DuplicatesActivity : AppCompatActivity() {
             }
             h.box.addView(button("Dejar la marcada y ocultar las demás", false) { hide(listOf(g)) },
                 LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+            h.box.addView(button("Borrar las demás del teléfono…", false) { askDelete(g) }.apply {
+                backgroundTintList = ColorStateList.valueOf(android.graphics.Color.TRANSPARENT)
+                setTextColor(android.graphics.Color.parseColor("#FF8A80"))
+            }, LinearLayout.LayoutParams(-1, -2))
         }
     }
 }

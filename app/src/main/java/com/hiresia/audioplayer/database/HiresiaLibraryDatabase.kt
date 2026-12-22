@@ -862,6 +862,22 @@ class HiresiaLibraryDatabase private constructor(context: Context) :
         return replace.size
     }
 
+    /** Quita canciones de la biblioteca y de las listas. No toca archivos. */
+    fun deleteSongs(ids: Collection<Long>) {
+        if (ids.isEmpty()) return
+        val gone = ids.toSet()
+        val playlists = getAllPlaylists()
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            for (pl in playlists) if (pl.trackIds.any { it in gone }) setPlaylistTrackIds(pl.id, pl.trackIds.filter { it !in gone })
+            for (id in gone) db.delete("Song", "_id = ?", arrayOf(id.toString()))
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
     fun unhideTracks(ids: List<Long>) {
         if (ids.isNotEmpty()) writableDatabase.execSQL("UPDATE Song SET Active = 1 WHERE _id IN (${ids.joinToString(",")})")
     }
@@ -912,10 +928,13 @@ class HiresiaLibraryDatabase private constructor(context: Context) :
         return tracks
     }
 
+    /** Diapasón: al empezar solo se anota la fecha; el conteo sube cuando de verdad se escuchó (countPlay). */
     fun recordTrackPlayed(trackId: Long) {
-        val db = writableDatabase
-        val now = System.currentTimeMillis()
-        db.execSQL("UPDATE Song SET PlayCount = PlayCount + 1, LastTimePlayed = ? WHERE _id = ?", arrayOf(now, trackId))
+        writableDatabase.execSQL("UPDATE Song SET LastTimePlayed = ? WHERE _id = ?", arrayOf<Any>(System.currentTimeMillis(), trackId))
+    }
+
+    fun countPlay(trackId: Long) {
+        writableDatabase.execSQL("UPDATE Song SET PlayCount = COALESCE(PlayCount,0) + 1 WHERE _id = ?", arrayOf<Any>(trackId))
     }
 
     fun getRecentlyPlayedTracks(limit: Int = 100): List<AudioTrack> {

@@ -247,6 +247,18 @@ object QueueManager {
         }
     }
 
+    /** Diapasón: quita de la cola canciones cuyo archivo se borró; la que suena no se toca. */
+    fun removeTracksById(ids: Set<Long>) {
+        for (group in _groups.value.toList()) {
+            for (i in group.tracks.indices.reversed()) {
+                if (group.tracks[i].id !in ids) continue
+                val g = _groups.value.indexOfFirst { it.id == group.id }
+                if (g == currentGroupIndex && i == currentTrackIndexInGroup) continue
+                removeTrack(group.id, i)
+            }
+        }
+    }
+
     /**
      * Removes an entire group from the queue.
      */
