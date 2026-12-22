@@ -346,7 +346,7 @@ object MusicBrainz {
                 val artists = mutableListOf(AlbumMatcher.plain(t.optString("artistName")))
                 // "Título (feat. X)": X pasa a los artistas; si son varios juntos no se adivina cómo separarlos
                 FEAT.find(raw)?.groupValues?.get(1)?.trim()?.let { if (!it.contains("&") && !it.contains(",")) artists += it }
-                val title = raw.replace(FEAT, "").trim()
+                val title = AlbumMatcher.stripBonus(raw.replace(FEAT, "").trim())
                 if (title.isBlank()) continue
                 out += AlbumMatcher.Remote(title, artists.filter { it.isNotBlank() }.distinct(), t.optLong("trackTimeMillis"),
                     t.optInt("trackNumber"), t.optInt("discNumber", 1).coerceAtLeast(1))
@@ -372,7 +372,7 @@ object MusicBrainz {
                     val title = t.optString("title").ifBlank { rec?.optString("title") ?: "" }
                     if (title.isBlank()) continue
                     out += AlbumMatcher.Remote(
-                        AlbumMatcher.plain(title), creditNames(t.optJSONArray("artist-credit") ?: rec?.optJSONArray("artist-credit")),
+                        AlbumMatcher.stripBonus(AlbumMatcher.plain(title)), creditNames(t.optJSONArray("artist-credit") ?: rec?.optJSONArray("artist-credit")),
                         t.optLong("length").takeIf { it > 0 } ?: rec?.optLong("length") ?: 0L,
                         t.optInt("position", i + 1), disc.optInt("position", m + 1)
                     )

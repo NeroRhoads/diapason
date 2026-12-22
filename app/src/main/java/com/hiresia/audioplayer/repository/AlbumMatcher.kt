@@ -21,6 +21,25 @@ object AlbumMatcher {
     fun plain(s: String): String = s.replace(Regex("[’‘ʼ]"), "'").replace(Regex("[“”]"), "\"")
         .replace(Regex("[‐‑‒–—]"), "-").replace("…", "...").trim()
 
+    private val BONUS = Regex("""\s*(?:[(\[]\s*bonus(?:\s+tracks?)?\s*[)\]]|\s-\s+bonus(?:\s+tracks?)?\s*$)""", RegexOption.IGNORE_CASE)
+
+    /** Quita "(Bonus Track)" y parecidos: es una nota de la tienda, no parte del título. */
+    fun stripBonus(s: String): String = s.replace(BONUS, "").trim().ifBlank { s }
+
+    /** Mismo texto con otras mayúsculas. Solo se respeta el del usuario si él ya usa mayúsculas y minúsculas. */
+    fun sameButCase(mine: String, theirs: String): Boolean =
+        mine == theirs || (mine.equals(theirs, ignoreCase = true) && mine.any { it.isUpperCase() } && mine.any { it.isLowerCase() })
+
+    /** true si vale la pena proponer el cambio. */
+    fun worthChange(mine: String, theirs: String): Boolean = !sameButCase(plain(mine), theirs)
+
+    /** Artistas propuestos, o null si no aportan nada. Conserva la escritura del usuario en los que ya tiene. */
+    fun newArtists(mine: List<String>, theirs: List<String>): List<String>? {
+        if (theirs.isEmpty()) return null
+        val out = theirs.map { t -> mine.firstOrNull { sameButCase(plain(it), t) } ?: t }
+        return if (out.all { it in mine }) null else out
+    }
+
     fun similarity(a: String, b: String): Double {
         if (a == b) return if (a.isEmpty()) 0.0 else 1.0
         if (a.isEmpty() || b.isEmpty()) return 0.0

@@ -291,21 +291,20 @@ class AlbumFixActivity : AppCompatActivity() {
 
     private fun newArtist(r: Row): String? {
         val m = r.remote ?: return null
-        if (m.artists.isEmpty()) return null
         val mine = MediaRepository.splitArtists(r.track.artist)
         // Si la canción ya trae esos artistas (y quizá más), no se quita nada
-        if (m.artists.all { it in mine }) return null
+        val out = AlbumMatcher.newArtists(mine, m.artists) ?: return null
         // iTunes junta varios artistas en un texto ("A & B"): si ya los tienes separados, se quedan así
         val joined = AlbumMatcher.norm(m.artists.joinToString(" "))
         if (mine.size > 1 && mine.all { AlbumMatcher.norm(it) in joined }) return null
-        return m.artists.joinToString("; ")
+        return out.joinToString("; ")
     }
 
     private fun changes(r: Row): List<Change> {
         val m = r.remote ?: return emptyList()
         val t = r.track
         val out = mutableListOf<Change>()
-        if (cbTitle.isChecked && AlbumMatcher.plain(t.title) != m.title) out += Change("Título", t.title, m.title)
+        if (cbTitle.isChecked && AlbumMatcher.worthChange(t.title, m.title)) out += Change("Título", t.title, m.title)
         if (cbArtist.isChecked) newArtist(r)?.let { out += Change("Artista", t.artist, it) }
         if (cbNumber.isChecked) {
             val multi = (current?.discs ?: 1) > 1
@@ -316,7 +315,7 @@ class AlbumFixActivity : AppCompatActivity() {
             if (t.year <= 0 && y > 0) out += Change("Año", "sin año", "$y")
         }
         val al = current?.title ?: ""
-        if (cbAlbum.isChecked && al.isNotBlank() && t.album != al) out += Change("Álbum", t.album, al)
+        if (cbAlbum.isChecked && al.isNotBlank() && AlbumMatcher.worthChange(t.album, al)) out += Change("Álbum", t.album, al)
         return out
     }
 
