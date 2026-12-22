@@ -403,6 +403,24 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // Diapasón: al volver de "Corregir todo el álbum"
+    private val albumFixLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { res ->
+        val data = res.data
+        if (res.resultCode != RESULT_OK || data == null) return@registerForActivityResult
+        val name = data.getStringExtra(AlbumFixActivity.EXTRA_ALBUM) ?: ""
+        val msg = data.getStringExtra(AlbumFixActivity.EXTRA_MSG) ?: "Datos guardados"
+        if (currentOpenedCollectionTitle == null || currentCollectionKind != "album" || name.isBlank()) {
+            reloadLibraryAfterCorrection(msg)
+        } else {
+            currentOpenedCollectionTitle = name
+            binding.tvPlaylistDetailTitle.text = name
+            reloadCollectionAfterCoverChange(msg)
+        }
+        MediaRepository.libraryDirty = true // el Inicio también se actualiza
+    }
+
     // Diapasón: foto de artista elegida de la galería
     private var pendingPhotoArtist = ""
     private val pickArtistPhotoLauncher = registerForActivityResult(
@@ -2598,7 +2616,8 @@ class MainActivity : AppCompatActivity() {
                 val a = etArtist.text.toString().trim()
                 val al = etAlbum.text.toString().trim()
                 if (t.isEmpty()) { etTitle.error = "Escribe un título"; return@setOnClickListener }
-                TagOverrides.set(this, track, TagOverrides.Override(t, a.ifBlank { null }, al.ifBlank { null }))
+                val prev = TagOverrides.get(this, track) ?: TagOverrides.Override(null, null, null)
+                TagOverrides.set(this, track, prev.copy(title = t, artist = a.ifBlank { null }, album = al.ifBlank { null }))
                 dialog.dismiss()
                 reloadLibraryAfterCorrection("Datos guardados")
             }
@@ -2644,6 +2663,8 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch(Dispatchers.IO) {
             allTracks = MediaRepository.loadLocalTracks(this@MainActivity)
             withContext(Dispatchers.Main) {
+                displayedTrackId = -1L // que la pantalla de reproducción vuelva a escribir los datos
+                AudioPlayerController.refreshTags(allTracks)
                 refreshLibraryView()
                 Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
             }
@@ -3232,6 +3253,7 @@ class MainActivity : AppCompatActivity() {
         val isAlbum = currentCollectionKind == "album"
         val opts = mutableListOf("Agregar a la cola", "Reproducir después")
         if (isAlbum) {
+            opts += "Corregir todo el álbum"
             opts += "Buscar portada en MusicBrainz"
             opts += "Usar la misma portada en todo el álbum"
             if (AlbumCovers.has(this, title)) opts += "Quitar portada elegida"
@@ -3252,6 +3274,11 @@ class MainActivity : AppCompatActivity() {
                         AudioPlayerController.playCollectionNext(tracks)
                         Toast.makeText(this, "Sonará después: $title", Toast.LENGTH_SHORT).show()
                     }
+                    "Corregir todo el álbum" -> albumFixLauncher.launch(
+                        Intent(this, AlbumFixActivity::class.java)
+                            .putExtra(AlbumFixActivity.EXTRA_ALBUM, title)
+                            .putExtra(AlbumFixActivity.EXTRA_IDS, tracks.map { it.id }.toLongArray())
+                    )
                     "Buscar portada en MusicBrainz" -> searchAlbumCover(title, tracks)
                     "Usar la misma portada en todo el álbum" -> useCommonAlbumCover(title, tracks)
                     "Quitar portada elegida" -> {
@@ -3376,6 +3403,8 @@ class MainActivity : AppCompatActivity() {
             allTracks = MediaRepository.loadLocalTracks(this@MainActivity)
             val updated = MediaRepository.sortForAlbum(allTracks.filter { it.album.equals(album, ignoreCase = true) })
             withContext(Dispatchers.Main) {
+                displayedTrackId = -1L
+                AudioPlayerController.refreshTags(allTracks)
                 currentCollectionTracks = updated
                 playlistTrackAdapter.updateTracks(updated)
                 val placeholder = AudioSettingsRepository.getDefaultCoverResId()

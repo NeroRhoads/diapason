@@ -616,6 +616,18 @@ object AudioPlayerController {
         saveSessionAndWidget()
     }
 
+    /** Diapasón: después de corregir datos, los toman la cola, la canción actual, la notificación y el widget. */
+    fun refreshTags(tracks: List<AudioTrack>) {
+        val byId = tracks.associateBy { it.id }
+        QueueManager.refreshTags(byId)
+        val cur = _playbackState.value.currentTrack ?: return
+        val n = byId[cur.id] ?: return
+        val updated = cur.copy(title = n.title, artist = n.artist, album = n.album, albumArtUri = n.albumArtUri)
+        if (updated == cur) { saveSessionAndWidget(); return }
+        _playbackState.update { if (it.currentTrack?.id == cur.id) it.copy(currentTrack = updated) else it }
+        if (AudioDecoder.isRunning()) updatePlaybackNotification(_playbackState.value.isPlaying, updated) else saveSessionAndWidget()
+    }
+
     fun saveSessionAndWidget() {
         scope.launch(Dispatchers.IO) {
             PlaybackSession.save(appContext)

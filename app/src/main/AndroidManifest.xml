@@ -88,6 +88,12 @@
             android:name=".ui.DuplicatesActivity"
             android:exported="false" />
 
+        <!-- Diapasón: corregir los datos de un álbum completo -->
+        <activity
+            android:name=".ui.AlbumFixActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- App Settings Activity -->
         <activity
             android:name=".ui.SettingsActivity"

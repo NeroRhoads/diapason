@@ -20,7 +20,11 @@ import java.net.URLEncoder
  * y consultas a MusicBrainz / Wikidata / Wikimedia Commons.
  */
 object TagOverrides {
-    data class Override(val title: String?, val artist: String?, val album: String?)
+    /** track, disc y year en 0 = se usa lo que trae el archivo. */
+    data class Override(
+        val title: String?, val artist: String?, val album: String?,
+        val track: Int = 0, val disc: Int = 0, val year: Int = 0
+    )
 
     private var cache: MutableMap<String, Override>? = null
 
@@ -36,7 +40,8 @@ object TagOverrides {
                 val root = JSONObject(f.readText())
                 for (k in root.keys()) {
                     val o = root.getJSONObject(k)
-                    map[k] = Override(o.optString("title").ifBlank { null }, o.optString("artist").ifBlank { null }, o.optString("album").ifBlank { null })
+                    map[k] = Override(o.optString("title").ifBlank { null }, o.optString("artist").ifBlank { null }, o.optString("album").ifBlank { null },
+                        o.optInt("track"), o.optInt("disc"), o.optInt("year"))
                 }
             }
         } catch (e: Exception) { Log.w("TagOverrides", "No se pudo leer correcciones", e) }
@@ -50,6 +55,9 @@ object TagOverrides {
         for ((k, v) in map) {
             root.put(k, JSONObject().apply {
                 put("title", v.title ?: ""); put("artist", v.artist ?: ""); put("album", v.album ?: "")
+                if (v.track > 0) put("track", v.track)
+                if (v.disc > 0) put("disc", v.disc)
+                if (v.year > 0) put("year", v.year)
             })
         }
         file(ctx).writeText(root.toString(2))
@@ -69,12 +77,23 @@ object TagOverrides {
         save(ctx, map)
     }
 
+    /** Varias a la vez, guardando el archivo una sola vez. null = quitar la corrección. */
+    @Synchronized
+    fun setAll(ctx: Context, items: Map<AudioTrack, Override?>) {
+        val map = load(ctx)
+        for ((t, o) in items) if (o == null) map.remove(key(t)) else map[key(t)] = o
+        save(ctx, map)
+    }
+
     fun apply(ctx: Context, tracks: List<AudioTrack>): List<AudioTrack> {
         val map = load(ctx)
         if (map.isEmpty()) return tracks
         return tracks.map { t ->
             val o = map[key(t)] ?: return@map t
-            t.copy(title = o.title ?: t.title, artist = o.artist ?: t.artist, album = o.album ?: t.album)
+            t.copy(title = o.title ?: t.title, artist = o.artist ?: t.artist, album = o.album ?: t.album,
+                trackNumber = if (o.track > 0) o.track else t.trackNumber,
+                discNumber = if (o.disc > 0) o.disc else t.discNumber,
+                year = if (o.year > 0) o.year else t.year)
         }
     }
 }
@@ -177,6 +196,81 @@ object MusicBrainz {
                     year = (rel?.optString("date") ?: r.optString("first-release-date")).take(4)
                 )
                 if (rec.title.isNotBlank() && out.none { it == rec }) out.add(rec)
+            }
+        } catch (e: Exception) { Log.w(TAG, "Respuesta inválida", e) }
+        return out
+    }
+
+    /* ---------------- Ediciones de un álbum ---------------- */
+
+    class Release(
+        val id: String, val title: String, val artist: String, val year: String, val country: String,
+        val format: String, val trackCount: Int, val discs: Int, val official: Boolean, val note: String
+    )
+
+    private fun creditNames(credits: org.json.JSONArray?): List<String> {
+        val names = mutableListOf<String>()
+        if (credits != null) for (j in 0 until credits.length()) {
+            val c = credits.optJSONObject(j) ?: continue
+            val n = c.optString("name").ifBlank { c.optJSONObject("artist")?.optString("name") ?: "" }
+            if (n.isNotBlank()) names += AlbumMatcher.plain(n)
+        }
+        return names.distinct()
+    }
+
+    private suspend fun queryReleases(album: String, artist: String): List<Release> {
+        val query = "release:" + q(album) + if (artist.isNotBlank()) " AND artist:" + q(artist) else ""
+        val body = mbGet("https://musicbrainz.org/ws/2/release?fmt=json&limit=25&query=" + enc(query)) ?: return emptyList()
+        val out = mutableListOf<Release>()
+        try {
+            val arr = JSONObject(body).optJSONArray("releases") ?: return emptyList()
+            for (i in 0 until arr.length()) {
+                val r = arr.getJSONObject(i)
+                if (r.optInt("score") < 60) continue
+                val media = r.optJSONArray("media")
+                val formats = (0 until (media?.length() ?: 0)).mapNotNull { media?.optJSONObject(it) }
+                if (formats.isNotEmpty() && formats.all { it.optString("format").contains("DVD") || it.optString("format").contains("Blu-ray") }) continue
+                out += Release(
+                    r.optString("id"), AlbumMatcher.plain(r.optString("title")), creditNames(r.optJSONArray("artist-credit")).joinToString("; "),
+                    r.optString("date").take(4), r.optString("country"), formats.firstOrNull()?.optString("format") ?: "",
+                    r.optInt("track-count"), formats.size.coerceAtLeast(1), r.optString("status").let { it.isBlank() || it == "Official" },
+                    r.optString("disambiguation")
+                )
+            }
+        } catch (e: Exception) { Log.w(TAG, "Respuesta inválida", e) }
+        return out.filter { it.id.isNotBlank() && it.title.isNotBlank() && it.trackCount > 0 }
+    }
+
+    /** Ediciones de un álbum. Si el nombre trae "(Deluxe…)" o similar, también busca sin eso. */
+    suspend fun searchReleases(album: String, artist: String): List<Release> {
+        lastNetworkFailed = false
+        var found = queryReleases(album, artist)
+        val short = AlbumMatcher.stripExtra(album)
+        if (found.size < 5 && short != album && !lastNetworkFailed) found = found + queryReleases(short, artist)
+        return found.distinctBy { it.id }.distinctBy { listOf(it.title, it.year, it.country, it.format, it.trackCount, it.note) }
+    }
+
+    /** Canciones de una edición, en orden. */
+    suspend fun releaseTracks(id: String): List<AlbumMatcher.Remote> {
+        lastNetworkFailed = false
+        val body = mbGet("https://musicbrainz.org/ws/2/release/$id?fmt=json&inc=recordings+artist-credits") ?: return emptyList()
+        val out = mutableListOf<AlbumMatcher.Remote>()
+        try {
+            val media = JSONObject(body).optJSONArray("media") ?: return emptyList()
+            for (m in 0 until media.length()) {
+                val disc = media.getJSONObject(m)
+                val list = disc.optJSONArray("tracks") ?: continue
+                for (i in 0 until list.length()) {
+                    val t = list.getJSONObject(i)
+                    val rec = t.optJSONObject("recording")
+                    val title = t.optString("title").ifBlank { rec?.optString("title") ?: "" }
+                    if (title.isBlank()) continue
+                    out += AlbumMatcher.Remote(
+                        AlbumMatcher.plain(title), creditNames(t.optJSONArray("artist-credit") ?: rec?.optJSONArray("artist-credit")),
+                        t.optLong("length").takeIf { it > 0 } ?: rec?.optLong("length") ?: 0L,
+                        t.optInt("position", i + 1), disc.optInt("position", m + 1)
+                    )
+                }
             }
         } catch (e: Exception) { Log.w(TAG, "Respuesta inválida", e) }
         return out

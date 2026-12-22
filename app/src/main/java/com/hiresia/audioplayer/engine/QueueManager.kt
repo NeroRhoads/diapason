@@ -41,6 +41,17 @@ object QueueManager {
         shuffleGroupId = null
     }
 
+    /** Diapasón: la cola toma los datos corregidos sin interrumpir la canción que suena. */
+    fun refreshTags(byId: Map<Long, AudioTrack>) {
+        fun fresh(t: AudioTrack): AudioTrack = byId[t.id]?.let {
+            t.copy(title = it.title, artist = it.artist, album = it.album, albumArtUri = it.albumArtUri,
+                trackNumber = it.trackNumber, discNumber = it.discNumber, year = it.year)
+        } ?: t
+        _groups.value = _groups.value.map { g -> g.copy(tracks = g.tracks.map { fresh(it) }.toMutableList()) }
+        _currentGroup.value = _groups.value.getOrNull(currentGroupIndex)
+        _currentTrack.value = _currentTrack.value?.let { fresh(it) }
+    }
+
     /** Diapasón: estado de la cola para guardarlo. */
     fun snapshot(): Triple<List<QueueGroup>, Int, Int> = Triple(_groups.value, currentGroupIndex, currentTrackIndexInGroup)
 
