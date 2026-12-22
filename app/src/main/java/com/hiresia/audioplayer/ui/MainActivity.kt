@@ -1222,6 +1222,12 @@ class MainActivity : AppCompatActivity() {
 
     private fun selectLibraryTab(tab: LibraryTab) {
         currentLibraryTab = tab
+        binding.etLibrarySearch.hint = when (tab) {
+            LibraryTab.LAGU -> "Buscar título, artista o álbum"
+            LibraryTab.ALBUM -> "Buscar álbum o artista"
+            LibraryTab.ARTIS -> "Buscar artista"
+            LibraryTab.FOLDER -> "Buscar en esta carpeta"
+        }
         val scheme = AudioSettingsRepository.getCurrentScheme()
 
         val pillLime = ContextCompat.getDrawable(this, R.drawable.bg_pill_lime)
@@ -1252,6 +1258,21 @@ class MainActivity : AppCompatActivity() {
         refreshLibraryView()
     }
 
+    /* Diapasón: búsqueda sin importar mayúsculas ni acentos ("beyonce" encuentra "Beyoncé"). */
+    private val foldCache = HashMap<String, String>()
+    private fun fold(s: String): String = foldCache.getOrPut(s) {
+        java.text.Normalizer.normalize(s.lowercase(), java.text.Normalizer.Form.NFD)
+            .filter { Character.getType(it) != Character.NON_SPACING_MARK.toInt() }.replace('’', '\'')
+    }
+
+    /** Todas las palabras escritas deben aparecer, en cualquier orden y en cualquiera de los textos. */
+    private fun matches(q: String, vararg texts: String): Boolean =
+        q.isEmpty() || fold(q).split(' ').all { w -> texts.any { fold(it).contains(w) } }
+
+    private fun libraryQuery() = binding.etLibrarySearch.text?.toString()?.trim() ?: ""
+
+    private fun filterTracks(q: String) = if (q.isEmpty()) allTracks else allTracks.filter { matches(q, it.title, it.artist, it.album) }
+
     private fun refreshLibraryView() {
         updateQuickCardCounts()
         when (currentLibraryTab) {
@@ -1260,18 +1281,15 @@ class MainActivity : AppCompatActivity() {
                     binding.rvTracks.layoutManager = LinearLayoutManager(this)
                     binding.rvTracks.adapter = trackAdapter
                 }
-                val q = binding.etLibrarySearch.text?.toString()?.trim() ?: ""
-                val filtered = if (q.isEmpty()) allTracks else allTracks.filter {
-                    it.title.contains(q, true) || it.artist.contains(q, true) || it.album.contains(q, true)
-                }
-                trackAdapter.updateTracks(filtered)
+                trackAdapter.updateTracks(filterTracks(libraryQuery()))
             }
             LibraryTab.ALBUM -> {
                 if (binding.rvTracks.adapter !== albumAdapter) {
                     binding.rvTracks.layoutManager = GridLayoutManager(this, 2)
                     binding.rvTracks.adapter = albumAdapter
                 }
-                val albums = MediaRepository.getAlbums(allTracks)
+                val q = libraryQuery()
+                val albums = MediaRepository.getAlbums(allTracks).filter { matches(q, it.title, it.artist) }
                 albumAdapter.updateAlbums(albums)
             }
             LibraryTab.ARTIS -> {
@@ -1279,7 +1297,8 @@ class MainActivity : AppCompatActivity() {
                     binding.rvTracks.layoutManager = LinearLayoutManager(this)
                     binding.rvTracks.adapter = artistAdapter
                 }
-                val artists = MediaRepository.getArtists(allTracks)
+                val q = libraryQuery()
+                val artists = MediaRepository.getArtists(allTracks).filter { matches(q, it.name) }
                 artistAdapter.updateArtists(artists)
             }
             LibraryTab.FOLDER -> {
@@ -1732,7 +1751,8 @@ class MainActivity : AppCompatActivity() {
                 currentFolderSortOrder
             )
             withContext(Dispatchers.Main) {
-                folderAdapter.updateItems(items)
+                val q = libraryQuery()
+                folderAdapter.updateItems(items.filter { matches(q, it.name, it.audioTrack?.title ?: "", it.audioTrack?.artist ?: "") })
             }
         }
     }
@@ -1995,12 +2015,8 @@ class MainActivity : AppCompatActivity() {
             override fun afterTextChanged(s: Editable?) {
                 val q = s?.toString()?.trim() ?: ""
                 binding.btnClearLibrarySearch.visibility = if (q.isNotEmpty()) View.VISIBLE else View.GONE
-                if (currentLibraryTab == LibraryTab.LAGU) {
-                    val filtered = if (q.isEmpty()) allTracks else allTracks.filter {
-                        it.title.contains(q, true) || it.artist.contains(q, true) || it.album.contains(q, true)
-                    }
-                    trackAdapter.updateTracks(filtered)
-                }
+                refreshLibraryView() // Diapasón: busca en la pestaña que esté abierta
+                binding.rvTracks.scrollToPosition(0)
             }
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -2016,12 +2032,8 @@ class MainActivity : AppCompatActivity() {
                 val q = s?.toString()?.trim() ?: ""
                 binding.btnClearGlobalSearch.visibility = if (q.isNotEmpty()) View.VISIBLE else View.GONE
                 if (q.isNotEmpty()) {
-                    lifecycleScope.launch(Dispatchers.IO) {
-                        val results = MediaRepository.searchTracks(this@MainActivity, q)
-                        withContext(Dispatchers.Main) {
-                            searchAdapter.updateTracks(results)
-                        }
-                    }
+                    // Diapasón: sobre la biblioteca ya cargada, para que cuente con los datos corregidos
+                    searchAdapter.updateTracks(filterTracks(q))
                 } else {
                     searchAdapter.updateTracks(emptyList())
                 }
