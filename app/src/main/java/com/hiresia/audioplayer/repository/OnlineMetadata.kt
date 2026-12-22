@@ -266,9 +266,9 @@ object MusicBrainz {
      * Busca la foto: MusicBrainz (artista) -> Wikidata (P18) -> Wikimedia Commons.
      * Si no hay foto, lo recuerda 30 días para no volver a preguntar.
      */
-    suspend fun fetchArtistPhoto(ctx: Context, name: String): File? {
+    suspend fun fetchArtistPhoto(ctx: Context, name: String, refresh: Boolean = false): File? {
         if (name.isBlank() || name.equals("Unknown Artist", true)) return null
-        cachedPhoto(ctx, name)?.let { return it }
+        if (!refresh) cachedPhoto(ctx, name)?.let { return it }
         val dir = photoDir(ctx)
         val key = photoKey(name)
         val none = File(dir, "$key.none")
@@ -303,14 +303,14 @@ object MusicBrainz {
             // Si Wikidata no tiene foto, probar la imagen principal (libre) del artículo de Wikipedia
             val imgUrl = if (!fileName.isNullOrBlank()) {
                 "https://commons.wikimedia.org/wiki/Special:FilePath/" +
-                    enc(fileName.replace(' ', '_')).replace("+", "%20") + "?width=320"
+                    enc(fileName.replace(' ', '_')).replace("+", "%20") + "?width=960"
             } else {
                 val links = entity?.optJSONObject("sitelinks")
                 var found: String? = null
                 for (wiki in listOf("eswiki" to "es", "enwiki" to "en")) {
                     val title = links?.optJSONObject(wiki.first)?.optString("title")
                     if (title.isNullOrBlank()) continue
-                    val api = "https://${wiki.second}.wikipedia.org/w/api.php?action=query&format=json&prop=pageimages&piprop=thumbnail&pithumbsize=320&titles=" + enc(title)
+                    val api = "https://${wiki.second}.wikipedia.org/w/api.php?action=query&format=json&prop=pageimages&piprop=thumbnail&pithumbsize=960&titles=" + enc(title)
                     val body = withContext(Dispatchers.IO) { httpGet(api) } ?: continue
                     val pages = try { JSONObject(body).optJSONObject("query")?.optJSONObject("pages") } catch (e: Exception) { null }
                     if (pages != null) for (k in pages.keys()) {

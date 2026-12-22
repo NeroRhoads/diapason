@@ -71,7 +71,7 @@ object AppLanguageManager {
         "Pustaka" to "Biblioteca",
         "Selamat pagi" to "Buenos días",
         "Selamat siang" to "Buenas tardes",
-        "Selamat sore" to "Buenas noches",
+        "Selamat sore" to "Buenas tardes",
         "Selamat malam" to "Buenas noches",
         "Putar" to "Reproducir",
         "Acak" to "Aleatorio",

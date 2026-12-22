@@ -294,6 +294,72 @@ class MainActivity : AppCompatActivity() {
     private var allTracks = listOf<AudioTrack>()
     private var currentHeroTrack: AudioTrack? = null
 
+    /** Diapasón: álbum o artista sugerido en el Inicio; si es null, la sugerencia es currentHeroTrack. */
+    private class HeroCollection(val kind: String, val title: String, val subtitle: String, var cover: Any?, val tracks: List<AudioTrack>)
+    private var heroCollection: HeroCollection? = null
+    private val heroPhotoTried = mutableSetOf<String>()
+
+    private fun randomHeroCollection(): HeroCollection? {
+        val last = heroCollection?.title
+        val byAlbum = {
+            allTracks.filter { it.album.isNotBlank() && !it.album.equals("Unknown Album", true) }
+                .groupBy { it.album.lowercase() }.values.filter { it.size >= 3 && it.first().album != last }.randomOrNull()?.let { l ->
+                    val names = l.map { MediaRepository.splitArtists(it.artist).firstOrNull() ?: it.artist }.groupingBy { it }.eachCount()
+                    val main = names.maxByOrNull { it.value }!!
+                    val who = if (main.value * 2 >= l.size) main.key else "Varios artistas"
+                    HeroCollection("album", l.first().album, "$who · ${AppLanguageManager.formatSongsCount(l.size)}",
+                        l.firstNotNullOfOrNull { it.albumArtUri }, MediaRepository.sortForAlbum(l))
+                }
+        }
+        val byArtist = {
+            allTracks.filter { it.artist.isNotBlank() && !it.artist.equals("Unknown Artist", true) }
+                .flatMap { t -> MediaRepository.splitArtists(t.artist).map { it to t } }
+                .groupBy({ it.first.lowercase() }, { it }).values.filter { it.size >= 3 && it.first().first != last }.randomOrNull()?.let { l ->
+                    val tracks = MediaRepository.sortForArtist(l.map { it.second }.distinctBy { it.id })
+                    val albums = tracks.map { it.album.lowercase() }.distinct().size
+                    HeroCollection("artist", l.first().first,
+                        "${AppLanguageManager.formatAlbumsCount(albums)} · ${AppLanguageManager.formatSongsCount(tracks.size)}",
+                        MusicBrainz.cachedPhoto(this, l.first().first) ?: tracks.firstNotNullOfOrNull { it.albumArtUri }, tracks)
+                }
+        }
+        return if (kotlin.random.Random.nextBoolean()) byAlbum() ?: byArtist() else byArtist() ?: byAlbum()
+    }
+
+    /** Busca la foto del artista sugerido, o una más grande si la guardada es de las antiguas (320 px). */
+    private fun improveHeroPhoto(h: HeroCollection) {
+        if (h.kind != "artist" || !AudioSettingsRepository.isArtistPhotosEnabled || !heroPhotoTried.add(h.title)) return
+        val f = h.cover as? java.io.File
+        if (f != null) {
+            if (MusicBrainz.isCustomPhoto(this, h.title)) return
+            val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            android.graphics.BitmapFactory.decodeFile(f.path, o)
+            if (o.outWidth > 400) return
+        }
+        lifecycleScope.launch {
+            val photo = MusicBrainz.fetchArtistPhoto(this@MainActivity, h.title, refresh = true) ?: return@launch
+            h.cover = photo
+            if (heroCollection === h) bindHeroMixTrackUi(currentHeroTrack, animateDirection = 0)
+        }
+    }
+
+    private fun openHero() {
+        val h = heroCollection
+        if (h != null) {
+            openCollectionDetail(h.title, if (h.kind == "artist") h.subtitle.substringBefore(" · ") else h.subtitle.substringBeforeLast(" · "),
+                h.tracks.firstNotNullOfOrNull { it.albumArtUri }, h.tracks, kind = h.kind, artistKey = if (h.kind == "artist") h.title else "")
+            return
+        }
+        val t = currentHeroTrack ?: return
+        if (t.album.isBlank() || t.album.equals("Unknown Album", true)) return
+        val tracks = MediaRepository.sortForAlbum(allTracks.filter { it.album.equals(t.album, ignoreCase = true) })
+        if (tracks.isNotEmpty()) openCollectionDetail(t.album, t.artist, tracks.firstNotNullOfOrNull { it.albumArtUri }, tracks, kind = "album")
+    }
+
+    private fun playHeroCollection(h: HeroCollection, shuffle: Boolean) {
+        AudioPlayerController.setPlaylist(if (shuffle) h.tracks.shuffled() else h.tracks, 0, groupName = h.title,
+            kind = if (h.kind == "artist") "Artista" else "Álbum")
+    }
+
     private var displayedTrackId: Long = -1L
     private var displayedLiked: Boolean? = null
     private var displayedIsPlaying: Boolean? = null
@@ -449,6 +515,7 @@ class MainActivity : AppCompatActivity() {
             loadMediaLibrary()
         }
         lastHideShort = hs
+        updateHomeGreeting()
         UsbAudioDeviceManager.setCurrentActivity(this)
         if (UsbAudioDeviceManager.connectedDac.value == null) {
             UsbAudioDeviceManager.scanForAudioDevices()
@@ -910,7 +977,9 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        binding.cardHomeHeroMix.setOnClickListener { openHero() }
         binding.btnHeroMixPlay.setOnClickListener {
+            heroCollection?.let { playHeroCollection(it, shuffle = false); return@setOnClickListener }
             val featured = currentHeroTrack ?: allTracks.randomOrNull()
             if (featured != null) {
                 val others = allTracks.filter { it.id != featured.id }.shuffled()
@@ -924,8 +993,9 @@ class MainActivity : AppCompatActivity() {
             }
         }
         binding.btnHeroMixShuffle.setOnClickListener {
+            heroCollection?.let { playHeroCollection(it, shuffle = true); return@setOnClickListener }
             if (allTracks.isNotEmpty()) {
-                pickAndShowRandomHeroTrack(animateDirection = 1)
+                pickAndShowRandomHeroTrack(animateDirection = 1, onlySong = true)
                 val featured = currentHeroTrack ?: allTracks.first()
                 val others = allTracks.filter { it.id != featured.id }.shuffled()
                 val queue = ArrayList<AudioTrack>(others.size + 1).apply {
@@ -950,7 +1020,7 @@ class MainActivity : AppCompatActivity() {
             openAutoList("Mix del día", "Cambia cada día", "Primero escanea una carpeta de música en Biblioteca") { AutoLists.dailyMix(this, it) }
         }
         binding.cardAutoOld.setOnClickListener {
-            openAutoList("Hace tiempo que no", "Sin escuchar hace ${AutoLists.FORGOTTEN_DAYS} días o más",
+            openAutoList("Para redescubrir", "Sin escuchar hace ${AutoLists.FORGOTTEN_DAYS} días o más",
                 "Aquí saldrán las canciones que lleves ${AutoLists.FORGOTTEN_DAYS} días sin escuchar") { AutoLists.forgotten(it) }
         }
         binding.btnQuickHiResPlay.setOnClickListener { openHiResList(play = true) }
@@ -1438,15 +1508,21 @@ class MainActivity : AppCompatActivity() {
     private fun updateHomeGreeting() {
         val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
         val greeting = when (hour) {
-            in 4..10 -> tr("Selamat pagi", "Buenos días")
-            in 11..14 -> tr("Selamat siang", "Buenas tardes")
-            in 15..17 -> tr("Selamat sore", "Buenas noches")
+            in 5..11 -> tr("Selamat pagi", "Buenos días")
+            in 12..18 -> tr("Selamat siang", "Buenas tardes")
             else -> tr("Selamat malam", "Buenas noches")
         }
         binding.tvHomeGreeting.text = greeting
     }
 
-    private fun pickAndShowRandomHeroTrack(animateDirection: Int = 1) {
+    private fun pickAndShowRandomHeroTrack(animateDirection: Int = 1, onlySong: Boolean = false) {
+        // Diapasón: 4 de cada 10 sugerencias son canciones; el resto, álbumes o artistas con 3 canciones o más
+        heroCollection = if (onlySong || kotlin.random.Random.nextInt(10) < 4) null else randomHeroCollection()
+        heroCollection?.let {
+            bindHeroMixTrackUi(currentHeroTrack, animateDirection)
+            improveHeroPhoto(it)
+            return
+        }
         if (allTracks.isEmpty()) {
             bindHeroMixTrackUi(null, animateDirection = 0)
             return
@@ -1477,7 +1553,17 @@ class MainActivity : AppCompatActivity() {
     private fun bindHeroMixTrackUi(track: AudioTrack?, animateDirection: Int = 0) {
         val placeholderRes = AudioSettingsRepository.getDefaultCoverResId()
         val applyContent = {
-            if (track != null) {
+            val h = heroCollection
+            binding.tvHeroMixBadge.visibility = if (h != null || track != null) View.VISIBLE else View.GONE
+            binding.tvHeroMixBadge.text = when (h?.kind) { "album" -> "ÁLBUM"; "artist" -> "ARTISTA"; else -> "CANCIÓN" }
+            if (h != null) {
+                binding.tvHeroMixTitle.text = h.title
+                binding.tvHeroMixArtists.text = h.subtitle
+                val c = h.cover
+                var req = Glide.with(this).load(c ?: placeholderRes).centerCrop().placeholder(placeholderRes).error(placeholderRes)
+                if (c is java.io.File) req = req.signature(com.bumptech.glide.signature.ObjectKey(c.lastModified()))
+                req.into(binding.ivHeroMixBgCover)
+            } else if (track != null) {
                 binding.tvHeroMixTitle.text = track.title
                 val artistClean = if (track.artist.equals("Unknown Artist", true) || track.artist.isBlank()) tr("Tidak diketahui", "Desconocido") else track.artist
                 val albumClean = if (track.album.equals("Unknown Album", true) || track.album.isBlank()) "" else " · ${track.album}"
@@ -1555,7 +1641,11 @@ class MainActivity : AppCompatActivity() {
             }
 
             withContext(Dispatchers.Main) {
-                bindHeroMixTrackUi(currentHeroTrack, animateDirection = 0)
+                // Si se borró u ocultó algo de lo sugerido, elegir otra cosa
+                val ids = allTracks.mapTo(HashSet()) { it.id }
+                val stale = heroCollection?.tracks?.any { it.id !in ids } ?: (currentHeroTrack?.let { it.id !in ids } ?: false)
+                if (stale) { currentHeroTrack = null; pickAndShowRandomHeroTrack(animateDirection = 0) }
+                else bindHeroMixTrackUi(currentHeroTrack, animateDirection = 0)
                 homeRecentCarouselAdapter.updateTracks(recents)
                 homeAlbumCarouselAdapter.updateAlbums(albums)
                 homeArtistCarouselAdapter.updateArtists(artists)

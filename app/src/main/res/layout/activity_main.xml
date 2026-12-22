@@ -146,9 +146,19 @@
 
                                 <TextView
                                     android:id="@+id/tvHeroMixBadge"
-                                    android:layout_width="0dp"
-                                    android:layout_height="0dp"
-                                    android:visibility="gone" />
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="CANCIÓN"
+                                    android:textColor="#E6FFFFFF"
+                                    android:textSize="10sp"
+                                    android:letterSpacing="0.12"
+                                    android:includeFontPadding="false"
+                                    android:layout_marginBottom="3dp"
+                                    android:shadowColor="#CC000000"
+                                    android:shadowDx="0"
+                                    android:shadowDy="1"
+                                    android:shadowRadius="4"
+                                    android:fontFamily="sans-serif-black" />
 
                                 <TextView
                                     android:id="@+id/tvHeroMixTitle"
@@ -484,7 +494,7 @@
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="Hace tiempo que no"
+                                android:text="Para redescubrir"
                                 android:textColor="#FFFFFF"
                                 android:textSize="14sp"
                                 android:fontFamily="sans-serif-black"
