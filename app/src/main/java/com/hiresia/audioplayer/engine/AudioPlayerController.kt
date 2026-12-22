@@ -594,9 +594,9 @@ object AudioPlayerController {
         withContext(Dispatchers.IO) {
             com.hiresia.audioplayer.database.HiresiaLibraryDatabase.getInstance(appContext).setTrackLiked(cur.id, liked)
         }
-        QueueManager.groups.value.forEach { g -> g.tracks.forEach { if (it.id == cur.id && it !== cur) it.isLiked = liked } }
         if (_playbackState.value.currentTrack?.id == cur.id)
             _playbackState.value = _playbackState.value.copy(currentTrack = cur.copy(isLiked = liked))
+        QueueManager.groups.value.forEach { g -> g.tracks.forEach { if (it.id == cur.id) it.isLiked = liked } }
         com.hiresia.audioplayer.repository.MediaRepository.libraryDirty = true
         saveSessionAndWidget()
     }
@@ -724,6 +724,7 @@ object AudioPlayerController {
         // Diapasón: la notificación, la pantalla de bloqueo y el widget siguen el salto
         val t = _playbackState.value.currentTrack
         if (t != null && AudioDecoder.isRunning()) updatePlaybackNotification(_playbackState.value.isPlaying, t)
+        else if (t != null) saveSessionAndWidget()
     }
 
     fun getCurrentReplayGainInfo(): ReplayGainInfo = currentReplayGainInfo
