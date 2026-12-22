@@ -145,25 +145,66 @@ object MusicBrainz {
     /** Diapasón: true si la última consulta falló por la red (sin conexión, servidor caído). */
     @Volatile var lastNetworkFailed = false
 
+    /** Causa del último fallo: código HTTP, 0 = sin conexión, -1 = tardó demasiado, -2 = otro error de red. */
+    @Volatile private var lastFailure = 0
+
+    /** Mensaje honesto para el usuario según lo que falló. */
+    fun failureMessage(): String = when (lastFailure) {
+        0 -> "No hay conexión a Internet"
+        -1 -> "MusicBrainz tardó demasiado en responder; intenta de nuevo"
+        -2 -> "Se cortó la conexión con MusicBrainz; intenta de nuevo"
+        429, 502, 503, 504 -> "MusicBrainz está ocupado (error $lastFailure); intenta en un momento"
+        else -> "MusicBrainz respondió con el error $lastFailure"
+    }
+
+    /** Avisa en qué intento va, cuando hay que repetir una consulta. */
+    var onRetry: ((Int, Int) -> Unit)? = null
+
+    // Respuestas recientes: cambiar de edición o reintentar no vuelve a gastar consultas
+    private val recent = object : LinkedHashMap<String, String>(16, 0.75f, true) {
+        override fun removeEldestEntry(e: MutableMap.MutableEntry<String, String>?) = size > 20
+    }
+
     private fun httpGet(url: String): String? {
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 8000; readTimeout = 10000
+            connectTimeout = 10000; readTimeout = 25000
             setRequestProperty("User-Agent", userAgent)
             setRequestProperty("Accept", "application/json")
         }
         return try {
             val code = conn.responseCode
             if (code in 200..299) conn.inputStream.bufferedReader().use { it.readText() }
-            else { if (code != 404) lastNetworkFailed = true; null }
-        } catch (e: Exception) { Log.w(TAG, "GET falló: $url", e); lastNetworkFailed = true; null } finally { conn.disconnect() }
+            else { if (code != 404) { lastNetworkFailed = true; lastFailure = code }; null }
+        } catch (e: Exception) {
+            Log.w(TAG, "GET falló: $url", e)
+            lastNetworkFailed = true
+            lastFailure = when (e) {
+                is java.net.UnknownHostException -> 0
+                is java.net.SocketTimeoutException -> -1
+                else -> -2
+            }
+            null
+        } finally { conn.disconnect() }
     }
 
-    private suspend fun mbGet(url: String): String? = mbLock.withLock {
-        val wait = 1100 - (System.currentTimeMillis() - lastMbCall)
-        if (wait > 0) delay(wait)
-        val r = withContext(Dispatchers.IO) { httpGet(url) }
-        lastMbCall = System.currentTimeMillis()
-        r
+    /**
+     * MusicBrainz contesta 503 cuando está saturado o cuando se le pregunta muy seguido.
+     * Es pasajero, así que se repite con esperas cada vez más largas.
+     */
+    private suspend fun mbGet(url: String, tries: Int = 4): String? = mbLock.withLock {
+        recent[url]?.let { return@withLock it }
+        for (n in 1..tries) {
+            val gap = if (n == 1) 1200L else 2000L * (n - 1) + 500
+            val wait = gap - (System.currentTimeMillis() - lastMbCall)
+            if (wait > 0) delay(wait)
+            lastNetworkFailed = false
+            val r = try { withContext(Dispatchers.IO) { httpGet(url) } } finally { lastMbCall = System.currentTimeMillis() }
+            if (r != null) { recent[url] = r; return@withLock r }
+            val again = lastNetworkFailed && (lastFailure == -1 || lastFailure == -2 || lastFailure == 429 || lastFailure >= 500)
+            if (!again) return@withLock null
+            if (n < tries) onRetry?.invoke(n + 1, tries)
+        }
+        null
     }
 
     private fun q(v: String) = "\"" + v.replace("\"", "") + "\""
@@ -370,7 +411,7 @@ object MusicBrainz {
         synchronized(inFlight) { if (!inFlight.add(key)) return null }
         lastNetworkFailed = false
         try {
-            val search = mbGet("https://musicbrainz.org/ws/2/artist?fmt=json&limit=3&query=" + enc("artist:" + q(name))) ?: return null
+            val search = mbGet("https://musicbrainz.org/ws/2/artist?fmt=json&limit=3&query=" + enc("artist:" + q(name)), tries = 2) ?: return null
             val artists = JSONObject(search).optJSONArray("artists")
             var mbid: String? = null
             if (artists != null) for (i in 0 until artists.length()) {
@@ -378,7 +419,7 @@ object MusicBrainz {
                 if (a.optInt("score") >= 90 && a.optString("name").equals(name, true)) { mbid = a.optString("id"); break }
             }
             if (mbid == null) { none.writeText(""); return null }
-            val detail = mbGet("https://musicbrainz.org/ws/2/artist/$mbid?fmt=json&inc=url-rels") ?: return null
+            val detail = mbGet("https://musicbrainz.org/ws/2/artist/$mbid?fmt=json&inc=url-rels", tries = 2) ?: return null
             val rels = JSONObject(detail).optJSONArray("relations")
             var qid: String? = null
             if (rels != null) for (i in 0 until rels.length()) {

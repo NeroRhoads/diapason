@@ -2633,7 +2633,7 @@ class MainActivity : AppCompatActivity() {
                 lifecycleScope.launch {
                     val results = MusicBrainz.searchRecordings(etTitle.text.toString().trim(), etArtist.text.toString().trim())
                     if (results.isEmpty()) {
-                        val msg = if (MusicBrainz.lastNetworkFailed) "No se pudo conectar con MusicBrainz; revisa tu conexión"
+                        val msg = if (MusicBrainz.lastNetworkFailed) MusicBrainz.failureMessage()
                                   else "MusicBrainz no encontró esa canción; prueba con otro título o artista"
                         Toast.makeText(this@MainActivity, msg, Toast.LENGTH_LONG).show()
                         return@launch
@@ -3351,7 +3351,7 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val res = MusicBrainz.findAlbumCover(album, artist)
             if (res == null) {
-                val msg = if (MusicBrainz.lastNetworkFailed) "No se pudo conectar con MusicBrainz; revisa tu conexión"
+                val msg = if (MusicBrainz.lastNetworkFailed) MusicBrainz.failureMessage()
                           else "No se encontró portada para \"$album\""
                 Toast.makeText(this@MainActivity, msg, Toast.LENGTH_LONG).show()
                 return@launch

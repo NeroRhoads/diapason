@@ -63,7 +63,9 @@ class AlbumFixActivity : AppCompatActivity() {
     private val adapter = RowAdapter()
     private lateinit var tvStatus: TextView
     private lateinit var btnEdition: MaterialButton
+    private lateinit var btnRetry: MaterialButton
     private lateinit var btnApply: MaterialButton
+    private var baseStatus = ""
     private lateinit var btnRestore: MaterialButton
     private lateinit var fields: LinearLayout
     private lateinit var cbTitle: CheckBox
@@ -131,6 +133,8 @@ class AlbumFixActivity : AppCompatActivity() {
             visibility = View.GONE
         }
         head.addView(btnEdition, LinearLayout.LayoutParams(-1, -2))
+        btnRetry = button("Reintentar", true) {}.apply { visibility = View.GONE }
+        head.addView(btnRetry, LinearLayout.LayoutParams(-1, -2))
         cbTitle = check("Títulos", true); cbArtist = check("Artistas", true)
         cbNumber = check("Pista y año", true); cbAlbum = check("Nombre del álbum", false)
         fields = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
@@ -175,6 +179,18 @@ class AlbumFixActivity : AppCompatActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        MusicBrainz.onRetry = { n, total ->
+            runOnUiThread { if (job?.isActive == true) tvStatus.text = "$baseStatus\nMusicBrainz está ocupado; intento $n de $total" }
+        }
+    }
+
+    override fun onStop() {
+        MusicBrainz.onRetry = null
+        super.onStop()
+    }
+
     /* ---------------- Búsqueda ---------------- */
 
     private fun search() {
@@ -183,8 +199,8 @@ class AlbumFixActivity : AppCompatActivity() {
         job = lifecycleScope.launch {
             val found = MusicBrainz.searchReleases(queryAlbum, queryArtist)
             if (found.isEmpty()) {
-                tvStatus.text = if (MusicBrainz.lastNetworkFailed) "No se pudo conectar con MusicBrainz; revisa tu conexión."
-                    else "MusicBrainz no encontró \"$queryAlbum\". Prueba con otro nombre."
+                if (MusicBrainz.lastNetworkFailed) failed { search() }
+                else tvStatus.text = "MusicBrainz no encontró \"$queryAlbum\". Prueba con otro nombre."
                 btnEdition.text = "Buscar con otro nombre"
                 btnEdition.visibility = View.VISIBLE
                 return@launch
@@ -199,8 +215,16 @@ class AlbumFixActivity : AppCompatActivity() {
         }
     }
 
+    private fun failed(retry: () -> Unit) {
+        tvStatus.text = MusicBrainz.failureMessage() + "."
+        btnRetry.setOnClickListener { retry() }
+        btnRetry.visibility = View.VISIBLE
+    }
+
     private fun clear(status: String) {
+        baseStatus = status
         tvStatus.text = status
+        btnRetry.visibility = View.GONE
         current = null; rows = emptyList(); shown = emptyList()
         btnEdition.visibility = View.GONE; fields.visibility = View.GONE; btnApply.visibility = View.GONE
         adapter.notifyDataSetChanged()
@@ -213,7 +237,8 @@ class AlbumFixActivity : AppCompatActivity() {
         btnEdition.text = editionLabel(r) + "\nToca para cambiar de edición"
         btnEdition.visibility = View.VISIBLE
         if (remote.isEmpty()) {
-            tvStatus.text = if (MusicBrainz.lastNetworkFailed) "No se pudo conectar con MusicBrainz; revisa tu conexión." else "Esa edición no trae lista de canciones."
+            if (MusicBrainz.lastNetworkFailed) failed { job?.cancel(); job = lifecycleScope.launch { load(r) } }
+            else tvStatus.text = "Esa edición no trae lista de canciones."
             return
         }
         val m = withContext(Dispatchers.Default) {
