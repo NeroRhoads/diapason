@@ -147,14 +147,15 @@ object MusicBrainz {
 
     /** Causa del último fallo: código HTTP, 0 = sin conexión, -1 = tardó demasiado, -2 = otro error de red. */
     @Volatile private var lastFailure = 0
+    @Volatile private var service = "MusicBrainz"
 
     /** Mensaje honesto para el usuario según lo que falló. */
     fun failureMessage(): String = when (lastFailure) {
         0 -> "No hay conexión a Internet"
-        -1 -> "MusicBrainz tardó demasiado en responder; intenta de nuevo"
-        -2 -> "Se cortó la conexión con MusicBrainz; intenta de nuevo"
-        429, 502, 503, 504 -> "MusicBrainz está ocupado (error $lastFailure); intenta en un momento"
-        else -> "MusicBrainz respondió con el error $lastFailure"
+        -1 -> "$service tardó demasiado en responder; intenta de nuevo"
+        -2 -> "Se cortó la conexión con $service; intenta de nuevo"
+        429, 502, 503, 504 -> "$service está saturado (error $lastFailure); no es tu conexión, intenta más tarde"
+        else -> "$service respondió con el error $lastFailure"
     }
 
     /** Avisa en qué intento va, cuando hay que repetir una consulta. */
@@ -189,17 +190,21 @@ object MusicBrainz {
 
     /**
      * MusicBrainz contesta 503 cuando está saturado o cuando se le pregunta muy seguido.
-     * Es pasajero, así que se repite con esperas cada vez más largas.
+     * A fines de 2026 su servidor rechaza buena parte de las consultas, así que se insiste con pausas.
      */
-    private suspend fun mbGet(url: String, tries: Int = 4): String? = mbLock.withLock {
+    private suspend fun mbGet(url: String, tries: Int = 8): String? = mbLock.withLock {
         recent[url]?.let { return@withLock it }
+        service = "MusicBrainz"
+        var slow = 0
         for (n in 1..tries) {
-            val gap = if (n == 1) 1200L else 2000L * (n - 1) + 500
+            val gap = if (n == 1) 1200L else 2500L + (0..1000).random()
             val wait = gap - (System.currentTimeMillis() - lastMbCall)
             if (wait > 0) delay(wait)
             lastNetworkFailed = false
             val r = try { withContext(Dispatchers.IO) { httpGet(url) } } finally { lastMbCall = System.currentTimeMillis() }
-            if (r != null) { recent[url] = r; return@withLock r }
+            // Saturado, a veces contesta "sin resultados" en vez de un error: eso no se recuerda
+            if (r != null) { if (!r.contains("\"count\":0,")) recent[url] = r; return@withLock r }
+            if (lastFailure == -1 && ++slow >= 2) return@withLock null
             val again = lastNetworkFailed && (lastFailure == -1 || lastFailure == -2 || lastFailure == 429 || lastFailure >= 500)
             if (!again) return@withLock null
             if (n < tries) onRetry?.invoke(n + 1, tries)
@@ -247,7 +252,9 @@ object MusicBrainz {
     class Release(
         val id: String, val title: String, val artist: String, val year: String, val country: String,
         val format: String, val trackCount: Int, val discs: Int, val official: Boolean, val note: String
-    )
+    ) {
+        fun withDiscs(n: Int) = Release(id, title, artist, year, country, format, trackCount, n, official, note)
+    }
 
     private fun creditNames(credits: org.json.JSONArray?): List<String> {
         val names = mutableListOf<String>()
@@ -291,8 +298,66 @@ object MusicBrainz {
         return found.distinctBy { it.id }.distinctBy { listOf(it.title, it.year, it.country, it.format, it.trackCount, it.note) }
     }
 
+    /* ---- Respaldo: iTunes. Solo se usa cuando el usuario toca el botón. ---- */
+
+    private const val IT = "itunes:"
+    private val FEAT = Regex("""\s*[(\[](?:feat|ft)\.?\s+([^)\]]+)[)\]]""", RegexOption.IGNORE_CASE)
+    fun isItunes(r: Release) = r.id.startsWith(IT)
+    private fun store() = java.util.Locale.getDefault().country.takeIf { it.length == 2 } ?: "US"
+
+    private suspend fun itGet(url: String): String? {
+        recent[url]?.let { return it }
+        lastNetworkFailed = false
+        service = "iTunes"
+        return withContext(Dispatchers.IO) { httpGet(url) }?.also { recent[url] = it }
+    }
+
+    suspend fun searchItunes(album: String, artist: String): List<Release> {
+        val out = mutableListOf<Release>()
+        for (term in listOf(album, AlbumMatcher.stripExtra(album)).distinct()) {
+            val body = itGet("https://itunes.apple.com/search?media=music&entity=album&limit=25&country=${store()}&term=" + enc("$artist $term".trim())) ?: break
+            try {
+                val arr = JSONObject(body).optJSONArray("results") ?: continue
+                for (i in 0 until arr.length()) {
+                    val r = arr.getJSONObject(i)
+                    val id = r.optLong("collectionId")
+                    val title = AlbumMatcher.plain(r.optString("collectionName")).removeSuffix(" - Single").removeSuffix(" - EP")
+                    if (id <= 0 || title.isBlank() || r.optInt("trackCount") <= 0) continue
+                    if (AlbumMatcher.titleScore(album, title) < 0.5) continue
+                    out += Release(IT + id, title, AlbumMatcher.plain(r.optString("artistName")), r.optString("releaseDate").take(4), "",
+                        "iTunes", r.optInt("trackCount"), 1, true,
+                        if (r.optString("collectionExplicitness") == "cleaned") "versión censurada" else "")
+                }
+            } catch (e: Exception) { Log.w(TAG, "Respuesta inválida", e) }
+            if (out.size >= 3) break
+        }
+        return out.distinctBy { it.id }
+    }
+
+    private suspend fun itunesTracks(id: String): List<AlbumMatcher.Remote> {
+        val body = itGet("https://itunes.apple.com/lookup?entity=song&limit=200&country=${store()}&id=$id") ?: return emptyList()
+        val out = mutableListOf<AlbumMatcher.Remote>()
+        try {
+            val arr = JSONObject(body).optJSONArray("results") ?: return emptyList()
+            for (i in 0 until arr.length()) {
+                val t = arr.getJSONObject(i)
+                if (t.optString("wrapperType") != "track" || t.optString("kind") != "song") continue
+                val raw = AlbumMatcher.plain(t.optString("trackName"))
+                val artists = mutableListOf(AlbumMatcher.plain(t.optString("artistName")))
+                // "Título (feat. X)": X pasa a los artistas; si son varios juntos no se adivina cómo separarlos
+                FEAT.find(raw)?.groupValues?.get(1)?.trim()?.let { if (!it.contains("&") && !it.contains(",")) artists += it }
+                val title = raw.replace(FEAT, "").trim()
+                if (title.isBlank()) continue
+                out += AlbumMatcher.Remote(title, artists.filter { it.isNotBlank() }.distinct(), t.optLong("trackTimeMillis"),
+                    t.optInt("trackNumber"), t.optInt("discNumber", 1).coerceAtLeast(1))
+            }
+        } catch (e: Exception) { Log.w(TAG, "Respuesta inválida", e) }
+        return out.sortedWith(compareBy({ it.disc }, { it.track }))
+    }
+
     /** Canciones de una edición, en orden. */
     suspend fun releaseTracks(id: String): List<AlbumMatcher.Remote> {
+        if (id.startsWith(IT)) return itunesTracks(id.removePrefix(IT))
         lastNetworkFailed = false
         val body = mbGet("https://musicbrainz.org/ws/2/release/$id?fmt=json&inc=recordings+artist-credits") ?: return emptyList()
         val out = mutableListOf<AlbumMatcher.Remote>()

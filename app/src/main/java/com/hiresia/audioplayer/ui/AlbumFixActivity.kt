@@ -64,6 +64,7 @@ class AlbumFixActivity : AppCompatActivity() {
     private lateinit var tvStatus: TextView
     private lateinit var btnEdition: MaterialButton
     private lateinit var btnRetry: MaterialButton
+    private lateinit var btnItunes: MaterialButton
     private lateinit var btnApply: MaterialButton
     private var baseStatus = ""
     private lateinit var btnRestore: MaterialButton
@@ -135,6 +136,8 @@ class AlbumFixActivity : AppCompatActivity() {
         head.addView(btnEdition, LinearLayout.LayoutParams(-1, -2))
         btnRetry = button("Reintentar", true) {}.apply { visibility = View.GONE }
         head.addView(btnRetry, LinearLayout.LayoutParams(-1, -2))
+        btnItunes = button("Buscar en iTunes", false) { search(itunes = true) }.apply { visibility = View.GONE }
+        head.addView(btnItunes, LinearLayout.LayoutParams(-1, -2))
         cbTitle = check("Títulos", true); cbArtist = check("Artistas", true)
         cbNumber = check("Pista y año", true); cbAlbum = check("Nombre del álbum", false)
         fields = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
@@ -182,7 +185,7 @@ class AlbumFixActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         MusicBrainz.onRetry = { n, total ->
-            runOnUiThread { if (job?.isActive == true) tvStatus.text = "$baseStatus\nMusicBrainz está ocupado; intento $n de $total" }
+            runOnUiThread { if (job?.isActive == true) tvStatus.text = "$baseStatus\nMusicBrainz está saturado; intento $n de $total" }
         }
     }
 
@@ -193,14 +196,16 @@ class AlbumFixActivity : AppCompatActivity() {
 
     /* ---------------- Búsqueda ---------------- */
 
-    private fun search() {
+    private fun search(itunes: Boolean = false) {
         job?.cancel()
-        clear("Buscando \"$queryAlbum\" en MusicBrainz…")
+        val source = if (itunes) "iTunes" else "MusicBrainz"
+        clear("Buscando \"$queryAlbum\" en $source…")
         job = lifecycleScope.launch {
-            val found = MusicBrainz.searchReleases(queryAlbum, queryArtist)
+            val found = if (itunes) MusicBrainz.searchItunes(queryAlbum, queryArtist) else MusicBrainz.searchReleases(queryAlbum, queryArtist)
             if (found.isEmpty()) {
-                if (MusicBrainz.lastNetworkFailed) failed { search() }
-                else tvStatus.text = "MusicBrainz no encontró \"$queryAlbum\". Prueba con otro nombre."
+                if (MusicBrainz.lastNetworkFailed) failed { search(itunes) }
+                else tvStatus.text = "$source no encontró \"$queryAlbum\". Prueba con otro nombre."
+                if (!itunes) btnItunes.visibility = View.VISIBLE
                 btnEdition.text = "Buscar con otro nombre"
                 btnEdition.visibility = View.VISIBLE
                 return@launch
@@ -225,6 +230,7 @@ class AlbumFixActivity : AppCompatActivity() {
         baseStatus = status
         tvStatus.text = status
         btnRetry.visibility = View.GONE
+        btnItunes.visibility = View.GONE
         current = null; rows = emptyList(); shown = emptyList()
         btnEdition.visibility = View.GONE; fields.visibility = View.GONE; btnApply.visibility = View.GONE
         adapter.notifyDataSetChanged()
@@ -233,10 +239,11 @@ class AlbumFixActivity : AppCompatActivity() {
     private suspend fun load(r: MusicBrainz.Release) {
         clear("Leyendo las canciones de la edición…")
         val remote = MusicBrainz.releaseTracks(r.id)
-        current = r
+        current = if (remote.any { it.disc > 1 }) r.withDiscs(remote.maxOf { it.disc }) else r
         btnEdition.text = editionLabel(r) + "\nToca para cambiar de edición"
         btnEdition.visibility = View.VISIBLE
         if (remote.isEmpty()) {
+            if (!MusicBrainz.isItunes(r)) btnItunes.visibility = View.VISIBLE
             if (MusicBrainz.lastNetworkFailed) failed { job?.cancel(); job = lifecycleScope.launch { load(r) } }
             else tvStatus.text = "Esa edición no trae lista de canciones."
             return
@@ -255,7 +262,7 @@ class AlbumFixActivity : AppCompatActivity() {
 
     private fun chooseEdition() {
         if (releases.isEmpty()) { askQuery(); return }
-        val names = releases.map { (if (it === current) "✓ " else "") + editionLabel(it) + (if (it.note.isNotBlank()) " (${it.note})" else "") }.toTypedArray()
+        val names = releases.map { (if (it.id == current?.id) "✓ " else "") + editionLabel(it) + (if (it.note.isNotBlank()) " (${it.note})" else "") }.toTypedArray()
         MaterialAlertDialogBuilder(this)
             .setTitle("Tu álbum tiene ${tracks.size} canciones")
             .setItems(names) { _, i -> job?.cancel(); job = lifecycleScope.launch { load(releases[i]) } }
@@ -288,6 +295,9 @@ class AlbumFixActivity : AppCompatActivity() {
         val mine = MediaRepository.splitArtists(r.track.artist)
         // Si la canción ya trae esos artistas (y quizá más), no se quita nada
         if (m.artists.all { it in mine }) return null
+        // iTunes junta varios artistas en un texto ("A & B"): si ya los tienes separados, se quedan así
+        val joined = AlbumMatcher.norm(m.artists.joinToString(" "))
+        if (mine.size > 1 && mine.all { AlbumMatcher.norm(it) in joined }) return null
         return m.artists.joinToString("; ")
     }
 

@@ -41,6 +41,7 @@ No hay analíticas ni servidores propios. La app solo se conecta para:
 | Letras | [LRCLIB](https://lrclib.net) | Al ver una canción sin letra guardada |
 | Fotos de artistas | MusicBrainz, Wikidata, Wikimedia Commons y Wikipedia | Al mostrar un artista sin foto guardada |
 | Corregir datos y portadas | MusicBrainz y Cover Art Archive | Solo cuando lo pides |
+| Corregir un álbum, si MusicBrainz falla | iTunes Search API (Apple) | Solo si tocas "Buscar en iTunes" |
 
 Se envían el título, el artista, el álbum o la duración, según la búsqueda. Lo descargado se queda en el teléfono. Las letras y las fotos se apagan en Ajustes.
 
