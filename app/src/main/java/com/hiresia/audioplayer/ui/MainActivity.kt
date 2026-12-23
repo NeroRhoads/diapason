@@ -527,7 +527,8 @@ class MainActivity : AppCompatActivity() {
         } catch (_: Exception) {
             "1.0.0"
         }
-        if (AudioSettingsRepository.lastSeenWelcomeVersion == versionName) return
+        // Diapasón: la bienvenida solo sale en la primera instalación, no en cada actualización
+        if (!AudioSettingsRepository.lastSeenWelcomeVersion.isNullOrEmpty()) return
         AudioSettingsRepository.lastSeenWelcomeVersion = versionName
 
         val title = tr(
