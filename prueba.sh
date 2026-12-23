@@ -5,7 +5,7 @@ ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=$((i*200)):duration=70" -m
 adb root; sleep 3; adb wait-for-device
 adb install -g d.apk
 for i in 1 2 3; do adb push p$i.mp3 /sdcard/Music/ >/dev/null; done
-adb logcat -c
+adb logcat -c || true
 shot(){ adb exec-out screencap -p > s.png; convert s.png -resize 360x s.jpg; echo "IMG $1 $(base64 -w0 s.jpg)"; }
 for i in 1 2 3; do adb shell am start -a android.intent.action.VIEW -d file:///sdcard/Music/p$i.mp3 -t audio/mpeg -n $A.MainActivity >/dev/null; sleep 38; [ $i = 1 ] && shot tocando; done
 adb shell dumpsys package $P | grep versionName
