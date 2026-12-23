@@ -875,7 +875,18 @@ object MediaRepository {
         try { LibraryBackup.applyPending(context) } catch (e: Exception) { Log.w(TAG, "Respaldo pendiente", e) }
         // Diapasón: correcciones guardadas en la app (no modifican los archivos)
         val all = AlbumCovers.apply(context, TagOverrides.apply(context, db.getAllSongs()))
-        if (AudioSettingsRepository.isHideShortTracksEnabled) all.filter { it.durationMs <= 0 || it.durationMs >= 30_000 } else all
+        if (AudioSettingsRepository.isHideShortTracksEnabled) hideLooseShort(all) else all
+    }
+
+    /**
+     * Diapasón: oculta los audios de menos de 30 s que van sueltos (tonos, notas de voz).
+     * Se respetan los que son parte de un disco: traen número de pista, o su álbum tiene canciones
+     * numeradas. El nombre del álbum no basta: si falta la etiqueta, se usa el de la carpeta.
+     */
+    private fun hideLooseShort(all: List<AudioTrack>): List<AudioTrack> {
+        fun short(t: AudioTrack) = t.durationMs in 1 until 30_000
+        val discs = all.filter { it.trackNumber > 0 && !short(it) }.map { it.album.lowercase() }.toHashSet()
+        return all.filter { !short(it) || it.trackNumber > 0 || it.album.lowercase() in discs }
     }
 
     /**
