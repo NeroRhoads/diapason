@@ -207,7 +207,8 @@ object MusicBrainz {
             if (lastFailure == -1 && ++slow >= 2) return@withLock null
             val again = lastNetworkFailed && (lastFailure == -1 || lastFailure == -2 || lastFailure == 429 || lastFailure >= 500)
             if (!again) return@withLock null
-            if (n < tries) onRetry?.invoke(n + 1, tries)
+            // Las fotos de artista (2 intentos) van en segundo plano y no se anuncian
+            if (n < tries && tries > 2) onRetry?.invoke(n + 1, tries)
         }
         null
     }

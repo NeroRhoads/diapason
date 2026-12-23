@@ -47,7 +47,7 @@ class AlbumFixActivity : AppCompatActivity() {
     }
 
     private class Row(val track: AudioTrack, val remote: AlbumMatcher.Remote?, val sure: Boolean) {
-        var on = sure
+        var on = sure || remote == null // las que no están en la edición solo reciben el año
         val off = mutableSetOf<String>() // cambios que el usuario quitó en esta canción
     }
     private class Change(val label: String, val before: String, val after: String)
@@ -309,9 +309,12 @@ class AlbumFixActivity : AppCompatActivity() {
     }
 
     private fun changes(r: Row): List<Change> {
-        val m = r.remote ?: return emptyList()
         val t = r.track
         val out = mutableListOf<Change>()
+        val y = discYear()
+        val year = if (cbNumber.isChecked && t.year <= 0 && y > 0) Change("Año", "sin año", "$y") else null
+        // El año es del disco, así que también vale para las canciones que no trae esta edición
+        val m = r.remote ?: return listOfNotNull(year)
         if (cbTitle.isChecked && AlbumMatcher.worthTitle(t.title, m.title)) out += Change("Título", t.title, m.title)
         if (cbArtist.isChecked) newArtist(r)?.let { out += Change("Artista", t.artist, it) }
         if (cbNumber.isChecked) {
@@ -319,8 +322,7 @@ class AlbumFixActivity : AppCompatActivity() {
             fun pos(d: Int, n: Int) = if (n <= 0) "sin número" else if (multi) "disco ${maxOf(d, 1)}, pista $n" else "$n"
             if (t.trackNumber != m.track || (multi && maxOf(t.discNumber, 1) != m.disc))
                 out += Change("N.º de pista", pos(t.discNumber, t.trackNumber), pos(m.disc, m.track))
-            val y = discYear()
-            if (t.year <= 0 && y > 0) out += Change("Año", "sin año", "$y")
+            year?.let { out += it }
         }
         val al = current?.title ?: ""
         if (cbAlbum.isChecked && al.isNotBlank() && AlbumMatcher.worthChange(t.album, al)) out += Change("Álbum", t.album, al)
@@ -337,8 +339,8 @@ class AlbumFixActivity : AppCompatActivity() {
         if (rows.isEmpty()) return
         val withChanges = rows.filter { changes(it).isNotEmpty() }
         val missing = rows.filter { it.remote == null }
-        shown = withChanges + missing
-        val same = rows.size - withChanges.size - missing.size
+        shown = withChanges.filter { it.remote != null } + missing
+        val same = rows.size - shown.size
         val parts = mutableListOf<String>()
         parts += if (withChanges.size == 1) "1 con cambios" else "${withChanges.size} con cambios"
         if (same > 0) parts += if (same == 1) "1 ya está bien" else "$same ya están bien"
@@ -375,15 +377,15 @@ class AlbumFixActivity : AppCompatActivity() {
         val rel = current ?: return
         val map = LinkedHashMap<AudioTrack, TagOverrides.Override?>()
         for (r in sel) {
-            val m = r.remote ?: continue
+            val m = r.remote
             val kinds = active(r).map { it.label }.toSet()
             val o = TagOverrides.get(this, r.track) ?: TagOverrides.Override(null, null, null)
             map[r.track] = o.copy(
-                title = if ("Título" in kinds) m.title else o.title,
+                title = if (m != null && "Título" in kinds) m.title else o.title,
                 artist = if ("Artista" in kinds) newArtist(r) else o.artist,
                 album = if ("Álbum" in kinds) rel.title else o.album,
-                track = if ("N.º de pista" in kinds) m.track else o.track,
-                disc = if ("N.º de pista" in kinds) m.disc else o.disc,
+                track = if (m != null && "N.º de pista" in kinds) m.track else o.track,
+                disc = if (m != null && "N.º de pista" in kinds) m.disc else o.disc,
                 year = if ("Año" in kinds) discYear() else o.year
             )
         }
@@ -443,19 +445,21 @@ class AlbumFixActivity : AppCompatActivity() {
         override fun onBindViewHolder(h: VH, position: Int) {
             val r = shown[position]
             h.box.removeAllViews()
+            val list = changes(r)
             val cb = CheckBox(this@AlbumFixActivity).apply {
-                isChecked = r.on && r.remote != null
+                isChecked = r.on && list.isNotEmpty()
                 isClickable = false
                 buttonTintList = ColorStateList.valueOf(if (isChecked) scheme.accent else scheme.muted)
-                visibility = if (r.remote == null) View.INVISIBLE else View.VISIBLE
+                visibility = if (list.isEmpty()) View.INVISIBLE else View.VISIBLE
             }
             h.box.addView(cb)
             val col = LinearLayout(this@AlbumFixActivity).apply { orientation = LinearLayout.VERTICAL }
             col.addView(label(15f, scheme.text, true).apply { text = r.track.title })
             if (r.remote == null) {
-                col.addView(label(13f, scheme.muted).apply { text = "No está en esta edición; se queda igual" })
-            } else {
-                for (c in changes(r)) col.addView(label(13f, scheme.muted).apply {
+                col.addView(label(13f, scheme.muted).apply { text = if (list.isEmpty()) "No está en esta edición; se queda igual" else "No está en esta edición; solo se le pone el año" })
+            }
+            if (list.isNotEmpty()) {
+                for (c in list) col.addView(label(13f, scheme.muted).apply {
                     val s = SpannableStringBuilder("${c.label}: ${c.before} → ")
                     val from = s.length
                     s.append(c.after)
@@ -472,13 +476,13 @@ class AlbumFixActivity : AppCompatActivity() {
                         refreshApply()
                     }
                 })
-                if (!r.sure) col.addView(label(12f, android.graphics.Color.parseColor("#FFB74D")).apply {
+                if (!r.sure && r.remote != null) col.addView(label(12f, android.graphics.Color.parseColor("#FFB74D")).apply {
                     text = "Revisar: no estoy seguro de que sea la misma (${time(r.track.durationMs)} contra ${time(r.remote.durationMs)})"
                     setPadding(0, dp(4), 0, 0)
                 })
             }
             h.box.addView(col, LinearLayout.LayoutParams(0, -2, 1f))
-            h.box.setOnClickListener(if (r.remote == null) null else View.OnClickListener {
+            h.box.setOnClickListener(if (list.isEmpty()) null else View.OnClickListener {
                 r.on = !r.on
                 val p = shown.indexOf(r)
                 if (p >= 0) notifyItemChanged(p)
