@@ -21,6 +21,7 @@ class HiresiaApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         instance = this
+        CrashLog.install(this)
 
         // Initialize Settings Repository early and apply saved DayNight theme before any Activity starts
         AudioSettingsRepository.init(this)

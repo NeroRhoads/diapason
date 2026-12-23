@@ -38,6 +38,7 @@ import com.hiresia.audioplayer.engine.WaveformCache
 import com.hiresia.audioplayer.repository.EffectiveVolumeType
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.hiresia.audioplayer.CrashLog
 import com.hiresia.audioplayer.R
 import com.hiresia.audioplayer.database.HiresiaLibraryDatabase
 import com.hiresia.audioplayer.databinding.ActivityMainBinding
@@ -515,6 +516,7 @@ class MainActivity : AppCompatActivity() {
         handleIncomingAudioIntent(intent)
         handleWidgetIntent(intent)
         binding.root.post { maybeShowFirstLaunchAboutPopup() }
+        if (savedInstanceState == null) CrashLog.showIfAny(this)
     }
 
     private fun maybeShowFirstLaunchAboutPopup() {

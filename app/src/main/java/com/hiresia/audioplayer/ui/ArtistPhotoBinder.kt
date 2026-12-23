@@ -19,12 +19,22 @@ import kotlinx.coroutines.launch
 object ArtistPhotoBinder {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
+    private fun closed(v: View): Boolean {
+        var c: android.content.Context? = v.context
+        while (c is android.content.ContextWrapper) {
+            if (c is android.app.Activity) return c.isDestroyed
+            c = c.baseContext
+        }
+        return false
+    }
+
     fun bind(img: ImageView, name: String, fallbackCover: Uri?, placeholder: Int, circle: Boolean, onShown: ((Boolean) -> Unit)? = null) {
         val ctx = img.context.applicationContext
         img.tag = name
         val cached = MusicBrainz.cachedPhoto(ctx, name)
         fun show(model: Any?) {
-            if (img.tag != name) return
+            // La foto puede llegar cuando la pantalla ya se cerró; Glide no admite cargar ahí
+            if (img.tag != name || closed(img)) return
             if (model == null) {
                 Glide.with(img).clear(img)
                 img.setImageResource(placeholder)

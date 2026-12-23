@@ -227,8 +227,8 @@ class ListeningActivity : AppCompatActivity() {
         listOf("$counted" to (if (counted == 1) "reproducción" else "reproducciones"), "$songs" to (if (songs == 1) "canción" else "canciones"),
             "$active de $days" to (if (days == 1) "día con música" else "días con música")).forEachIndexed { i, (a, b) ->
             val c = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; background = round(scheme.surface, 14); setPadding(dp(6), dp(11), dp(6), dp(11)) }
-            c.addView(one(label(a, 18f, scheme.text, true)))
-            c.addView(one(label(b, 11.5f, scheme.muted)))
+            c.addView(one(label(a, 18f, scheme.text, true)).apply { gravity = Gravity.CENTER })
+            c.addView(one(label(b, 11.5f, scheme.muted)).apply { gravity = Gravity.CENTER })
             row.addView(c, LinearLayout.LayoutParams(0, -2, 1f).apply { if (i > 0) marginStart = dp(10) })
         }
         content.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
@@ -280,10 +280,10 @@ class ListeningActivity : AppCompatActivity() {
         val row = LinearLayout(this)
         list.forEach { t ->
             val c = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
-            val img = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP; if (!artist) clip(this, 14) }
+            val img = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP; clip(this, if (artist) size / 2 else 14) }
             c.addView(img, LinearLayout.LayoutParams(dp(size), dp(size)))
             c.addView(one(label(t.name, 13f, scheme.text)).apply { gravity = Gravity.CENTER; setPadding(0, dp(6), 0, 0) }, LinearLayout.LayoutParams(dp(size), -2))
-            c.addView(one(label(ListeningStats.time(t.ms), 12f, scheme.muted)).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(dp(size), -2))
+            c.addView(one(label(if (t.ms < 60_000) "<1 min" else ListeningStats.time(t.ms), 12f, scheme.muted)).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(dp(size), -2))
             c.setOnClickListener { open(if (artist) "artist" else "album", t.name) }
             row.addView(c, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(14) })
             bind(t, img)
