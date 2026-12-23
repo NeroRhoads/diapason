@@ -24,6 +24,7 @@ Requiere Android 8 o posterior y un teléfono de 64 bits (arm64).
 - Corrección de datos con MusicBrainz, por canción o del álbum completo (con vista previa), y de portadas, sin modificar los archivos.
 - Canciones repetidas: ocultarlas o borrarlas, siempre con confirmación.
 - Respaldo y restauración en un archivo `.zip`.
+- "Tu música": tiempo, artistas, canciones y álbumes más escuchados por semana, mes, año o en total. El historial se queda en el teléfono y se puede borrar.
 - Widget de una fila o con portada grande, y al abrir la app retoma la última canción donde se quedó.
 
 ## Instalar y actualizar

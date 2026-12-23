@@ -414,7 +414,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
-                        android:layout_marginBottom="24dp">
+                        android:layout_marginBottom="8dp">
                         <LinearLayout
                             android:id="@+id/cardAutoMost"
                             android:layout_width="0dp"
@@ -508,6 +508,49 @@
                                 android:singleLine="true"
                                 android:ellipsize="end" />
                         </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- Diapasón: lo que has escuchado -->
+                    <LinearLayout
+                        android:id="@+id/cardListening"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="24dp"
+                        android:background="@drawable/bg_tu_musica"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackground"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="13dp">
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Tu música"
+                                android:textColor="#FFFFFF"
+                                android:textSize="15sp"
+                                android:fontFamily="sans-serif-black" />
+                            <TextView
+                                android:id="@+id/tvListeningSub"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Lo que más escuchas"
+                                android:textColor="#D9FFFFFF"
+                                android:textSize="12sp"
+                                android:singleLine="true"
+                                android:ellipsize="end" />
+                        </LinearLayout>
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:src="@drawable/ic_chevron_right"
+                            android:tint="#FFFFFF"
+                            android:contentDescription="@null" />
                     </LinearLayout>
 
                     <!-- SECTION 1: Terakhir diputar -->

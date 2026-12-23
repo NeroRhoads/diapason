@@ -88,6 +88,11 @@
             android:name=".ui.DuplicatesActivity"
             android:exported="false" />
 
+        <!-- Diapasón: "Tu música" -->
+        <activity
+            android:name=".ui.ListeningActivity"
+            android:exported="false" />
+
         <!-- Diapasón: corregir los datos de un álbum completo -->
         <activity
             android:name=".ui.AlbumFixActivity"

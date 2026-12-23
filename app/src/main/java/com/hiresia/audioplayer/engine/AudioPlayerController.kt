@@ -394,6 +394,7 @@ object AudioPlayerController {
 
     private fun executePlayTrack(track: AudioTrack) {
         playCounted = false; playSeenStart = false
+        com.hiresia.audioplayer.repository.PlayHistory.begin(appContext, track)
         lastTransition = pendingAutoTransition ?: "elegida a mano"
         pendingAutoTransition = null
         track.lastTimePlayed = System.currentTimeMillis()
@@ -527,6 +528,7 @@ object AudioPlayerController {
     fun onGaplessTransition(decoded: AudioTrack) {
         lastTransition = "sin pausas"
         playCounted = false; playSeenStart = false
+        com.hiresia.audioplayer.repository.PlayHistory.begin(appContext, decoded)
         QueueManager.commitGaplessAdvance(decoded)
         val track = decoded
         val foundIdx = playlist.indexOfFirst { it.id == track.id }
@@ -593,6 +595,7 @@ object AudioPlayerController {
             s.groups.forEach { playlist.addAll(it.tracks) }
             val t = s.groups[s.group].tracks[s.index]
             currentIndex = playlist.indexOfFirst { it.id == t.id }
+            com.hiresia.audioplayer.repository.PlayHistory.begin(appContext, t, countable = false)
             playCounted = true // ya se contó, o se contará en la siguiente reproducción
             _playbackState.value = _playbackState.value.copy(
                 currentTrack = t, isPlaying = false, currentPositionMs = s.positionMs, totalDurationMs = t.durationMs,
@@ -668,6 +671,7 @@ object AudioPlayerController {
     }
 
     fun pause() {
+        com.hiresia.audioplayer.repository.PlayHistory.flush(appContext)
         AudioDecoder.pause()
         try {
             AudioUtilsJNI.AudioServer_pause()
@@ -679,6 +683,7 @@ object AudioPlayerController {
     }
 
     fun stop() {
+        com.hiresia.audioplayer.repository.PlayHistory.flush(appContext)
         abandonAudioFocus()
         AudioDecoder.stop()
         scope.launch(Dispatchers.IO) {
@@ -1404,6 +1409,7 @@ object AudioPlayerController {
                     val total = AudioUtilsJNI.AudioServer_getTotalLengthMillisecondsOfCurrentTrack()
                     if (enginePositionStale || _playbackState.value.currentTrack?.id != curState.currentTrack?.id) continue
                     countPlayIfHeard(curState.currentTrack, pos, total)
+                    com.hiresia.audioplayer.repository.PlayHistory.tick(appContext, curState.currentTrack, pos, total)
                     // Diapasón: cada 5 s se guarda la posición y avanza la barra del widget
                     val now = android.os.SystemClock.elapsedRealtime()
                     if (now - lastProgressTick > 5000L) {

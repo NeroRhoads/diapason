@@ -200,7 +200,32 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun updateListeningCard() {
+        lifecycleScope.launch {
+            val ms = withContext(Dispatchers.IO) {
+                val zone = java.time.ZoneId.systemDefault(); val today = java.time.LocalDate.now(zone)
+                val r = com.hiresia.audioplayer.repository.ListeningStats.range(com.hiresia.audioplayer.repository.ListeningStats.Span.WEEK, 0, today, today)
+                com.hiresia.audioplayer.repository.PlayHistory.totalMs(this@MainActivity, r.millis(zone))
+            }
+            binding.tvListeningSub.text = if (ms < 60_000) "Lo que más escuchas" else "Esta semana: " + com.hiresia.audioplayer.repository.ListeningStats.time(ms)
+        }
+    }
+
+    private fun openArtist(key: String) {
+        val tracks = MediaRepository.sortForArtist(allTracks.filter { MediaRepository.trackHasArtist(it, key) })
+        if (tracks.isEmpty()) { Toast.makeText(this, "Ya no tienes canciones de $key", Toast.LENGTH_SHORT).show(); return }
+        openCollectionDetail(key, AppLanguageManager.formatAlbumsCount(tracks.map { it.album.lowercase() }.distinct().size),
+            tracks.firstNotNullOfOrNull { it.albumArtUri }, tracks, kind = "artist", artistKey = key)
+    }
+
+    private fun openAlbum(name: String) {
+        val tracks = MediaRepository.sortForAlbum(allTracks.filter { it.album.equals(name, ignoreCase = true) })
+        if (tracks.isEmpty()) { Toast.makeText(this, "Ese álbum ya no está en tu biblioteca", Toast.LENGTH_SHORT).show(); return }
+        openCollectionDetail(tracks.first().album, tracks.first().artist, tracks.firstNotNullOfOrNull { it.albumArtUri }, tracks, kind = "album")
+    }
+
     private fun updateAutoCardCounts() {
+        updateListeningCard()
         lifecycleScope.launch {
             val n = withContext(Dispatchers.IO) {
                 listOf(AutoLists.mostPlayed(this@MainActivity, allTracks), AutoLists.dailyMix(this@MainActivity, allTracks), AutoLists.forgotten(allTracks)).map { it.size }
@@ -403,6 +428,14 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // Diapasón: lo que se tocó en "Tu música"
+    private val listeningLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { res ->
+        val name = res.data?.getStringExtra(ListeningActivity.EXTRA_NAME) ?: return@registerForActivityResult
+        if (res.data?.getStringExtra(ListeningActivity.EXTRA_KIND) == "artist") openArtist(name) else openAlbum(name)
+    }
+
     // Diapasón: al volver de "Corregir todo el álbum"
     private val albumFixLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -534,6 +567,7 @@ class MainActivity : AppCompatActivity() {
             loadMediaLibrary()
         }
         lastHideShort = hs
+        updateListeningCard()
         updateHomeGreeting()
         UsbAudioDeviceManager.setCurrentActivity(this)
         if (UsbAudioDeviceManager.connectedDac.value == null) {
@@ -1047,6 +1081,7 @@ class MainActivity : AppCompatActivity() {
         binding.cardAutoMost.setOnClickListener {
             openAutoList("Más escuchadas", "Lo que más pones", "Aún no hay datos: una canción cuenta cuando la escuchas al menos 30 segundos") { AutoLists.mostPlayed(this, it) }
         }
+        binding.cardListening.setOnClickListener { listeningLauncher.launch(Intent(this, ListeningActivity::class.java)) }
         binding.cardAutoMix.setOnClickListener {
             openAutoList("Mix del día", "Cambia cada día", "Primero escanea una carpeta de música en Biblioteca") { AutoLists.dailyMix(this, it) }
         }

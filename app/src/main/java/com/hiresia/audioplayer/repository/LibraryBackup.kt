@@ -24,6 +24,7 @@ object LibraryBackup {
     private const val TAG = "LibraryBackup"
     private const val MAIN = "respaldo.json"
     private const val TAGS_FILE = "correcciones.json"
+    private const val HISTORY = "historial.json"
     private val DIRS = listOf("letras", "portadas", "artistas")
     private val PREFS = listOf("hiresia_audiophile_prefs", "letras_ajuste", "hiresia_sleep_timer")
 
@@ -79,6 +80,7 @@ object LibraryBackup {
             }
             add(MAIN, root.toString().toByteArray())
             File(ctx.filesDir, TAGS_FILE).takeIf { it.exists() }?.let { add(TAGS_FILE, it.readBytes()) }
+            add(HISTORY, PlayHistory.toJson(ctx).toString().toByteArray())
             for (d in DIRS) File(ctx.filesDir, d).listFiles()?.forEach { f ->
                 if (f.isFile && !f.name.endsWith(".none")) { add("$d/${f.name}", f.readBytes()); files++ }
             }
@@ -110,6 +112,7 @@ object LibraryBackup {
     fun restore(ctx: Context, src: Uri): Summary {
         var main: JSONObject? = null
         var tags: JSONObject? = null
+        var history: JSONArray? = null
         val tmp = File(ctx.cacheDir, "restaurar").apply { deleteRecursively(); mkdirs() }
         try {
             val input = ctx.contentResolver.openInputStream(src) ?: throw java.io.IOException("No se pudo abrir el archivo")
@@ -122,6 +125,7 @@ object LibraryBackup {
                     when {
                         e.name == MAIN -> main = JSONObject(String(readEntry(zip)))
                         e.name == TAGS_FILE -> tags = JSONObject(String(readEntry(zip)))
+                        e.name == HISTORY -> history = JSONArray(String(readEntry(zip)))
                         // Solo carpetas conocidas y nombres simples: nada puede escribirse fuera de la app
                         dir in DIRS && name.matches(Regex("[A-Za-z0-9_.-]+")) && !name.startsWith(".") ->
                             File(File(tmp, dir).apply { mkdirs() }, name).writeBytes(readEntry(zip))
@@ -145,6 +149,8 @@ object LibraryBackup {
                 f.writeText(cur.toString(2))
                 TagOverrides.invalidate()
             }
+
+            history?.let { PlayHistory.merge(ctx, it) }
 
             var files = 0
             for (d in DIRS) {
